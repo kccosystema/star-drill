@@ -622,6 +622,12 @@ function render(){
   drawFlight(t);
   pickups.draw(t);
   drawHazards(t);
+  if(b?.metal&&run.life>0&&active()){
+    ctx.save();
+    ctx.strokeStyle='#011027';ctx.lineWidth=5;
+    ctx.beginPath();ctx.arc(sx,sy,8,0,Math.PI*2);ctx.stroke();
+    ctx.fillStyle=run.invuln>0?'#ffcd66':'#67ffff';ctx.fill();ctx.restore();
+  }
   if(!mobileView.matches)cockpit(t);
 }
 formations.reset();

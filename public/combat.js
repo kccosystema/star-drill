@@ -32,7 +32,7 @@ function enterBoss(){
   run.phase='boss';run.time=0;run.motion=0;run.drones=[];run.attack=1.55;run.volley=0;
   run.lanes=[];run.projectiles=[];run.fire=[];
   gains=[];sparks=[];rings=[];
-  run.boss={kind,hp,max:hp,phase:0,kick:0,snare:0,flash:0,waves:[],nextAttack:1,x:W/2,y:-.16,width:[240,252,276][kind],hit:0};
+  run.boss={kind,hp,max:hp,metal:state.sector===1,damageTicks:0,phase:0,kick:0,snare:0,flash:0,waves:[],nextAttack:1,x:W/2,y:-.16,width:[240,252,276][kind],hit:0};
   pickups.boss();
   soundtrack.begin(true);
   hits=0;flash=0;
@@ -94,10 +94,13 @@ function healthHUD(){
   text('remaining',Math.max(0,remaining)+(b?'%':'s'));
   $('sectorHUD').classList.toggle('inBattle',!!b);
   $('distance').style.setProperty('--remaining',clamp(b?b.hp/b.max:1-run.time/run.secs,0,1));
-  if($('hull').dataset.lives!==String(run.life)){
+  const ticks=b?.damageTicks||0;
+  const hull=run.life*6-ticks;
+  if($('hull').dataset.lives!==String(hull)){
     $('hull').innerHTML=arsenalArt.heart.repeat(run.life)+arsenalArt.empty.repeat(4-run.life);
-    $('hull').dataset.lives=run.life;
-    $('hull').setAttribute('aria-label',run.life+' of 4 lives');
+    if(ticks)$('hull').children[run.life-1].style.clipPath='inset(0 '+ticks*100/6+'% 0 0)';
+    $('hull').dataset.lives=hull;
+    $('hull').setAttribute('aria-label',b?.metal?hull+' of 24 hull points':run.life+' of 4 lives');
   }
 }
 function releaseOrb(x,y,targetX,duration,delay=0){
@@ -160,7 +163,12 @@ function attackWave(grid){
 function damage(){
   if(run.invuln>0||!active())return;
   if(specials.absorb())return;
-  run.life--;run.invuln=1.2;run.burn=.28;
+  if(run.boss?.metal){
+    if(++run.boss.damageTicks===6){run.life--;run.boss.damageTicks=0}
+    run.invuln=.82;run.burn=.14;
+  }else{
+    run.life--;run.invuln=1.2;run.burn=.28;
+  }
   tone(172,38,.35,.13,'sawtooth');
   particles(state.x,shipY,'#ff435e',22);
   healthHUD();
@@ -169,6 +177,7 @@ function damage(){
 function resolveHazards(dt){
   const sx=clamp(state.x,40,W-40);
   for(const p of run.projectiles){
+    if(p.metal){barrage.move(p,sx);continue}
     p.age+=dt;
     if(p.delay>0){p.delay-=dt;continue}
     p.x+=p.vx*dt;p.y+=p.vy*dt;
@@ -418,6 +427,7 @@ function drawHazards(t){
     }
   }
   for(const p of run.projectiles){
+    if(p.metal){barrage.paint(p);continue}
     const x=p.x,y=p.y*H;
     if(p.delay>0)continue
     ctx.save();ctx.translate(x,y);

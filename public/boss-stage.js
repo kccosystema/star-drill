@@ -30,6 +30,7 @@ const bossStage=(()=>{
       b.waves.push({x:b.x,y:b.y*H,at:run.time,strong:hard||grid?.strength>.65});
     }
     b.waves=b.waves.filter(w=>run.time-w.at<.72);
+    if(b.metal){barrage.track(b,dt,grid);return}
     if(run.time<1.12||run.time<b.nextAttack)return;
     const accent=[kick,snare,kick||snare][b.kind];
     if(!accent&&!(beat&&run.time>=b.nextAttack+.16))return;
@@ -83,7 +84,8 @@ const bossStage=(()=>{
     }
     ctx.restore();
     drawBoss(ctx,x,y,b.width,b.kind,reduceMotion?0:t*.8,hard,reduceMotion?0:b.hit/.35);
-    if(!reduceMotion&&b.flash>0){
+    if(b.metal)barrage.accents(b);
+    else if(!reduceMotion&&b.flash>0){
       for(const d of [-1,1]){
         ctx.save();ctx.globalAlpha=b.flash;
         halo(ctx,x+d*r*.69,y+r*.2,r*.56,hot+'eb');

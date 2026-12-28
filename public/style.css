@@ -397,3 +397,11 @@ main.playing #openArsenal{display:none}
  #lessonText{font-size:15px;min-height:0;padding:8px}
  #lessonTitle{padding-bottom:0}
 }
+#fireMode{font:700 16px Space;background:#191837;border:1px solid #5b5987;color:var(--cyan);border-radius:10px;padding:8px 10px;min-height:42px}
+#drumMeters{display:flex;gap:6px;margin-top:9px}
+#drumMeters span{flex:1;text-align:center;font:700 14px Oxanium;padding:7px 0 9px;position:relative;color:#9b9ab8;background:#14132e;border-radius:7px;overflow:hidden}
+#drumMeters span.selected{color:#f5f6ff;background:#262342}
+#drumMeters span:after{content:"";position:absolute;bottom:0;left:0;width:100%;height:4px;background:#5cfaff;transform:scaleX(var(--level,0))}
+#drumMeters span:nth-child(2):after{background:#ef95ff}
+#drumMeters span:nth-child(3):after{background:#71ffa7}
+#drumHint{font:600 14px/1.35 Space;color:#d2cff6;margin:9px 0 14px}

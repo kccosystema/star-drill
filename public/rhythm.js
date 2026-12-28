@@ -36,7 +36,7 @@ const rhythm=(()=>{
       }
     }
   }
-  function volley(){stats.shots++;run.blast=.119}
+  function volley(accent){stats.shots++;run.blast=accent ? .055 : .119}
   function kill(){stats.kills++;stats.points+=50}
   function result(){
     text('totalPoints',stats.points.toLocaleString('en-US'));

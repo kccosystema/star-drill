@@ -89,7 +89,7 @@
   </div>
   <div id="instructions">
     <p><b>Drag to fly</b> and dodge red shots. Slide a finger below your ship to keep it in view. Tap anywhere in the field to aim. Your ship fires automatically. Diamonds pay 5× coins.</p>
-    <p><b>Your song is your ammo.</b> One beat fires one volley. Upgrade an owned track for double or triple time. The wall drops every eight beats, then six, then four. Survive 40 beats to recover a heart.</p>
+    <p><b>Your song is your ammo.</b> Each beat powers a volley. Drum hits between beats add shots. In Music, choose a drum for every weapon or select Beat only. Upgrade an owned track for double or triple time. The wall drops every eight beats, then six, then four. Survive 40 beats to recover a heart.</p>
     <p><b>Moving sectors</b> mix sliding rows, rotating half-rings, rolling waves and shifting V patterns. Aim below a moving target as it crosses your beam. Gaps expose deeper blocks.</p>
     <p><b>Armored blocks</b> occupy four squares. Aim at either half to break one shell segment per volley, then hit the exposed core.</p>
     <p><b style="color:#58f2ff">Shield</b> absorbs two hits, even during a boss fight. <b style="color:#ff87bb">Heart</b> restores one life or awards 50 coins at full health. <b style="color:#ffdf5c">Bomb</b> blasts through nearby rock and pays out its coins.</p>
@@ -116,6 +116,17 @@
   <h2 id="musicTitle">Music</h2>
   <button id="storeLink"></button>
   <div class="now"><button id="previewSong" aria-label="Preview track">▶︎</button><span id="fileName"></span><button id="clearSong" aria-label="Remove track" hidden>×</button></div>
+  <label for="fireMode">Weapon sync
+    <select id="fireMode">
+      <option value="auto">By weapon</option>
+      <option value="kick">Kick drum</option>
+      <option value="snare">Snare</option>
+      <option value="hat">Hi-hat</option>
+      <option value="grid">Beat only</option>
+    </select>
+  </label>
+  <div id="drumMeters"><span>Kick</span><span>Snare</span><span>Hi-hat</span></div>
+  <p id="drumHint"></p>
   <button id="bossTrack">Preview Boss 1</button>
   <label for="volume">Volume<input id="volume" type="range" min="0" max="100" value="65"></label>
   <label id="syncRow" for="syncTrack">Custom beat sync<input type="checkbox" id="syncTrack" checked></label>
@@ -164,6 +175,8 @@
 <script src="bosses.js"></script>
 <script src="beat.js"></script>
 <script src="charts.js"></script>
+<script src="percussion.js"></script>
+<script src="drum-maps.js"></script>
 <script src="music.js"></script>
 <script src="rhythm.js"></script>
 <script src="drones.js"></script>

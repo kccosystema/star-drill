@@ -13,7 +13,7 @@ const initialFront=[0,0,1,1,0,0,0,1,1,2,2,3,4,4,3,3,2,1,1,0,0,1,1,1,0,0,1];
 const saveKey='stardrill-save-1';
 const startingState={
   coins:125, level:1, xp:0, mined:0, parts:upgrades.map(v=>v.initial),
-  front:initialFront.slice(), scroll:0, timer:0, sound:true, x:W/2, sector:1,weapon:0,song:10,library:{10:1},hull:0
+  front:initialFront.slice(), scroll:0, timer:0, sound:true, x:W/2, sector:1,fireMode:'auto',weapon:0,song:10,library:{10:1},hull:0
 };
 let state=structuredClone(startingState), storage=true;
 try {

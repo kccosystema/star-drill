@@ -3,7 +3,7 @@
 const training=(()=>{
  const school=$('school'),canvas=$('sim'),g=canvas.getContext('2d'),action=$('lessonAction');
  const lessons=[
-  ['Mine on the beat','Drag or tap in the practice area to line up under the diamond. Stay lined up. Your song fires the laser on every beat.','Diamonds pay 5× coins. Buy songs and upgrade them to double or triple time in Music Arsenal.'],
+  ['Mine on the beat','Drag or tap in the practice area to line up under the diamond. Stay lined up. Your song fires automatically. Kicks add extra shots.','Diamonds pay 5× coins. Buy songs and upgrade them to double or triple time in Music Arsenal.'],
   ['Dodge the blast','Slide out of the striped lane before it fires. You can try as many times as you like.','Clear! Dodge red shots and striped lanes. You start each sector with four hearts.'],
   ['Catch a weapon','Move under the falling rocket token to catch it. Missed it? Another will drop.','Rockets equipped! Pickups switch weapons for 11 seconds. Catch another to change again.'],
   ['Crack the armor','Aim at the blue shield on the left. Hold your position for three beats to break its armor and core.','Shields absorb two hits. Hearts heal one. Bombs clear nearby blocks and earn coins.'],

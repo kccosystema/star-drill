@@ -19,7 +19,7 @@ function launch(){
   run.phase='mine';
   soundtrack.begin(false);
   if(formations.moving)announce(formations.label,1500);
-  else if($('syncTrack').checked)announce('Each beat fires your weapon',2100);
+  else if($('syncTrack').checked)announce(state.fireMode==='grid'?'Each beat fires your weapon':'Drum hits add extra shots',2100);
   hits=.85;
   updateUI();
 }
@@ -305,7 +305,7 @@ function stepCombat(dt){
     if(hits>=1){hits--;volleys=1}
   }
   while(volleys-->0&&active()){
-    rhythm.volley();fireWeapon();
+    rhythm.volley(grid?.accent);fireWeapon();
   }
   if(!active())return;
   for(const p of run.fire){

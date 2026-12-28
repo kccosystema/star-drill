@@ -36,7 +36,7 @@ const armory=(()=>{
     if(active()||modal.open)return;
     wasPaused=pause;pause=true;pointer=null;keys.clear();
     preview=-1;
-    text('storeStatus','Base shots in 45s of mining. Tempo upgrades also work on bosses.');
+    text('storeStatus','Base shots in 45s. Drum hits can add extra shots.');
     modal.showModal();paint();catalog.scrollTop=0;
     const row=catalog.querySelector('.equipped');
     if(row)catalog.scrollTop=Math.max(0,row.offsetTop-8);

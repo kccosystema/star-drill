@@ -107,7 +107,7 @@ const soundtrack=(()=>{
       c.at=mod(c.at,buffer.duration);
       voice={cue:c,node,buffer,fade,started:now};
       node.start(0,c.at);
-      if(isPreview){text('previewSong','Ⅱ');$('previewSong').setAttribute('aria-label','Pause preview')}
+      if(isPreview){text('previewSong','II');$('previewSong').setAttribute('aria-label','Pause preview')}
       else if(!run.boss)decoded(tracks[2]).catch(()=>{});
     }catch{
       if(token!==generation)return;
@@ -171,6 +171,7 @@ const soundtrack=(()=>{
       if(decoding!==token)return;
       const beat=detectBeat(data);
       custom={name:file.name,data,bpm:beat.confidence>=.4?beat.bpm:0,offset:beat.offset};
+      custom.drums=percussion.analyze(data);
       chartLocal(custom);
       stop();selectTrack();
       $('bpm').value=custom.bpm?Number(custom.bpm.toFixed(1)):'';
@@ -180,6 +181,26 @@ const soundtrack=(()=>{
       if(decoding===token)status('Could not read this track. Try an MP3 or WAV file.',true);
     }
   }
+  function syncLabels(){
+    const mode=state.fireMode;
+    $('fireMode').value=mode;
+    const lane=percussion.lane(mode,state.weapon);
+    const hint=mode==='auto'?'Laser & rockets follow kicks. Plasma follows snares. Arc follows hi-hats.':
+      lane<0?'Steady beat and upgrades only.':'All weapons follow '+['kick drums','snares','hi-hats'][lane]+'. The beat fills quiet gaps.';
+    text('drumHint',hint);
+    [...$('drumMeters').children].forEach((el,i)=>el.classList.toggle('selected',mode==='auto'||lane===i));
+  }
+  function meter(){
+    if(!dialog.open)return;
+    const drums=voice?.cue.song.drums,ms=readTime()*1000;
+    [...$('drumMeters').children].forEach((el,i)=>{
+      const times=drums?.[i]||[];
+      const at=times[percussion.upper(times,ms)-1]??-Infinity;
+      const strength=reduceMotion?0:Math.max(0,1-(ms-at)/185);
+      el.style.setProperty('--level',strength);
+    });
+    requestAnimationFrame(meter);
+  }
   function open(){
     if(dialog.open||run.phase==='win'||run.phase==='loss')return;
     fromPause=$('dialog').open;
@@ -187,9 +208,14 @@ const soundtrack=(()=>{
     preview=run.boss&&session?.boss?cue(true):cue();
     labels();
     if(!custom)status(active()?'Change your song between flights.':'Unlock songs and boost their fire rate in the arsenal.');
+    syncLabels();
     dialog.showModal();dialog.scrollTop=0;
+    meter();
   }
   function bind(){
+    $('fireMode').onchange=e=>{
+      state.fireMode=e.target.value;syncLabels();save();
+    };
     $('music').onclick=$('pickMusic').onclick=open;
     $('loadTrack').onclick=()=>$('songFile').click();
     $('songFile').onchange=e=>{load(e.target.files[0]);e.target.value=''};
@@ -205,7 +231,7 @@ const soundtrack=(()=>{
           next.at+=run.time;
           session=next;
           rhythm.chart(session);
-        }else if(custom)rhythm.chart(session);
+        }
       }
       if(!fromPause){pause=false;play()}
     };
@@ -279,9 +305,14 @@ const soundtrack=(()=>{
       if(phase-beat>=.5/subdivision&&previous<beat+.5/subdivision&&
         (beat*7)%10<state.parts[1]-1)shots++;
     }
+    shots=percussion.fire(session,state.fireMode,state.weapon,t,shots);
     session.beat=Math.max(session.beat,beat);
     session.phase=Math.max(prev,phase);
     pulse=reduceMotion?0:Math.max(0,1-(phase-beat)*4)*(.44+.56*strength);
+    if(!reduceMotion&&session.accent!==undefined){
+      const age=t*1000-session.accent;
+      if(age>=0)pulse=Math.max(pulse,.85-age/115);
+    }
     // Schedule a telegraphed attack on a future drum hit, preserving enough
     // warning time for dodging even at unusually slow or fast custom tempos.
     function untilBeat(seconds,minimum){
@@ -293,7 +324,7 @@ const soundtrack=(()=>{
       }
       return seconds;
     }
-    return {period,down,shots,beat,energy,strength,phase,t,untilBeat};
+    return {period,down,shots,beat,energy,strength,phase,t,untilBeat,accent:session.accent===t*1000};
   }
   function equip(id){
     stop();custom=null;state.song=id;$('syncTrack').checked=true;

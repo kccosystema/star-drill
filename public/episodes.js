@@ -1,127 +1,126 @@
-// Each line is a pair of shots. First word selects the animated actor.
-// Append ten more lines and a chapter title to extend the campaign.
-const chapters=['Shell shock','The last diner','Lunch with tomorrow','The gravity heist','Inside the whale','Dead air','The trial of Earth','A very small war','The spare universe','One last order','The great hatch','The long way home'];
+// Ten sectors per chapter. Each shot starts with its animated actor.
+const chapters=['Dead on arrival','Pole position','The tip jar','Backstage pass','The dead zone','Last call on Mars','The B-side','Hostile takeover','The silent disco','One last spin','The floor is yours','Curtain call'];
 const episodes=`
-moon The Moon just cracked open.|goose A goose climbed out wearing your pilot badge.
-goose “Finally! My relief pilot.”|egg She hands you a warm, ticking egg.
-egg Each tick matches a shot you fired.|moon The empty Moon ticks back.
-moon Something glints inside the shell.|ticket A parking ticket. Earth is overdue.
-earth You look for Earth in the rearview.|hook A tow hook is hauling it away.
-hook You shoot the cable clean through.|earth Earth rolls down an invisible hill.
-goose “Relax,” says the goose. “I’m Dot.”|radio Dot calls roadside assistance.
-radio “For lost planets, please press one.”|egg The egg presses one from inside.
-egg A tiny voice asks for pancakes.|sign A neon diner flickers on between stars.
-sign The sign says OPEN YESTERDAY.|earth Earth is on the breakfast menu.
-sign You dock at the diner’s drive-through.|cat A cat in a tie takes your order.
-cat “One Earth, please. To go.”|ticket The cat prints a bill for nine billion sunsets.
-sun You check your pockets. Two sunsets.|goose Dot offers to wash dishes.
-goose Dot rolls up her sleeves.|cat The cat screams. “You’re the old owner!”
-sign Dot bought this place before time began.|ticket She sold it for one magic trick.
-hat The trick made a whole planet disappear.|earth Guess which planet.
-earth You can still see Earth on the menu.|glass You tap it. The menu is a window.
-glass Beyond the glass, Earth floats in syrup.|snail A snail is slowly buttering Australia.
-snail The snail flashes a time inspector’s badge.|clock “You’re three Tuesdays early.”
-clock A timer dings behind the counter.|pilot An older you steps out of the kitchen.
-pilot Future You has a magnificent mustache.|goose Dot recognizes it as her missing eyebrow.
-pilot “Listen. I only get one warning.”|egg “Whatever you do, don’t hatch that egg.”
-egg The egg sneezes. A second egg appears.|pilot “Oh. That’s considerably worse.”
-egg The two eggs tick half a beat apart.|clock The clock tears itself in two.
-clock Now it’s Tuesday on both sides.|snail The inspector fines you for extra time.
-ticket The fine is payable in gravity.|pilot Future You slides over a floor plan.
-bank Beneath the diner lies the Gravity Bank.|key Its only key is a very specific noise.
-goose Dot tries a honk in B flat.|bank The bank coughs up a single coin.
-coin Tiny mountains cover its surface.|earth You recognize the Himalayas.
-earth Earth has been minted into loose change.|cat The cat drops it into the jukebox.
-radio The jukebox plays Earth’s national anthem.|goose It’s four minutes of nervous honking.
-radio You turn up the bass.|bank The bank door rattles open on beat eight.
-bank Gravity pours out in gold bars.|ship Your ship falls sideways through the vault.
-ship You grab the nearest bar.|sun Every sun in the district drops six feet.
-snail The inspector slides past at light speed.|key His badge snags on your wing.
-key The badge reads GRAVITY OFF SWITCH.|goose Dot pecks it before you finish reading.
-bank Every safe in the bank floats open.|coin A billion little worlds spill out.
-coin You spot Earth by its crooked axis.|whale A whale swallows the entire collection.
-whale You race toward its closing jaws.|pilot Future You waves from between its teeth.
-pilot “I said don’t hatch the egg!”|egg Both shells pop open at once.
-egg Two tiny wings unfold in the dark.|note The hatchlings are musical notes.
-note One sings high. One sings low.|whale The whale lights up like a concert hall.
-whale Rows of seats line its ribs.|cat The cat is selling tickets in the aisle.
-ticket Your seats are in the stomach.|planet The opening act is a depressed Saturn.
-planet “I used to have a ring,” it sings.|ring The ring rolls past carrying Earth.
-ring You chase it down a spiral staircase.|ship The stairs lead back to your cockpit.
-ship Someone has rearranged the controls.|goose Dot finds a lever marked ENCORE.
-goose She pulls it. The crowd goes wild.|whale The whale hiccups out a radio tower.
-radio A voice cuts through the applause.|earth “This is Earth. Please stop the music.”
-earth “Every bass hit makes us smaller.”|coin The planet shrinks to the size of a pea.
-radio You kill the radio.|note The notes keep singing in their sleep.
-goose Dot tucks them under her wing.|note The last note fades. Everything goes gray.
-sun The stars stop burning.|ship Your engines stop halfway through a spark.
-clock Even the clocks hold their breath.|snail Only the inspector is still moving.
-snail “Silence is a protected species.”|jar He scoops the silence into a jar.
-jar Color rushes back around the edges.|earth Earth starts growing inside the glass.
-earth Tiny cities flash their lights in code.|radio Dot translates. “WE WANT A LAWYER.”
-hat The magician’s hat begins to shake.|fish A goldfish in a wig volunteers.
-fish “I specialize in planetary custody.”|ticket The fish serves a summons on the whale.
-whale The whale opens its enormous mouth.|bank Inside, the concert hall becomes a court.
-bank The court calls its first witness.|moon The empty Moon takes the stand.
-moon “That goose stole my entire inside.”|goose “Objection! I was renting.”
-fish Your lawyer asks for the lease.|ticket Dot produces a very old diner receipt.
-ticket The small print says ONE FREE UNIVERSE.|cat The cat tries to eat the evidence.
-snail The inspector stops time mid-bite.|pilot Future You steps out of the jury box.
-pilot “I saw the whole thing happen.”|hat The magician was wearing your uniform.
-hat The judge orders the hat removed.|ship Underneath is a tiny copy of your ship.
-ship Inside the ship sits another pilot.|pilot It’s you, before you grew the mustache.
-fish “Which of you ordered the magic trick?”|earth Earth raises a tiny mountain.
-earth “We wanted a vacation.”|bank The judge sentences Earth to two weeks off.
-sign Earth chooses a resort near the diner.|coin The resort is smaller than the coin.
-coin You shrink the ship to land.|bug A six-legged general blocks the runway.
-bug “Welcome to the war against big things.”|goose Dot hides her largest feather.
-bug The general points to a distant tower.|fork It’s a fork stuck in the resort.
-fork Every hour the fork steals a beach.|planet Saturn has already lost its pool.
-ship You fly up the handle to investigate.|cat The diner cat is picking at his lunch.
-cat “I thought those were sprinkles!”|bug The general demands a formal apology.
-ticket The cat writes one on a napkin.|bug The napkin covers the entire country.
-note The two notes sing the paper away.|ring A glowing circle appears underneath.
-ring It’s a drain at the bottom of space.|earth Earth slips straight through.
-ship You dive down the drain after Earth.|planet A second solar system rises to meet you.
-sun Its sun is blue and ice cold.|goose Its Dot is a duck named Decimal.
-duck Decimal insists this is the spare universe.|ticket “Keep the packaging in case of returns.”
-moon Here the Moon is still in one piece.|egg You hear a faint pecking inside.
-egg The notes answer in perfect harmony.|moon A seam opens along the Moon’s equator.
-moon Millions of sleeping geese lie inside.|duck Decimal whispers, “Those are the pilots.”
-pilot Every pilot gets one planet to protect.|goose Dot checks the name on her badge.
-goose Her assignment was Earth all along.|earth A tiny blue light blinks in the distance.
-earth Earth is heading for the frozen sun.|sun The sun opens one enormous eye.
-sun “I ordered that planet an hour ago.”|cat The cat arrives with a bottle of syrup.
-cat The diner serves both universes.|sign Tonight’s special is the end of the world.
-duck Decimal knows how to cancel the order.|ticket “We need the original receipt.”
-ticket Dot still has the lease from court.|fish The goldfish reads the back.
-fish “All returns must be made yesterday.”|clock You have two Tuesdays to choose from.
-clock You pick the one with fewer teeth.|ship Your ship lands outside the diner again.
-sign Through the window you see your past self.|pilot You reach for a convincing disguise.
-goose Dot lends you her other eyebrow.|pilot It fits perfectly under your nose.
-pilot You walk out of the kitchen to warn yourself.|egg Both eggs are already ticking.
-pilot This time you slip a note into the floor plan.|key “The key is the sound of home.”
-key Your past self pockets the message.|radio The jukebox starts playing a new song.
-radio You hear rain on a tin roof.|earth Earth remembers its oceans.
-earth Waves spill across the diner floor.|cat The cat climbs onto the tallest pancake.
-goose Dot remembers the noise of her first flight.|note The hatchlings copy the beat of her wings.
-note Both melodies reach the spare Moon.|moon A million beaks crack the shell in time.
-moon The sky fills with newly hatched pilots.|duck Decimal hands out tiny flight manuals.
-goose Dot leads the flock toward the frozen sun.|sun The hungry eye follows every wingbeat.
-sun “I haven’t had a hot meal in eons.”|goose Dot quietly lowers her wings.
-egg You offer the old eggshells as bowls.|planet Saturn volunteers its ring as a stove.
-ring The notes spin the ring faster and faster.|sun A warm glow spreads over the sun.
-sun It tastes the first hot soup in history.|earth “You can take your planet home now.”
-earth Earth has grown too big for the drain.|whale The whale offers a lift.
-whale “One condition. I want my concert back.”|note The hatchlings take the stage.
-note This time they play softly between the beats.|earth Earth stays exactly the right size.
-snail The inspector opens his jar of silence.|jar A little quiet settles between every note.
-ring The drain expands into a golden doorway.|ship You guide the whale through sideways.
-moon The empty Moon waits on the other side.|goose Dot finally pays the rent.
-coin One gravity coin drops into the shell.|earth Earth swings gently back into orbit.
-pilot Your borrowed mustache flutters away.|goose Dot pins your badge back on your chest.
-sign The diner closes for its first night off.|moon A porch light comes on inside the Moon.
-earth Earth sends a postcard. “Wish you were here.”|ship You turn for home. This time, you are.
+ufo At midnight, a coffin ship opens over Vegas.|vega Zombie alien strippers have come for Earth.
+vega “I’m Vega Mortis. We’re the Dead Hots.”|ticket “And you’re sitting in our dressing room.”
+ship You check the number on your hangar.|ticket Someone stuck a little star over the six.
+lux A dancer in blue kicks off her boots.|ship One punches right through your fuel gauge.
+radio Mission Control finally calls back.|radio “Pilot, do NOT let them finish their set.”
+vega Vega shrugs off a sequined cape.|earth Every streetlight on Earth turns pink.
+note The first bass hit rattles your fillings.|ufo Six more coffins pop out of hyperspace.
+ship You fire a volley through the lead ship.|vega Vega catches it in her teeth. Both rows.
+lux The blue dancer slips you a warning.|ticket “Watch what they do with the pole.”
+pole A gold pole drops through the clouds.|earth It goes straight through the North Pole.
+earth The South Pole sprouts a gold knob.|vega “Perfect fit. Hit it, girls.”
+pole Vega takes the pole for a spin.|clock Midnight comes around again in nine seconds.
+earth The oceans climb the walls of the world.|ship You dodge a very confused cruise ship.
+radio Houston counts down to a counterstrike.|radio Houston gets dizzy and lies down.
+lux The blue dancer waves from the rigging.|lux “Name’s Lux. Aim for the little red screw.”
+pole You shoot out the little red screw.|earth Earth slows to a wobble.
+vega Vega’s left arm keeps spinning.|vega She whistles. It comes crawling back.
+ship You grab the screw with your landing gear.|key It unfolds into a tiny brass key.
+lux “Keep it. I’ll explain after my solo.”|ufo A trapdoor swallows her whole.
+vega “Let’s see some love down there!”|coin A gold coin rises out of your pocket.
+coin Your last dollar sails past the windshield.|jar It lands in a jar the size of Nevada.
+earth Every loose coin on Earth follows it.|radio Even the ones inside vending machines.
+jar A meter on the jar creeps up to one percent.|ticket You zoom in on the fine print.
+ticket “One tip equals one vote for Queen Vega.”|vega She’s running for absolute ruler of Earth.
+ship You fly down the slot to get your vote back.|coin A mountain of nickels buries the ship.
+note A tapping comes through the hull.|lux Lux is trapped under a giant poker chip.
+key The brass key fits a lock on the chip.|lux Out pops Lux, still doing her solo.
+lux “Vega fired me for asking about overtime.”|lux “We’ve been on tour for 800 years.”
+jar The jar tips. You slide toward a furnace.|ship Lux yanks the emergency glitter cord.
+ufo A blast of glitter blows you both backstage.|ticket Your ship is now on the guest list.
+ufo Backstage smells like roses and old ham.|lux “That’s our drummer. He’s turning.”
+ticket Lux shows you the original tour poster.|planet “One night only on Planet Velvet.”
+planet Velvet used to have three purple oceans.|vega Vega wanted a bigger dance floor.
+pole She installed a pole through the core.|planet The planet spun itself to dust.
+lux “We died halfway through our first song.”|note “Then the backing track started again.”
+radio A tape deck brought the whole troupe back.|lux “Now we can’t stop dancing.”
+ship You reach for the stop button.|lux Lux grabs your wrist with a spare hand.
+lux “Kill the music and we all drop dead.”|note A beat skips. Her fingers turn to ash.
+radio You promise to find a different ending.|ticket A map slides out of the tape deck.
+ticket Someone circled a graveyard on Mars.|vega In the mirror, Vega smiles at you.
+vega “Going somewhere without your headliner?”|ufo Coffin ships seal every exit.
+lux Lux throws off her silver jacket.|ufo The lining blooms into a hundred decoys.
+ship You slip out behind a glittering sleeve.|radio Vega jams your radio with a laugh track.
+earth Behind you, the tip jar hits forty percent.|coin Banks start launching their vaults.
+ship Ahead lies the dead zone. No sound gets in.|lux Lux starts counting under her breath.
+note At the border, the beat cuts out.|lux Her smile freezes halfway across her face.
+ship You tap the throttle in time with the song.|note Your cannons pick up the rhythm.
+lux A blue finger taps back against the glass.|lux “You’re a little fast, sweetheart.”
+ship You ease off. She gets her color back.|planet Mars rises through a cloud of red dust.
+radio A voice crackles out of a buried speaker.|radio “Took you long enough, Lux.”
+planet A neon arrow points six feet underground.|ship You drill straight into a basement club.
+dj A skull in headphones spins two records.|lux “Pilot, meet my ex. DJ Deceased.”
+dj “You still owe me a pair of headphones.”|lux “You still owe me a planet.”
+ticket You lay the map across his turntables.|dj The DJ lifts a record with his jaw.
+disc “This is the master of our last show.”|note You hear a crowd screaming for more.
+dj “Vega cut the tape before the last note.”|clock “We’ve been stuck in the encore ever since.”
+disc You flip the record over. It’s blank.|dj “Hold it up to a dying star.”
+ship Your engine light blinks a sickly red.|lux “Close enough. Give it here.”
+disc Silver grooves appear in the engine glow.|ticket A handwritten label reads ‘Curtain Call.’
+dj “Play it once and we get our lives back.”|vega A green hand snatches the record.
+vega “And give up eternal youth? Hard pass.”|vega Her nose falls off. She pockets it.
+disc Vega snaps the record over her knee.|ufo Her ship takes off through the roof.
+lux Lux picks a sliver out of her hair.|note It sings one perfect little note.
+dj “The grooves remember. Find the pieces.”|ship You switch the drill to reverse.
+disc Black shards rain up from the carpet.|dj The DJ fits them together like a puzzle.
+disc A wedge is missing from the middle.|ship Your fuel gauge makes a faint humming noise.
+lux Lux digs her boot out of the dashboard.|disc A shard is lodged in the heel.
+lux “I kicked that boot off before we got here.”|dj “Time gets funny near a broken record.”
+disc The pieces fuse into a spinning black sun.|radio An emergency broadcast drowns it out.
+jar The tip jar just hit a hundred percent.|vega “People of Earth, meet your new queen.”
+earth The continents slide into a giant V.|vega Vega takes her throne on the gold knob.
+ticket Her first decree bans sitting down.|radio Her second puts a cover charge on oxygen.
+earth Billions of people hold their breath.|clock You’ve got about a minute.
+ship You race home with the record on your lap.|dj The DJ rides shotgun in the cup holder.
+pole The pole is spinning too fast to land.|lux “Get me close. I know this routine.”
+lux Lux leaps and hooks one knee around it.|earth The world slows just enough to breathe.
+ship You line up a shot at the throne.|vega Vega raises a magnetic screwdriver.
+key Your brass key melts through your pocket.|pole The pole locks into its final position.
+radio “You want your planet back? Dance for it.”|vega Vega snaps her fingers.
+note Every sound on Earth stops at once.|lux Lux falls from the sky.
+ship You catch her on the nose of your ship.|dj The DJ mouths one word. “Bass.”
+note You fire. Nothing comes out.|radio Vega has muted the entire planet.
+ship You pound the dashboard in frustration.|lux Lux twitches with every hit.
+ship Vibrations still travel through metal.|pole You press your hull against the pole.
+note Four taps. A pause. Four more.|earth Somewhere in Detroit, a radiator answers.
+earth Train tracks carry the rhythm to Chicago.|earth Pots and pans take it across the sea.
+lux Lux opens one eye. “That’s my cue.”|lux She kicks both heels against the hull.
+dj The DJ clamps his teeth onto the pole.|disc You balance the record on his skull.
+disc The groove needs a needle.|vega Vega leans over the edge of her throne.
+vega A long diamond nail points at your ship.|lux “Pilot. I have a terrible idea.”
+lux Lux challenges Vega to a dance battle.|ticket The queen demands a signed waiver.
+ticket You sign it with a very shaky X.|vega Vega sheds her cape and steps up.
+pole Lux spins left. Vega spins right.|earth For once the planet stays perfectly still.
+lux Lux tosses a glove into the crowd.|vega Vega tosses her whole hand.
+ship You dive for the flying fingers.|vega The hand grabs your windshield wiper.
+ship You flick the switch to high.|dj The DJ ducks as five nails fly past.
+disc One diamond tip lands in the groove.|note A low hum climbs through the pole.
+radio Every speaker on Earth bursts to life.|dj “Ladies and gentlemen, the B-side!”
+vega Vega lunges for the record.|lux Lux catches her by the last sequin.
+note The lost final chord begins to play.|earth Then Earth starts coming apart.
+pole The gold pole splits along its length.|planet You see the ghost of Planet Velvet.
+lux “That’s what happened to us.”|vega For the first time, Vega misses a step.
+disc The needle sticks in the final groove.|note The same half note hammers Earth again.
+dj “We need a push from the other end!”|ship You dive toward the South Pole.
+ship You blast the welded seam on the gold knob.|pole The knob moves half an inch.
+vega Green fingers wrap around your wing.|vega “I will NOT lose another dance floor.”
+lux Lux grabs the other wing.|ufo Every coffin ship joins the line.
+note You count them in. Three. Two. One.|ship The whole fleet fires on the beat.
+pole The pole shoots clean out into space.|disc The needle slips free.
+note The song finally ends.|lux Lux puts a hand to her chest.
+lux “Is that… me?”|note For the first time in centuries, a heartbeat.
+vega Vega checks her pulse. Then her nose.|vega Both are staying put.
+earth The oceans settle back into their beds.|jar The tip jar cracks down the middle.
+coin Every stolen vote rains back to Earth.|ship Your dollar lands in the cup holder.
+dj “Hey. I was sitting there.”|dj The DJ grows a body around the seat.
+ticket Earth votes again, this time by hand.|vega Vega gets six votes. Two are her own.
+lux The Dead Hots elect a new tour manager.|ship Your dashboard lights up with the job offer.
+ticket You negotiate weekends off and free fuel.|lux Lux adds a clause about spare boots.
+ufo The troupe books a comeback gig on Saturn.|planet “We hear they’ve got a great ring.”
+earth Earth turns slowly in the rearview.|radio “Pilot? Saturn just ordered a pole.”
 `.trim().split('\n').map(line=>line.split('|').map(shot=>{
   const end=shot.indexOf(' ');
   return {actor:shot.slice(0,end),caption:shot.slice(end+1)};

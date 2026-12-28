@@ -6,7 +6,7 @@ const pickups=(()=>{
   let drop=null,delay=0,index=0,remaining=0,visible=-1;
   const gauge=$('weaponGauge');
   function reset(){
-    drop=null;remaining=0;delay=1.82;
+    drop=null;remaining=0;delay=1.82;visible=-1;
     index=(state.sector-1)%3;
     state.weapon=0;
     display();
@@ -18,14 +18,15 @@ const pickups=(()=>{
       $('weaponIcon').innerHTML=arsenalArt[w.type];
       $('equipment').style.setProperty('--ink',w.color);
       $('equipment').classList.toggle('charged',i!==0);
-      text('weaponName',w.name);
-      text('weaponEffect',['Beat laser','Homing missiles','Explosive rounds','Chain lightning'][i]);
+      text('weaponName',run.boss&&!i?'Rapid fire':w.name);
+      text('weaponEffect',[run.boss?'Auto laser':'Beat laser','Homing missiles','Explosive rounds','Chain lightning'][i]);
     }
     text('weaponTime',i?Math.ceil(remaining)+'s':'');
     gauge.style.transform='scaleX('+(i?remaining/duration:1)+')';
   }
   function boss(){
-    delay=Math.min(1.85,delay);
+    // Start each showdown with a clean laser, then offer fresh drops.
+    drop=null;delay=1.65;remaining=0;state.weapon=0;visible=-1;display();
   }
   function spawn(x,y){
     if(!active()||drop||delay>0)return;
@@ -33,13 +34,14 @@ const pickups=(()=>{
     index++;
     const start=clamp(y/H,.19,shipY/H-.15);
     drop={x:clamp(x,51,W-51),start,progress:0,type};
-    delay=6.55;
+    delay=run.boss?4.15:6.55;
     if(run.time<4&&!run.boss)announce('Catch the falling weapon',1350);
   }
   function equip(){
     state.weapon=drop.type;
     remaining=duration;
-    hits=1;run.arc=0;
+    if(!run.boss)hits=1;
+    run.arc=0;
     rhythm.stats.pickups++;
     const w=weapons[state.weapon];
     particles(state.x,shipY,w.color,28);

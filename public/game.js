@@ -575,14 +575,12 @@ function render(){
   sky(t);
   const b=run.boss;
   if(!b){if(formations.moving)formations.draw(t);else wall(t)}
-  else if(run.phase!=='win'){
-    halo(ctx,b.x,b.y*H,b.width,b.hp>b.max*.5?'#8549e53d':'#ff27543e');
-    drawBoss(ctx,b.x,b.y*H,b.width,b.kind,t,b.hp<=b.max/2,b.hit/.15);
-  }
+  else if(run.phase==='win')bossStage.nova(b);
+  else bossStage.stage(b);
   const shipSize=Math.min(86+tier()*10,H*.14);
   const sx=clamp(state.x,shipSize*.5,W-shipSize*.5),
         sy=shipY+Math.sin(t*3)*3;
-  const beat=soundtrack.pulse;
+  const beat=b?0:soundtrack.pulse;
   if(beat>0){
     ctx.save();
     ctx.globalCompositeOperation='lighter';
@@ -591,7 +589,6 @@ function render(){
     halo(ctx,sx,sy,shipSize*1.6,color+'66');
     ctx.lineWidth=3;ctx.strokeStyle=color;
     ctx.beginPath();ctx.arc(sx,sy,shipSize*(1.04-.55*beat),0,Math.PI*2);ctx.stroke();
-    if(b)halo(ctx,b.x,b.y*H,b.width*.48,'#ff568973');
     ctx.restore();
   }
 

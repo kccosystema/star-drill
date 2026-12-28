@@ -1,12 +1,14 @@
 # Star Drill
 
-A mobile rhythm shooter. Drag to fly and dodge incoming fire. Every beat fires one volley. The wall descends every eight beats, then six, then four. Catch a falling weapon to equip it for 11 seconds. Survive 40 beats to recover one heart.
+A mobile rhythm shooter. Drag to fly and dodge incoming fire. During mining, every beat fires one volley. The wall descends every eight beats, then six, then four. Catch a falling weapon to equip it for 11 seconds. Survive 40 beats to recover one heart.
 
 On desktop, steer with A/D or the arrow keys, press Space for Overdrive, and press P to pause. The Music arsenal offers 12 sector songs and three cosmetic ship choices. Equip a song or buy it with coins and upgrade to double or triple time without altering playback. Each sector gives you 45 seconds of mining followed by up to 15 seconds to defeat the boss. Tracks lasting 55–70 seconds continue through the boss. Other songs switch to a dedicated boss track. The arsenal shows base shot counts for the mining phase. Custom audio stays on the player's device.
 
 ## Instrument timing
 
-Music → Weapon sync selects which detected drum attacks add shots between beats. By weapon maps lasers and rockets to kick, plasma to snare and Arc to hi-hat. Beat only restores the grid. Drum detection estimates onsets from a mixed recording. Other instruments can trigger hits. Enemy timing, wall drops, and the ammo display stay on the original beat grid.
+Music → Weapon sync selects which detected drum attacks add shots between beats. By weapon maps lasers and rockets to kick, plasma to snare and Arc to hi-hat. Beat only restores the grid. Drum detection estimates onsets from a mixed recording. Other instruments can trigger hits. Mining enemies, wall drops, and the ammo display stay on the original beat grid.
+
+Boss fights start with a rapid laser and fresh drops. The boss moves in beat time, attacks on drum accents or beats and signals lane attacks in advance. Tempo upgrades give an 8% damage bonus per upgrade during these fights.
 
 Run `node scripts/chart-drums.cjs` with FFmpeg installed to refresh the built-in charts after audio changes. Run `node scripts/check-drums.cjs` to check the synthetic timing and routing fixtures. Uploaded songs are analyzed locally.
 

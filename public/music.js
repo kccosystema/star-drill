@@ -185,7 +185,7 @@ const soundtrack=(()=>{
     const mode=state.fireMode;
     $('fireMode').value=mode;
     const lane=percussion.lane(mode,state.weapon);
-    const hint=mode==='auto'?'Laser & rockets follow kicks. Plasma follows snares. Arc follows hi-hats.':
+    const hint=mode==='auto'?'Mining only · Laser & rockets follow kicks. Plasma follows snares. Arc follows hi-hats.':
       lane<0?'Steady beat and upgrades only.':'All weapons follow '+['kick drums','snares','hi-hats'][lane]+'. The beat fills quiet gaps.';
     text('drumHint',hint);
     [...$('drumMeters').children].forEach((el,i)=>el.classList.toggle('selected',mode==='auto'||lane===i));
@@ -305,7 +305,16 @@ const soundtrack=(()=>{
       if(phase-beat>=.5/subdivision&&previous<beat+.5/subdivision&&
         (beat*7)%10<state.parts[1]-1)shots++;
     }
-    shots=percussion.fire(session,state.fireMode,state.weapon,t,shots);
+    let kick=false,snare=false;
+    if(run.boss){
+      const now=t*1000;
+      const before=session.lastMs??session.start*1000-1;
+      const from=now<before?now-30:Math.max(before,now-120);
+      const struck=times=>times&&percussion.upper(times,now)>percussion.upper(times,from);
+      kick=!!struck(song.drums?.[0]);snare=!!struck(song.drums?.[1]);
+      session.lastMs=now;
+      shots=0;
+    }else shots=percussion.fire(session,state.fireMode,state.weapon,t,shots);
     session.beat=Math.max(session.beat,beat);
     session.phase=Math.max(prev,phase);
     pulse=reduceMotion?0:Math.max(0,1-(phase-beat)*4)*(.44+.56*strength);
@@ -324,7 +333,7 @@ const soundtrack=(()=>{
       }
       return seconds;
     }
-    return {period,down,shots,beat,energy,strength,phase,t,untilBeat,accent:session.accent===t*1000};
+    return {period,down,shots,kick,snare,beat,energy,strength,phase,t,untilBeat,accent:session.accent===t*1000};
   }
   function equip(id){
     stop();custom=null;state.song=id;$('syncTrack').checked=true;

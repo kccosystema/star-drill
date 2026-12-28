@@ -7,7 +7,7 @@ const training=(()=>{
   ['Dodge the blast','Slide out of the striped lane before it fires. You can try as many times as you like.','Clear! Dodge red shots and striped lanes. You start each sector with four hearts.'],
   ['Catch a weapon','Move under the falling rocket token to catch it. Missed it? Another will drop.','Rockets equipped! Pickups switch weapons for 11 seconds. Catch another to change again.'],
   ['Crack the armor','Aim at the blue shield on the left. Hold your position for three beats to break its armor and core.','Shields absorb two hits. Hearts heal one. Bombs clear nearby blocks and earn coins.'],
-  ['Break the core','Mine for 45s, then beat the boss in 15s. Practice by landing three hits on the glowing center.','Boss down! Overdrive boosts firepower for eight seconds. Spend coins on upgrades between fights.']
+  ['Break the core','Bosses attack on the beat. You get rapid fire for 15s. Practice by landing three hits on the core.','Boss down! Overdrive boosts firepower for eight seconds. Spend coins on upgrades between fights.']
  ];
  const flag='star-drill-flight-school-v1';
  let step,x,target,age,beat,hits,done,frame,last,first=false,held=0;
@@ -30,7 +30,8 @@ const training=(()=>{
    age+=dt;
    if(held)target=clamp(target+held*dt*225,19,301);
    x+=clamp(target-x,-dt*540,dt*540);
-   const t=reduceMotion?0:age,phase=age%2.5,cycle=age%.6;
+   const interval=step===4 ? .1 : .6;
+   const t=reduceMotion?0:age,phase=age%2.5,cycle=age%interval;
    const aim=[240,160,240,70,208+37*Math.sin(t*1.45)][step];
    const aligned=Math.abs(x-aim)<(step===4?26:23);
    g.fillStyle='#070721';g.fillRect(0,0,320,236);
@@ -65,18 +66,18 @@ const training=(()=>{
      specials.drawBlock(g,{kind:i,col:i,hp:i?3:3-hits},70+i*90,53,t);
    }
    if(step===4&&!done){
-     drawBoss(g,aim,56,124,0,t,false,cycle<.12&&aligned?1:0);
+     drawBoss(g,aim,56,124,0,t,false,cycle<.045&&aligned?1:0);
      g.fillStyle='#ff6488';g.fillRect(aim-36,5,24*(3-hits),4);
    }
    if(!done&&step!==1){
      g.save();g.strokeStyle=aligned?'#54ffba':'#ffe082';g.lineWidth=2;g.setLineDash([5,4]);
      g.strokeRect(aim-21,160,42,48);g.restore();
    }
-   if(!done&&age>=.6*(beat+1)){
+   if(!done&&age>=interval*(beat+1)){
      beat++;tone(beat%4?330:495,180,.1,.045,'triangle');
      if(aligned&&step!==1&&step!==2&&++hits>=(step===0?1:3))success();
    }
-   if(step!==1&&step!==2&&cycle<.19&&beat){
+   if(step!==1&&step!==2&&cycle<interval*.55&&beat){
      g.fillStyle='#6dfaff';g.fillRect(x-2,58,4,110);
    }
    drawShip(g,x,185,42,state.hull,t,!reduceMotion);

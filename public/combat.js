@@ -27,20 +27,21 @@ function enterBoss(){
   const kind=(state.sector-1)%3;
   const round=Math.floor((state.sector-1)/3);
   // Keep even late bosses within a fully upgraded 15-second firing window.
-  const hp=Math.min(1120,[210,250,295][kind]+round*58);
+  const hp=Math.min(2550,[840,920,990][kind]+round*100);
   run.phase='boss';run.time=0;run.motion=0;run.drones=[];run.attack=1.55;run.volley=0;
   run.lanes=[];run.projectiles=[];run.fire=[];
   gains=[];sparks=[];rings=[];
-  run.boss={kind,hp,max:hp,x:W/2,y:-.16,width:[240,252,276][kind],hit:0};
+  run.boss={kind,hp,max:hp,phase:0,kick:0,snare:0,flash:0,waves:[],nextAttack:1,x:W/2,y:-.16,width:[240,252,276][kind],hit:0};
   pickups.boss();
   soundtrack.begin(true);
   hits=0;flash=0;
   tone(340,70,.72,.12,'triangle');
-  announce(bosses[kind]+' · 15s to destroy',940);
+  announce(bosses[kind]+' · Rapid fire · 15s',940);
   updateUI();
 }
 function conclude(win){
   soundtrack.stop();rhythm.clear();
+  if(run.boss)run.boss.waves=[];
   run.phase=win?'win':'loss';run.time=0;
   run.fire=[];run.projectiles=[];run.lanes=[];
   if(win){
@@ -121,6 +122,7 @@ function attackWave(grid){
     return Math.max(1.34,3.12-1.49*run.energy-.40*difficulty);
   }
   const start=b.y+.076;
+  const subdivision=(grid?.period||.5)/4;
   const fan=(n,gap,target=aim)=>{
     for(let j=0;j<n;j++)orb(b.x,start,target+(j-(n-1)/2)*gap,0,1.09);
   };
@@ -134,9 +136,9 @@ function attackWave(grid){
     }else{
       for(let j=-2;j<=2;j++){
         const target=aim+j*119;
-        orb(b.x+j*33,start,target,.12*(j+2),.98);
+        orb(b.x+j*33,start,target,subdivision*(j+2),.98);
       }
-      if(hard)orb(b.x,start,aim,.65,1.1);
+      if(hard)orb(b.x,start,aim,subdivision*5,1.1);
     }
   }else{
     if(num%3===0){
@@ -146,7 +148,7 @@ function attackWave(grid){
       fan(5,109);
       if(hard)lane(aim,98,.39);
     }else{
-      for(const s of [-1,1])for(let i=0;i<3;i++)orb(b.x+s*72,start,aim+s*(i*147+48),.11*i,1.08);
+      for(const s of [-1,1])for(let i=0;i<3;i++)orb(b.x+s*72,start,aim+s*(i*147+48),subdivision*i,1.08);
     }
   }
   return Math.max(1.08,[2.05,2.01,1.99][b.kind]-.63*run.energy-(hard ? .20 : 0)-difficulty*.16);
@@ -243,7 +245,8 @@ function impact(p){
   if(!hit)return;
   const core=i!==1&&err<b.width*.15;
   const power=1+.095*(state.parts[0]-1)+.06*state.parts[2]+tier()*.09;
-  const points=[9,21,23,10][i]*power*(core?1.75:1)*(boosted() ? .88 : 1);
+  const tempoBonus=1+.08*((state.library[state.song]||1)-1);
+  const points=[9,24,22,11][i]*power*tempoBonus*(core?1.75:1)*(boosted() ? .88 : 1);
   const x=i===1?b.x:clamp(p.tx,b.x-b.width*.39,b.x+b.width*.39);
   hurtBoss(points,x,core,i);
 }
@@ -251,8 +254,11 @@ function hurtBoss(points,x,core,i=state.weapon){
   const b=run.boss,before=b.hp;b.hp=Math.max(0,b.hp-points);b.hit=.15;
   particles(x,b.y*H+18,core?'#ffe557':weapons[i].color,core?21:9);
   rings.push({x,y:b.y*H,life:.24});
-  gains.push({x:clamp(x+(core?36:0),30,W-30),y:b.y*H-10,amount:Math.round(points),damage:true,rare:core,life:.62});
-  tone(core?512:240,115,.13,.04,'triangle');
+  const recent=gains.at(-1);
+  if(recent?.damage&&recent.life>.42){
+    recent.amount+=Math.round(points);recent.rare||=core;
+  }else gains.push({x:clamp(x+(core?36:0),30,W-30),y:b.y*H-10,amount:Math.round(points),damage:true,rare:core,life:.62});
+  tone(core?512:240,115,.085,.021,'triangle');
   if(b.hp<=0)conclude(true);
   else if(b.hp<=b.max*.5&&before>b.max*.5)announce('Enraged!',740);
   healthHUD();
@@ -278,14 +284,7 @@ function stepCombat(dt){
   run.danger=Math.min(1,(state.sector-1)*.13);
   run.motion+=dt*(.66+run.energy*.68+.20*soundtrack.pulse);
   const b=run.boss;
-  if(b){
-    b.hit=Math.max(0,b.hit-dt);
-    const t=run.motion;
-    const wave=[.91,1.24,1.05][b.kind];
-    b.x=W*.5+Math.sin(t*wave)*153+Math.sin(t*2.34)*25;
-    b.width=Math.min([240,252,276][b.kind],H*.49);
-    b.y=(H<475 ? .31 : .238)+.036*Math.sin(t*1.98)-.40*Math.max(0,1-run.time/.9)**2;
-  }
+  if(b)bossStage.step(b,dt,grid);
   run.drop=Math.max(0,run.drop-dt*2.3);run.blast=Math.max(0,run.blast-dt);
   rhythm.step(grid);
   formations.update(dt);
@@ -297,15 +296,23 @@ function stepCombat(dt){
   run.attack-=dt;
   // Favor drum accents, keeping the real warning window on every volley.
   const due=grid?grid.down&&run.attack<=(grid.strength>.55 ? .28 : .06):run.attack<=0;
-  if(due)run.attack=attackWave(grid)+Math.max(-.22,run.attack);
+  if(!b&&due)run.attack=attackWave(grid)+Math.max(-.22,run.attack);
   if(!b)updateDrones(dt,grid);
   let volleys=grid?grid.shots:0;
-  if(!grid){
+  if(b){
+    // Fixed player cadence, even while the boss is between musical cues.
+    volleys=0;
+    if(run.time>=.9){
+      const rapid=[10,5,6,9][state.weapon]*(1+.023*(state.parts[1]-1))*(boosted()?1.5:1);
+      hits+=dt*rapid;
+      volleys=Math.floor(hits);hits-=volleys;
+    }
+  }else if(!grid){
     hits+=dt*rate;
     if(hits>=1){hits--;volleys=1}
   }
   while(volleys-->0&&active()){
-    rhythm.volley(grid?.accent);fireWeapon();
+    rhythm.volley(!!b||grid?.accent);fireWeapon();
   }
   if(!active())return;
   for(const p of run.fire){

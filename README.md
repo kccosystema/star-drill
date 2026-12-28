@@ -2,7 +2,7 @@
 
 A mobile rhythm shooter. Drag to fly and dodge incoming fire. Every beat fires one volley. The wall descends every eight beats, then six, then four. Catch a falling weapon to equip it for 11 seconds. Survive 40 beats to recover one heart.
 
-On desktop, steer with A/D or the arrow keys, press Space for Overdrive, and press P to pause. The Music arsenal offers 12 sector songs and three cosmetic ship choices. Equip a song or buy it with coins and upgrade to double or triple time without altering playback. Boss battles switch to a dedicated track. Custom audio stays on the player's device.
+On desktop, steer with A/D or the arrow keys, press Space for Overdrive, and press P to pause. The Music arsenal offers 12 sector songs and three cosmetic ship choices. Equip a song or buy it with coins and upgrade to double or triple time without altering playback. Each sector gives you 45 seconds of mining followed by up to 15 seconds to defeat the boss. Tracks lasting 55–70 seconds continue through the boss. Other songs switch to a dedicated boss track. The arsenal shows base shot counts for the mining phase. Custom audio stays on the player's device.
 
 ## Run locally
 

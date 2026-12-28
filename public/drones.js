@@ -86,6 +86,23 @@ globalThis.drawDrone = (() => {
         "ora",
         "r"
       ]
+    },
+    {
+      // Fork: bifurcated lime mandibles.
+      ink:{a:"#05654b",r:"#22c479",o:"#9aff43",f:"#dfffad",h:"#faffcd",e:"#ff3459"},
+      jets:[6],
+      hull:[".....oo","....oro","...srrrd","..rfoora","drroofrrd","rrarddaro","addlbaadrr","eedllbroor","whesdorffa","heeaaroooa","dd..aorrd","....dorf","....aoo",".....oo",".....o"]
+    },{
+      // Rail: a narrow violet cannon with animated outriggers.
+      ink:{a:"#432987",r:"#8144d5",o:"#d963ff",f:"#f6bdff",h:"#ffe8df",e:"#ff277e"},
+      jets:[2],
+      wings:[".....f","....oo","...orr","..orad","roofa","rara","ard","daa","..ad"],
+      hull:[".r","ao","rfb","ord","llba","brrrs","dffrd","eeero","hheel","eeero","ddra","bld","bs","wl","wl","eo","e","h"]
+    },{
+      // Skater: a turquoise crescent.
+      ink:{a:"#114885",r:"#1a97dc",o:"#00e8ff",f:"#9ffcff",h:"#ffeca0",e:"#ff7813"},
+      jets:[4],
+      hull:["..o","..ora","llorf","rraaor","bbrrrro","eedblsfo","wheddbroo","heearaorro","eeddorrofof","a..aarrrooo","....ddaaarr",".......daao",".........ao","..........o"]
     }
   ];
   const W = 23, H = 25;

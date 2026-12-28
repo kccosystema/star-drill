@@ -4,11 +4,13 @@ function spawnFlight(count,aim,grid){
   const charge=grid?grid.untilBeat(warmup,.34):warmup;
   for(let i=0;i<count;i++){
     const slot=clamp((aim+i*W/count)%W,53,W-53);
-    const kind=(run.volley+i+state.sector)%3;
+    // Introduce one specialist at a time and keep the rest of the wave readable.
+    const special=i===0&&run.volley%2===0;
+    const kind=special?3+((Math.floor(run.volley/2)-1+state.sector-1)%3):(run.volley+i+state.sector)%3;
     const sign=(i+run.volley)%2?1:-1;
     const start=clamp(slot+sign*96,42,W-42);
-    run.drones.push({x:start,y:.39,slot,kind,start,sign,age:0,hit:0,charge,
-      hp:10+Math.min(10,state.sector*2)+kind*2,phase:i*1.7,shot:false});
+    run.drones.push({x:start,y:.39,slot,kind,start,sign,age:0,hit:0,charge:kind===4?charge+.56:charge,
+      hp:10+Math.min(10,state.sector*2)+[0,2,4,2,4,0][kind],phase:i*1.7,shot:false});
   }
 }
 function updateDrones(dt,grid){
@@ -20,11 +22,30 @@ function updateDrones(dt,grid){
     const approach=clamp(d.age/Math.min(d.charge,.64-.29*power),0,1);
     d.x=clamp(d.start+(d.slot-d.start)*approach+Math.sin(d.phase)*d.sign*(17+24*power),38,W-38);
     d.y=.365+.12*approach+.023*Math.sin(d.phase+1.2)+.013*soundtrack.pulse;
+    if(d.kind===4){
+      d.x=d.start+(d.slot-d.start)*approach;
+      d.y=.415;
+    }else if(d.kind===5){
+      const sweep=clamp((d.age-.16)/1.75,0,1);
+      d.x=40+(W-80)*(d.sign>0?sweep:1-sweep);
+      d.y=.37+.155*Math.sin(sweep*Math.PI);
+    }
     if(!d.shot&&d.age>=d.charge-(grid?.down ? .06 : 0)){
       const target=clamp(d.slot*.78+state.x*.22,34,W-34);
       const duration=1.32-.46*power-.15*danger;
-      releaseOrb(d.x,d.y,target,duration);
+      if(d.kind===3){
+        for(const dir of [-1,1])releaseOrb(d.x,d.y,target+dir*82,duration);
+      }else if(d.kind===4){
+        run.lanes.push({x:d.slot,width:78,warn:.82,delay:0,life:.24});
+      }else if(d.kind===5){
+        releaseOrb(d.x,d.y,d.x,duration);
+        d.follow=d.age+(grid?grid.untilBeat(.46,.3):.46);
+      }else releaseOrb(d.x,d.y,target,duration);
       d.shot=true;d.fired=d.age;
+    }
+    if(d.follow&&d.age>=d.follow){
+      releaseOrb(d.x,d.y,d.x,1.08-.26*power);
+      d.follow=0;
     }
     if(d.shot){
       const exit=Math.max(0,d.age-d.fired-.72);

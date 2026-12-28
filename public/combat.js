@@ -9,7 +9,7 @@ const weapons=[
   {name:'Arc',color:'#70ffad',type:'arc',rate:1.14,info:'Chain lightning deflects nearby orbs. Dodge beam attacks.'}
 ];
 function sortie(){
-  return {phase:'ready',time:0,secs:18,life:4,invuln:0,burn:0,attack:1.4,volley:0,arc:0,
+  return {phase:'ready',time:0,secs:miningSeconds,life:4,invuln:0,burn:0,attack:1.4,volley:0,arc:0,
     projectiles:[],lanes:[],fire:[],boss:null,drones:[],drop:0,blast:0,motion:0,energy:.35,danger:0};
 }
 let run=sortie();
@@ -26,7 +26,8 @@ function launch(){
 function enterBoss(){
   const kind=(state.sector-1)%3;
   const round=Math.floor((state.sector-1)/3);
-  const hp=[340,590,910][kind]*(1+round*.20)+round*780;
+  // Keep even late bosses within a fully upgraded 15-second firing window.
+  const hp=Math.min(1120,[210,250,295][kind]+round*58);
   run.phase='boss';run.time=0;run.motion=0;run.drones=[];run.attack=1.55;run.volley=0;
   run.lanes=[];run.projectiles=[];run.fire=[];
   gains=[];sparks=[];rings=[];
@@ -35,7 +36,7 @@ function enterBoss(){
   soundtrack.begin(true);
   hits=0;flash=0;
   tone(340,70,.72,.12,'triangle');
-  announce(bosses[kind]+' incoming!',940);
+  announce(bosses[kind]+' · 15s to destroy',940);
   updateUI();
 }
 function conclude(win){
@@ -75,7 +76,7 @@ function finishScreen(){
   text('resume',(win?'Next sector':'Retry sector')+'  '+String(state.sector).padStart(2,'0'));
   const b=run.boss;
   const result=win?bosses[b.kind]+' defeated! +'+fmt(run.reward)+' bonus coins.':
-    (b?bosses[b.kind]+' had '+Math.ceil(100*b.hp/b.max)+'% health left.':'Dodge the red shots as they fall.')+' Your upgrades and coins are safe.';
+    (run.timedOut?'Time up! '+bosses[b.kind]+' escaped with '+Math.ceil(100*b.hp/b.max)+'% health.':b?bosses[b.kind]+' had '+Math.ceil(100*b.hp/b.max)+'% health left.':'Dodge the red shots as they fall.')+' Your upgrades and coins are safe.';
   text('saveStatus',result);
   rhythm.result();
   $('dialog').showModal();
@@ -83,9 +84,9 @@ function finishScreen(){
 }
 function healthHUD(){
   const b=run.boss;
-  const remaining=b?Math.ceil(100*b.hp/b.max):Math.ceil(run.secs-run.time);
+  const remaining=Math.ceil((b?bossSeconds:sectorSeconds)-run.time);
   text('sector',b?bosses[b.kind]:'Sector '+String(state.sector).padStart(2,'0'));
-  text('remaining',b?Math.max(0,remaining)+'%':(run.phase==='ready'?Math.ceil(soundtrack.duration()):Math.max(0,remaining))+'s');
+  text('remaining',Math.max(0,remaining)+'s');
   $('sectorHUD').classList.toggle('inBattle',!!b);
   $('distance').style.setProperty('--remaining',clamp(b?b.hp/b.max:1-run.time/run.secs,0,1));
   if($('hull').dataset.lives!==String(run.life)){
@@ -266,6 +267,10 @@ function stepCombat(dt){
   if(!run.boss){
     run.time=soundtrack.sectionTime()??run.time;
     if(run.time>=run.secs){enterBoss();return}
+  }else{
+    const at=soundtrack.sectionTime();
+    if(at!==null)run.time=Math.max(run.time,at-miningSeconds);
+    if(run.time>=bossSeconds){run.timedOut=true;conclude(false);return}
   }
   const rate=speed()*weapons[state.weapon].rate;
   const grid=soundtrack.clock(rate);
@@ -313,7 +318,7 @@ function stepCombat(dt){
   }
   run.fire=run.fire.filter(p=>p.life>0);
   resolveHazards(dt);
-  if(!b)healthHUD();
+  healthHUD();
 }
 
 function arcBolt(x,y,tx,ty,t){

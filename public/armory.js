@@ -1,7 +1,7 @@
 'use strict';
 const armory=(()=>{
   const modal=$('arsenal'),catalog=$('catalog');
-  const order=tracks.map((s,i)=>i).filter(i=>i!==2).sort((a,b)=>tracks[a].events.length-tracks[b].events.length);
+  const order=tracks.map((s,i)=>i).filter(i=>i!==2).sort((a,b)=>(a===10?-1:b===10?1:soundtrack.ammo(tracks[a])-soundtrack.ammo(tracks[b])));
   const costs=[0,300,600,950,1450,2150,3000,4000,5200,6800,8800,11000];
   let preview=-1,wasPaused;
   const price=i=>costs[order.indexOf(i)];
@@ -23,7 +23,7 @@ const armory=(()=>{
       const song=tracks[id],level=state.library[id],on=soundtrack.normal()===song;
       const cost=level?upgrade(id):price(id);
       const rarity=['Common','Rare','Epic','Legendary'][Math.floor(k/3)];
-      const total=song.events.length,secs=Math.round(song.energy.length/20);
+      const total=soundtrack.ammo(song),secs=miningSeconds;
       return '<article class="record '+(on?'equipped':'')+'" data-id="'+id+'">'+
         '<button class="listen" aria-label="Preview '+song.name+'">'+cover(song,id)+'<span>'+(preview===id?'Ⅱ':'▶︎')+'</span></button>'+
         '<div class="songInfo"><small class="rank'+Math.floor(k/3)+'">'+rarity+' · '+Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')+'</small><strong>'+song.name+'</strong><span>'+Math.round(song.bpm)+' BPM · '+total+' beats</span></div>'+
@@ -36,7 +36,7 @@ const armory=(()=>{
     if(active()||modal.open)return;
     wasPaused=pause;pause=true;pointer=null;keys.clear();
     preview=-1;
-    text('storeStatus','Preview any song. Buy with coins earned in flight.');
+    text('storeStatus','Base shots in 45s of mining. Tempo upgrades also work on bosses.');
     modal.showModal();paint();catalog.scrollTop=0;
     const row=catalog.querySelector('.equipped');
     if(row)catalog.scrollTop=Math.max(0,row.offsetTop-8);

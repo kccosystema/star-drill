@@ -7,7 +7,7 @@ const training=(()=>{
   ['Dodge the blast','Slide out of the striped lane before it fires. You can try as many times as you like.','Clear! Dodge red shots and striped lanes. You start each sector with four hearts.'],
   ['Catch a weapon','Move under the falling rocket token to catch it. Missed it? Another will drop.','Rockets equipped! Pickups switch weapons for 11 seconds. Catch another to change again.'],
   ['Crack the armor','Aim at the blue shield on the left. Hold your position for three beats to break its armor and core.','Shields absorb two hits. Hearts heal one. Bombs clear nearby blocks and earn coins.'],
-  ['Break the core','Survive the countdown to face a boss. Follow the glowing center and land three shots.','Boss down! Overdrive boosts firepower for eight seconds. Spend coins on upgrades between fights.']
+  ['Break the core','Mine for 45s, then beat the boss in 15s. Practice by landing three hits on the glowing center.','Boss down! Overdrive boosts firepower for eight seconds. Spend coins on upgrades between fights.']
  ];
  const flag='star-drill-flight-school-v1';
  let step,x,target,age,beat,hits,done,frame,last,first=false,held=0;

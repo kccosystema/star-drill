@@ -2,7 +2,7 @@
 // Moving sectors use individual blocks. The same projected faces drive rendering,
 // targeting, blasts and loot, including when several layers cross one beam.
 const formations=(()=>{
-  const cycle=['wall','rows','rings','rows','rings','wall'];
+  const cycle=['wall','rows','rings','wave','chevron','rows','wave','wall','rings','chevron'];
   const bandCount=20;
   let mode,blocks,visible,faces,time,centerY,stretch,descent;
   let bottoms;
@@ -67,15 +67,19 @@ const formations=(()=>{
         b.y=centerY+s*b.r*stretch;
         b.rotation=core?0:a-Math.PI/2;
       }else{
-        const shift=b.band%3===2?0:Math.sin(time*.46+b.band*2.6)*cell*4;
+        const shift=mode!=='rows'||b.band%3===2?0:Math.sin(time*.46+b.band*2.6)*cell*4;
         b.x=(b.col-6+(core?1:.5))*cell+shift;
         const index=passed+(b.band-passed%bandCount+bandCount)%bandCount;
-        b.y=H*.435+(descent-2*index-(core?1:b.row+.5))*Math.min(cell,H*.048);
-
+        // Adjacent pairs share a height so a double-width core stays intact.
+        const lane=Math.floor((b.col-1)/2);
+        let offset=0;
+        if(mode==='wave')offset=2.1*Math.sin(lane*.72-time*1.6)-1.55;
+        if(mode==='chevron')offset=.45-.68*Math.abs(lane-9-3.8*Math.sin(time*.82));
+        b.y=H*.435+(descent-2*index-(core?1:b.row+.5)+offset)*Math.min(cell,H*.044);
         b.rotation=0;
       }
       const half=core?24:12;
-      b.scaleY=mode==='rings'?stretch:Math.min(1,H*.048/cell);
+      b.scaleY=mode==='rings'?stretch:Math.min(1,H*.044/cell);
       if(b.y+half<0||b.x+half<0||b.x-half>W)continue;
       visible.push(b);
       // Project each tilted tile onto the beam grid. Cover tiny visual seams.
@@ -149,5 +153,5 @@ const formations=(()=>{
     if(source)payMining(total,rare,source.x,source.y);
   }
   return {reset,update,draw,mine,face:i=>faces[i],edge:i=>bottoms[i],get moving(){return mode!=='wall'},
-    get label(){return mode==='rings'?'Orbit rings':mode==='rows'?'Sliding rows':''}};
+    get label(){return mode==='rings'?'Orbit rings':mode==='rows'?'Sliding rows':mode==='wave'?'Tidal wave':mode==='chevron'?'Shifting V':''}};
 })();

@@ -7,8 +7,9 @@ const rhythm=(()=>{
     stats={kills:0,points:0,shots:0,pickups:0,drops:0,beats:0};
     clear();
   }
+  function boss(){text('points','∞')}
   function chart(c){
-    used=0;untilDrop=8;ammo=c.song.events?.length||0;
+    used=0;untilDrop=8;ammo=soundtrack.ammo(c.song);
     text('combo','♪');text('rating','');
     text('points',c.boss?'∞':ammo);
     $('rhythmHUD').hidden=!ammo;
@@ -42,5 +43,5 @@ const rhythm=(()=>{
     text('kills',stats.kills);
     text('hitRate',stats.shots);text('topChain',stats.pickups);
   }
-  return {reset,chart,clear,step,kill,result,volley,get stats(){return stats}};
+  return {reset,chart,boss,clear,step,kill,result,volley,get stats(){return stats}};
 })();

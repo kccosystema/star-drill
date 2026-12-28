@@ -18,7 +18,8 @@ function launch(){
   if(run.phase!=='ready'||pause)return;
   run.phase='mine';
   soundtrack.begin(false);
-  if($('syncTrack').checked)announce('Each beat fires your weapon',2100);
+  if(formations.moving)announce(formations.label,1500);
+  else if($('syncTrack').checked)announce('Each beat fires your weapon',2100);
   hits=.85;
   updateUI();
 }
@@ -58,7 +59,7 @@ function conclude(win){
   updateUI();save();
 }
 function resetFlight(){
-  run=sortie();specials.reset();pickups.reset();soundtrack.reset();rhythm.reset();keys.clear();pointer=null;desired=state.x=W/2;
+  run=sortie();formations.reset();formations.update(0);specials.reset();pickups.reset();soundtrack.reset();rhythm.reset();keys.clear();pointer=null;desired=state.x=W/2;
   state.timer=0;
   hits=flash=0;gains=[];rings=[];sparks=[];
   $('notice').style.opacity=0;
@@ -201,7 +202,8 @@ function fireWeapon(){
   const cols=targetCols();
   const p={kind:i,x:sx,tx:state.x,y:b?b.y:edge(cols[0])/H,cols,life:[0,.39,.30,0][i]};
   if(i===1&&!b){
-    const near=specials.at(cols[0])?cols[0]:Array.from({length:N},(_,n)=>n).filter(n=>Math.abs(n-cols[0])<=6&&gem(n,state.front[n]))
+    const protectedTarget=formations.moving?formations.face(cols[0])?.kind!==undefined:specials.at(cols[0]);
+    const near=protectedTarget?cols[0]:Array.from({length:N},(_,n)=>n).filter(n=>Math.abs(n-cols[0])<=6&&(formations.moving?formations.face(n)?.gem:gem(n,state.front[n])))
       .sort((a,b)=>Math.abs(a-cols[0])-Math.abs(b-cols[0]))[0]??cols[0];
     p.tx=(near+.5)*cell;p.y=edge(near)/H;
     p.cols=[near,near===N-1?near-1:near+1,...cols.slice(1)];
@@ -281,6 +283,7 @@ function stepCombat(dt){
   }
   run.drop=Math.max(0,run.drop-dt*2.3);run.blast=Math.max(0,run.blast-dt);
   rhythm.step(grid);
+  formations.update(dt);
   if(!active())return;
   pickups.step(dt,grid);
   run.invuln=Math.max(0,run.invuln-dt);
@@ -302,6 +305,7 @@ function stepCombat(dt){
   if(!active())return;
   for(const p of run.fire){
     if(p.kind===1&&b){p.tx=b.x;p.y=b.y}
+    if(!b&&formations.moving&&p.cols)p.y=edge(p.cols[0])/H;
     if(p.target&&p.target.hp>0){p.tx=p.target.x;p.y=p.target.y}
     p.life-=dt;
     if(p.life<=0&&!p.fx)impact(p);

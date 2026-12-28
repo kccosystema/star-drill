@@ -45,23 +45,11 @@ const specials=(()=>{
       return;
     }
     const lane=run.blocks.indexOf(b);
-    run.rewardNotice=elapsed+.95;
     for(const i of [b.col,b.col+1]){
       while(state.front[i]<=b.row+1)crack(i,false,true);
     }
     run.blocks[lane]=make(lane,(b.kind+1)%3,12+lane*2,b.cycle+1);
-    particles(x,y,color,32);
-    rings.push({x,y,life:.24});
-    if(b.kind===0){
-      run.shield=2;run.guardFlash=.4;
-      announce('Shield · 2 hits',950);
-      tone(330,1150,.32,.11,'sine');
-    }else if(b.kind===1){
-      if(run.life<4){run.life++;healthHUD();announce('+1 heart',950)}
-      else{state.coins+=50;announce('Full health · +50 coins',1100)}
-      tone(530,800,.15,.09);tone(790,1300,.19,.08,'sine',.12);
-    }else{
-      const before=state.mined;
+    reward(b,x,y,()=>{
       // Cut a circular crater down to the reachable face of each column.
       // Other armored cores can take one hit from the blast, never the
       // entire column's worth of hits. A bare bomb may chain once.
@@ -75,6 +63,24 @@ const specials=(()=>{
           if(state.front[i]===prev)break;
         }
       }
+    });
+  }
+  function reward(b,x,y,blast){
+    run.rewardNotice=elapsed+.95;
+    const color=styles[b.kind][0];
+    particles(x,y,color,32);
+    rings.push({x,y,life:.24});
+    if(b.kind===0){
+      run.shield=2;run.guardFlash=.4;
+      announce('Shield · 2 hits',950);
+      tone(330,1150,.32,.11,'sine');
+    }else if(b.kind===1){
+      if(run.life<4){run.life++;healthHUD();announce('+1 heart',950)}
+      else{state.coins+=50;announce('Full health · +50 coins',1100)}
+      tone(530,800,.15,.09);tone(790,1300,.19,.08,'sine',.12);
+    }else{
+      const before=state.mined;
+      blast();
       run.blasts.push({x,y,age:0});
       announce('Blast · '+(state.mined-before+4)+' blocks',900);
       tone(145,30,.52,.18,'sawtooth');tone(80,27,.68,.26,'sine');
@@ -202,5 +208,5 @@ const specials=(()=>{
       ctx.restore();
     }
   }
-  return {reset,align,at,strike,absorb,tick,draw,drawBlock,guard,explosions};
+  return {reset,align,at,strike,reward,absorb,tick,draw,drawBlock,guard,explosions};
 })();

@@ -56,6 +56,7 @@ function hash(x,y){
 function resize(){
   const box=field.getBoundingClientRect();
   H=W*box.height/box.width;
+  formations.update(0);
   const mobile=mobileView.matches;
   stratumHeight=mobile?clamp(H/250,2.7,6):3.65;
   const controls=$('actions').getBoundingClientRect().top-box.top;
@@ -339,7 +340,9 @@ function diamond(){
   return c;
 }
 const jewel=diamond();
-function edge(i){return H*.435+(run.drop||0)*Math.min(cell,H*.045)+(state.scroll-state.front[i])*cell}
+function edge(i){
+  if(formations.moving)return formations.edge(i);
+  return H*.435+(run.drop||0)*Math.min(cell,H*.045)+(state.scroll-state.front[i])*cell}
 // Spread secondary lasers across the available rock. Prefer the lower
 // face of a ledge so the beams sweep back and forth as it breaks away.
 function targetCols(){
@@ -356,7 +359,7 @@ function targetCols(){
       const nearest=Array.from({length:N},(_,i)=>i).filter(i=>!cols.includes(i)).sort((a,b)=>Math.abs(a-at)-Math.abs(b-at));
       candidates.push(nearest[0]);
     }
-    const rank=i=>state.front[i]+Math.abs(at-i)*.7-(gem(i,state.front[i]) ? .5 : 0);
+    const rank=i=>formations.moving?-edge(i)/cell+Math.abs(at-i)*.7:state.front[i]+Math.abs(at-i)*.7-(gem(i,state.front[i]) ? .5 : 0);
     cols.push(candidates.sort((a,b)=>rank(a)-rank(b))[0]);
   }
   return cols;
@@ -370,6 +373,7 @@ function particles(x,y,color,count){
   }
 }
 function mine(cols,burst=false){
+  if(formations.moving)return formations.mine(cols,burst);
   const front=state.front;
   let total=0, rare=false;
   const volley=new Set();
@@ -410,7 +414,10 @@ function mine(cols,burst=false){
   }
   specials.align();
   if(!total)return;
-  pickups.spawn((cols[0]+.5)*cell,edge(cols[0]));
+  payMining(total,rare,(cols[0]+.5)*cell,edge(cols[0]));
+}
+function payMining(total,rare,originX,originY){
+  pickups.spawn(originX,originY);
   state.coins+=total;
   flash=1;
   if(elapsed>=nextAudio){
@@ -423,7 +430,7 @@ function mine(cols,burst=false){
   }else{
     popupSide*=-1;
     const x=clamp(state.x,125,W-125)+popupSide*64;
-    gains.push({x,y:Math.min(shipY-65,edge(cols[0])+139),amount:total,rare,life:1});
+    gains.push({x,y:Math.min(shipY-65,originY+139),amount:total,rare,life:1});
   }
   levelUp();updateUI();
 }
@@ -446,6 +453,7 @@ function tick(dt){
   const dx=Number(keys.has('ArrowRight')||keys.has('KeyD'))-Number(keys.has('ArrowLeft')||keys.has('KeyA'));
   if(dx)steer(desired+dx*dt*W*.88);
   state.x+=clamp(desired-state.x,-dt*W*2.3,dt*W*2.3);
+  if(run.phase==='ready')formations.update(dt);
   stepCombat(dt);
   const distance=Math.max(...state.front)-Math.min(5,H*.18/cell);
   if(!soundtrack.playing||!$('syncTrack').checked||!soundtrack.normal().bpm)state.scroll+=(Math.max(0,distance)-state.scroll)*(1-Math.exp(-dt*3.6));
@@ -566,7 +574,7 @@ function render(){
   const t=reduceMotion?0:elapsed;
   sky(t);
   const b=run.boss;
-  if(!b)wall(t);
+  if(!b){if(formations.moving)formations.draw(t);else wall(t)}
   else if(run.phase!=='win'){
     halo(ctx,b.x,b.y*H,b.width,b.hp>b.max*.5?'#8549e53d':'#ff27543e');
     drawBoss(ctx,b.x,b.y*H,b.width,b.kind,t,b.hp<=b.max/2,b.hit/.15);
@@ -589,7 +597,7 @@ function render(){
 
   paintShots(sx,sy-shipSize*.42,t);
   effects();
-  if(!b){specials.draw(t);specials.explosions()}
+  if(!b){if(!formations.moving)specials.draw(t);specials.explosions()}
   halo(ctx,sx,sy-shipSize*.42,48,boosted()?'#ffad24b0':'#1ecfff98');
   if(run.phase==='ready'){
     ctx.save();
@@ -612,6 +620,7 @@ function render(){
   drawHazards(t);
   if(!mobileView.matches)cockpit(t);
 }
+formations.reset();
 specials.reset();
 rhythm.reset();
 pickups.reset();

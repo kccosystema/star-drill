@@ -1,5 +1,5 @@
 // Only pre-cache the files that make up Star Drill.
-const cacheName='star-drill-mobile-v15';
+const cacheName='star-drill-mobile-v16';
 const files=['./','index.html','game.js','formations.js','specials.js','episodes.js','cinema.js','training.js','charts.js','armory.js','tracks/4.mp3','tracks/4b.mp3','tracks/5.mp3','tracks/5b.mp3','tracks/6.mp3','tracks/6b.mp3','pickups.js','loot-art.js','drones.js','fighters.js','rhythm.js','tracks/you.mp3','tracks/me.mp3','tracks/boss.mp3','tracks/one.mp3','tracks/two.mp3','tracks/three.mp3','tracks/neon.mp3','beat.js','percussion.js','drum-maps.js','music.js','scorch.js','tracks/six.mp3','boss-stage.js','combat.js','ship.js','art.js','arsenal.js','bosses.js',
   'sky.png','star.svg','style.css','fonts/Russo.ttf','fonts/Oxanium.ttf','fonts/Space.ttf',
   'icon-192.png','icon-512.png','app.webmanifest'];

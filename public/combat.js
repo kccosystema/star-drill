@@ -27,7 +27,8 @@ function launch(){
 function enterBoss(){
   const kind=(state.sector-1)%3;
   const round=Math.floor((state.sector-1)/3);
-  const hp=Math.min(2550,[840,920,990][kind]+round*100);
+  const baseHP=Math.min(2550,[840,920,990][kind]+round*100);
+  const hp=kind===0?baseHP*3:baseHP;
   run.phase='boss';run.time=0;run.motion=0;run.drones=[];run.attack=1.55;run.volley=0;
   run.lanes=[];run.projectiles=[];run.fire=[];
   gains=[];sparks=[];rings=[];

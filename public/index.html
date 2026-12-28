@@ -82,6 +82,7 @@
     <button id="pickMusic"><span>Music</span><strong id="currentTrack">Add a track</strong></button>
     <button id="sfx"><span>Game sounds</span><strong>On</strong></button>
     <button id="full" hidden><span>Full screen</span><strong>Enter</strong></button>
+    <button id="archive" hidden>Flight log <strong>Replay story</strong></button>
     <button id="guide">How to play</button>
   </div>
   <div id="instructions">
@@ -103,6 +104,7 @@
       <div class="finalTotals"><span><b id="hitRate"></b> Volleys</span><span><b id="topChain"></b> Pickups</span></div>
     </div>
   </div>
+  <button id="replayFilm">↻ Replay scene</button>
   <button id="resume">Resume</button>
   <button id="reset">Start over</button>
 </dialog>
@@ -132,6 +134,18 @@
   <div id="catalog"></div>
   <div id="storeStatus" role="status"></div>
 </dialog>
+<dialog id="cinema" aria-labelledby="filmTitle">
+  <div class="filmHead"><span id="filmNo"></span><button id="leaveFilm">Skip ›</button></div>
+  <h2 id="filmTitle"></h2>
+  <canvas id="movie" width="240" height="144" aria-hidden="true"></canvas>
+  <div class="filmTrack"><div id="reel"></div></div>
+  <p id="subtitle" aria-live="polite"></p>
+  <div id="filmNav">
+    <button id="prevFilm" aria-label="Previous scene">◀</button>
+    <button id="rewind">↻ Replay</button>
+    <button id="nextFilm" aria-label="Next scene">▶</button>
+  </div>
+</dialog>
 <script src="art.js"></script>
 <script src="ship.js"></script>
 <script src="arsenal.js"></script>
@@ -147,6 +161,8 @@
 <script src="pickups.js"></script>
 <script src="armory.js"></script>
 <script src="specials.js"></script>
+<script src="episodes.js"></script>
+<script src="cinema.js"></script>
 <script src="game.js"></script>
 <script>if('serviceWorker' in navigator && isSecureContext)navigator.serviceWorker.register('./offline.js').catch(()=>{});</script>
 </body>

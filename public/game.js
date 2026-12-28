@@ -74,7 +74,7 @@ function enableSound(force=false){
   if(audio.state!=='running')audio.resume().catch(()=>{});
 }
 function tone(freq,end,duration,volume,type='sine',delay=0){
-  if(!audio || !state.sound || (pause&&!$('shopDialog').open))return;
+  if(!audio || !state.sound || (pause&&!$('shopDialog').open&&!$('cinema').open))return;
   if(soundtrack.playing)volume*=.46;
   const osc=audio.createOscillator(), gain=audio.createGain(), time=audio.currentTime+delay;
   osc.type=type;
@@ -219,6 +219,7 @@ function modal(help){
   if((pause&&!$('dialog').open)||run.phase==='loss'||run.phase==='win')return;
   soundtrack.stop();
   fullLabel();
+  $('archive').hidden=state.sector<2;
   text('runInfo',tiers[state.hull]+' · Level '+state.level+' · '+fmt(Math.floor(state.mined/4))+' m');
   $('dialog').dataset.mode=help?'help':'pause';
   pause=true; keys.clear();pointer=null;save();
@@ -273,7 +274,7 @@ field.onpointerdown=e=>{
 field.onpointermove=drag;
 field.onlostpointercapture=()=>pointer=null;
 document.addEventListener('keydown',e=>{
-  if($('arsenal').open||e.altKey||e.metaKey||e.ctrlKey||$('musicDialog').open)return;
+  if($('cinema').open||$('arsenal').open||e.altKey||e.metaKey||e.ctrlKey||$('musicDialog').open)return;
   if(e.code==='KeyP'&&!e.repeat){
     if($('shopDialog').open)$('shopDialog').close();else if(pause)$('dialog').close();else modal(false);
     return;

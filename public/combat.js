@@ -78,6 +78,7 @@ function finishScreen(){
   text('saveStatus',result);
   rhythm.result();
   $('dialog').showModal();
+  if(win)cinema.open(true);
 }
 function healthHUD(){
   const b=run.boss;

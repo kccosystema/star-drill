@@ -1,7 +1,7 @@
 'use strict';
 const upgrades = [
   {key:'power', name:'Power', initial:1, max:8, cost:50, effect:'Increase damage and shatter nearby blocks.'},
-  {key:'speed', name:'Fire Rate', initial:1, max:10, cost:75, effect:'Increase mining speed by 0.2 hits per second.'},
+  {key:'speed', name:'Echo', initial:1, max:10, cost:75, effect:'Add an extra shot between beats more often.'},
   {key:'split', name:'Split Beam', initial:0, max:4, cost:250, effect:'Add two mining beams and boost boss damage.'},
   {key:'stack', name:'Coin Value', initial:1, max:10, cost:150, effect:'Earn 1 more coin per block.'}
 ];
@@ -13,13 +13,14 @@ const initialFront=[0,0,1,1,0,0,0,1,1,2,2,3,4,4,3,3,2,1,1,0,0,1,1,1,0,0,1];
 const saveKey='stardrill-save-1';
 const startingState={
   coins:125, level:1, xp:0, mined:0, parts:upgrades.map(v=>v.initial),
-  front:initialFront.slice(), scroll:0, timer:0, sound:true, x:W/2, sector:1,weapon:0
+  front:initialFront.slice(), scroll:0, timer:0, sound:true, x:W/2, sector:1,weapon:0,song:10,library:{10:1},hull:0
 };
 let state=structuredClone(startingState), storage=true;
 try {
   const saved=JSON.parse(localStorage.getItem(saveKey));
   if(saved?.front?.length===N && saved.parts?.length===upgrades.length) Object.assign(state,saved);
 } catch {storage=false}
+if(!state.library[state.song])state.song=10;
 state.x=W/2;
 state.timer=0;
 function save(){
@@ -108,7 +109,7 @@ function updateUI(){
   text('cash',fmt(state.coins));
   text('meters',fmt(Math.floor(state.mined/4)));
   text('level','LV. '+state.level);
-  text('name',tiers[tier()]);
+  text('name',tiers[state.hull]);
   text('xp',fmt(state.xp,true)+' / '+fmt(goal(),true)+' XP');
   $('xpbar').style.width=100*state.xp/goal()+'%';
   $('hint').style.opacity=run.phase==='ready'?1:0;
@@ -218,7 +219,7 @@ function modal(help){
   if((pause&&!$('dialog').open)||run.phase==='loss'||run.phase==='win')return;
   soundtrack.stop();
   fullLabel();
-  text('runInfo',tiers[tier()]+' · Level '+state.level+' · '+fmt(Math.floor(state.mined/4))+' m');
+  text('runInfo',tiers[state.hull]+' · Level '+state.level+' · '+fmt(Math.floor(state.mined/4))+' m');
   $('dialog').dataset.mode=help?'help':'pause';
   pause=true; keys.clear();pointer=null;save();
   text('dialogTitle',help?'How to play':'Paused');
@@ -272,7 +273,7 @@ field.onpointerdown=e=>{
 field.onpointermove=drag;
 field.onlostpointercapture=()=>pointer=null;
 document.addEventListener('keydown',e=>{
-  if(e.altKey||e.metaKey||e.ctrlKey||$('musicDialog').open)return;
+  if($('arsenal').open||e.altKey||e.metaKey||e.ctrlKey||$('musicDialog').open)return;
   if(e.code==='KeyP'&&!e.repeat){
     if($('shopDialog').open)$('shopDialog').close();else if(pause)$('dialog').close();else modal(false);
     return;
@@ -337,7 +338,7 @@ function diamond(){
   return c;
 }
 const jewel=diamond();
-function edge(i){return H*.435+(state.scroll-state.front[i])*cell}
+function edge(i){return H*.435+(run.drop||0)*Math.min(cell,H*.045)+(state.scroll-state.front[i])*cell}
 // Spread secondary lasers across the available rock. Prefer the lower
 // face of a ledge so the beams sweep back and forth as it breaks away.
 function targetCols(){
@@ -375,7 +376,7 @@ function mine(cols,burst=false){
     const isGem=gem(i,row), amount=value()*(isGem?5:1);
     rare||=isGem;
     total+=amount;
-    state.mined++;state.xp+=isGem?3:1;
+    rhythm.stats.points+=amount;state.mined++;state.xp+=isGem?3:1;
     particles(x,y,palette[rock(i,row)][1],main?19:4);
     if(main)rings.push({x,y,life:.24});
     front[i]++;
@@ -420,7 +421,7 @@ function levelUp(){
   while(state.xp>=goal()){
     const prev=tier();
     state.xp-=goal();state.level++;
-    announce('Level '+state.level+(tier()>prev?'  •  '+tiers[tier()]+' unlocked!':'!'));
+    announce('Level '+state.level+(tier()>prev?'  •  '+tiers[tier()]+' rank!':'!'));
     chime(true);
   }
   updateUI();
@@ -437,7 +438,9 @@ function tick(dt){
   state.x+=clamp(desired-state.x,-dt*W*2.3,dt*W*2.3);
   stepCombat(dt);
   const distance=Math.max(...state.front)-Math.min(5,H*.18/cell);
-  state.scroll+=(Math.max(0,distance)-state.scroll)*(1-Math.exp(-dt*3.6));
+  if(!soundtrack.playing||!$('syncTrack').checked||!soundtrack.normal().bpm)state.scroll+=(Math.max(0,distance)-state.scroll)*(1-Math.exp(-dt*3.6));
+  // Keep deep, boosted tunnels visible until the next descending row.
+  state.scroll=Math.max(state.scroll,distance-Math.min(3,H*.09/cell));
   for(let i=0;i<N;i++){
     state.front[i]=Math.max(state.front[i],Math.floor(state.scroll+hash(i,344)*2));
   }
@@ -546,7 +549,7 @@ function cockpit(t){
   for(let i=0;i<4;i++){
     g.fillRect(98,6,4,13);g.translate(100,100);g.rotate(Math.PI/2);g.translate(-100,-100);
   }
-  drawShip(g,100,98,138,tier(),t,false);
+  drawShip(g,100,98,138,state.hull,t,false);
 }
 function render(){
   const t=reduceMotion?0:elapsed;
@@ -572,7 +575,7 @@ function render(){
     if(b)halo(ctx,b.x,b.y*H,b.width*.48,'#ff568973');
     ctx.restore();
   }
-  rhythm.draw();
+
   paintShots(sx,sy-shipSize*.42,t);
   effects();
   halo(ctx,sx,sy-shipSize*.42,48,boosted()?'#ffad24b0':'#1ecfff98');
@@ -588,7 +591,7 @@ function render(){
   }
   if(run.life>0){
     if(run.invuln>0)ctx.globalAlpha=.65+.32*Math.sin(t*21);
-    drawShip(ctx,sx,sy,shipSize,tier(),t);
+    drawShip(ctx,sx,sy,shipSize,state.hull,t);
     ctx.globalAlpha=1;
   }
   drawFlight(t);
@@ -599,6 +602,7 @@ function render(){
 rhythm.reset();
 pickups.reset();
 soundtrack.bind();
+armory.bind();
 let last=performance.now();
 function frame(now){
   const dt=Math.max(0,Math.min((now-last)/1000,.1));last=now;

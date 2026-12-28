@@ -19,7 +19,7 @@ const pickups=(()=>{
       $('equipment').style.setProperty('--ink',w.color);
       $('equipment').classList.toggle('charged',i!==0);
       text('weaponName',w.name);
-      text('weaponEffect',['Continuous beam','Homing missiles','Explosive rounds','Chain lightning'][i]);
+      text('weaponEffect',['Beat laser','Homing missiles','Explosive rounds','Chain lightning'][i]);
     }
     text('weaponTime',i?Math.ceil(remaining)+'s':'');
     gauge.style.transform='scaleX('+(i?remaining/duration:1)+')';
@@ -68,12 +68,6 @@ const pickups=(()=>{
     if(!drop)return;
     drop.progress+=dt/1.55;
     const dx=state.x-drop.x,dy=shipY-yOf(drop);
-    // Following a nearby musical block draws loot along with the pilot.
-    // A pilot who stays put can still collect the drop where it started.
-    if(drop.progress>.15&&drop.progress<1&&rhythm.block&&
-       Math.abs(state.x-rhythm.block.x)<60&&Math.abs(dx)<214){
-      drop.x+=clamp(dx,-dt*200,dt*200);
-    }
     if(drop.progress>.65&&Math.abs(dx)<90)drop.x+=dx*Math.min(1,dt*9);
     if(drop.progress>.58&&Math.abs(dx)<71&&Math.abs(dy)<Math.max(42,H*.069))equip();
     else if(yOf(drop)>H+65)drop=null;

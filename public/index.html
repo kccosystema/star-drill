@@ -37,6 +37,7 @@
       </div>
       <div class="stage">
         <canvas id="space" aria-label="Mining field. Drag to steer or use the left and right arrows."></canvas>
+        <button id="openArsenal">♫ Music arsenal</button>
         <div id="hint"><span id="songLabel"></span>Drag to launch</div>
         <div id="loadingSong" hidden>Tuning in…</div>
         <div id="rhythmHUD" hidden><span id="combo">0×</span><span id="points">0</span><span id="rating"></span></div>
@@ -85,20 +86,19 @@
   </div>
   <div id="instructions">
     <p><b>Drag to fly</b> and dodge red shots. Slide a finger below your ship to keep it in view. Tap anywhere in the field to aim. Your ship fires automatically. Diamonds pay 5× coins.</p>
-    <p><b>Steer under the music block.</b> Its gold frame turns mint when you line up. Stay there until the arrows close on the beat. The block shatters automatically and fires a bonus shot. Aim for the center for a Perfect. Six hits in a row restore a heart.</p>
+    <p><b>Your song is your ammo.</b> One beat fires one volley. Upgrade an owned track for double or triple time. The wall drops every eight beats, then six, then four. Survive 40 beats to recover a heart.</p>
     <p><b>Catch a falling weapon</b> to equip it for 11 seconds. Another pickup replaces it immediately. Your laser returns when the timer runs out.</p>
     <p><b>Survive the countdown</b> and destroy the boss. Take out drones before they shoot. Track the boss’s glowing core for extra damage. Avoid striped attack lanes before they fire. Bosses become more aggressive at half health. Each sector starts with four hearts.</p>
     <div id="weaponsHelp"></div>
     <p><b>Overdrive</b> boosts damage and firing speed for 8s. Use upgrades to power up every weapon. Evolve at levels 5 and 10.</p>
-    <p><b>Music</b> &nbsp; Stronger drum hits bring faster, denser attacks. Regular sectors cycle through six songs. Boss fights use Boss 1. You can also pick your own sector song.</p>
+    <p><b>Music</b> &nbsp; Stronger drum hits bring faster, denser attacks. Equip a song in the arsenal before launch. Boss fights use Boss 1. You can also pick your own sector song.</p>
     <p><b>Keys</b> &nbsp; ← → or A/D to fly, Space for Overdrive, P to pause.</p>
   </div>
   <p id="saveStatus">Progress saves automatically on this device.</p>
   <div id="report">
     <div class="finalTotals"><span><b id="totalPoints"></b> Points</span><span><b id="kills"></b> Drones</span></div>
     <div id="noteReport">
-      <div class="finalTotals"><span><b id="hitRate"></b> Blocks hit</span><span><b id="topChain"></b> Best streak</span></div>
-      <div class="judgments"><span>Perfect <b id="perfect"></b></span><span>Good <b id="good"></b></span><span>Miss <b id="miss"></b></span></div>
+      <div class="finalTotals"><span><b id="hitRate"></b> Volleys</span><span><b id="topChain"></b> Pickups</span></div>
     </div>
   </div>
   <button id="resume">Resume</button>
@@ -106,20 +106,11 @@
 </dialog>
 <dialog class="panel" id="musicDialog" aria-labelledby="musicTitle">
   <h2 id="musicTitle">Music</h2>
-  <label for="songMode">Sectors <select id="songMode">
-    <option value="auto">All six songs</option>
-    <option value="0">Wasted on You</option>
-    <option value="1">Wasted on Me</option>
-    <option value="3">Game Song 1</option>
-    <option value="4">Game Song 2</option>
-    <option value="5">Game Song 3</option>
-    <option value="6">Neon Wobble</option>
-    <option value="custom" id="personal" hidden>My track</option>
-  </select></label>
+  <button id="storeLink"></button>
   <div class="now"><button id="previewSong" aria-label="Preview track">▶︎</button><span id="fileName"></span><button id="clearSong" aria-label="Remove track" hidden>×</button></div>
   <button id="bossTrack">Preview Boss 1</button>
   <label for="volume">Volume<input id="volume" type="range" min="0" max="100" value="65"></label>
-  <label for="syncTrack">Beat sync<input type="checkbox" id="syncTrack" checked></label>
+  <label id="syncRow" for="syncTrack">Custom beat sync<input type="checkbox" id="syncTrack" checked></label>
   <input id="songFile" hidden type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac,.flac">
   <button id="loadTrack">Choose a local song</button>
   <p id="audioStatus" role="status"></p>
@@ -131,6 +122,13 @@
     <p class="muted" id="syncHint">To adjust timing, play your track and tap along for four beats.</p>
   </div>
   <button id="musicDone">Done</button>
+</dialog>
+<dialog class="panel" id="arsenal" aria-labelledby="arsenalTitle">
+  <div class="shopHeader"><h2 id="arsenalTitle">Music arsenal</h2><button id="closeArsenal" aria-label="Close arsenal">×</button></div>
+  <div class="shopHeader"><span id="collection"></span><span class="money"><i class="coin"></i><span id="bank"></span></span></div>
+  <div id="fleet"></div>
+  <div id="catalog"></div>
+  <div id="storeStatus" role="status"></div>
 </dialog>
 <script src="art.js"></script>
 <script src="ship.js"></script>
@@ -145,6 +143,7 @@
 <script src="combat.js"></script>
 <script src="loot-art.js"></script>
 <script src="pickups.js"></script>
+<script src="armory.js"></script>
 <script src="game.js"></script>
 <script>if('serviceWorker' in navigator && isSecureContext)navigator.serviceWorker.register('./offline.js').catch(()=>{});</script>
 </body>

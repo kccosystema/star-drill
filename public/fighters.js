@@ -70,22 +70,3 @@ function hitDrone(d,power,color){
     levelUp();
   }
 }
-function bonusShot(i,points){
-  const b=run.boss,target=lockDrone(state.x,W);
-  const tx=b?b.x:target?target.x:state.x;
-  const y=b?b.y:target?target.y:edge(Math.floor(state.x/cell))/H;
-  run.fire.push({x:state.x,tx,y,bonus:i,fx:true,life:.19,span:.19});
-  if(b){
-    if(run.time>.9)hurtBoss(points,tx,true);
-  }else if(target)hitDrone(target,points+6,weapons[i].color);
-
-}
-function paintBonus(p,sx,sy){
-  ctx.save();
-  ctx.globalAlpha=p.life/p.span;
-  ctx.lineCap='round';ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(p.tx,p.y*H);
-  for(const [width,color] of [[24,weapons[p.bonus].color+'66'],[9,weapons[p.bonus].color],[4,'#ffffff']]){
-    ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();
-  }
-  ctx.restore();
-}

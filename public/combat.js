@@ -10,7 +10,7 @@ const weapons=[
 ];
 function sortie(){
   return {phase:'ready',time:0,secs:18,life:4,invuln:0,burn:0,attack:1.4,volley:0,arc:0,
-    projectiles:[],lanes:[],fire:[],boss:null,drones:[],motion:0,energy:.35,danger:0};
+    projectiles:[],lanes:[],fire:[],boss:null,drones:[],drop:0,blast:0,motion:0,energy:.35,danger:0};
 }
 let run=sortie();
 function active(){return run.phase==='mine'||run.phase==='boss'}
@@ -18,7 +18,7 @@ function launch(){
   if(run.phase!=='ready'||pause)return;
   run.phase='mine';
   soundtrack.begin(false);
-  if($('syncTrack').checked)announce('Steer under the music block',2440);
+  if($('syncTrack').checked)announce('Each beat fires your weapon',2100);
   hits=.85;
   updateUI();
 }
@@ -277,6 +277,7 @@ function stepCombat(dt){
     b.width=Math.min([240,252,276][b.kind],H*.49);
     b.y=(H<475 ? .31 : .238)+.036*Math.sin(t*1.98)-.40*Math.max(0,1-run.time/.9)**2;
   }
+  run.drop=Math.max(0,run.drop-dt*2.3);run.blast=Math.max(0,run.blast-dt);
   rhythm.step(grid);
   if(!active())return;
   pickups.step(dt,grid);
@@ -288,8 +289,14 @@ function stepCombat(dt){
   const due=grid?grid.down&&run.attack<=(grid.strength>.55 ? .28 : .06):run.attack<=0;
   if(due)run.attack=attackWave(grid)+Math.max(-.22,run.attack);
   if(!b)updateDrones(dt,grid);
-  hits=Math.min(2,hits+dt*rate);
-  if(hits>=(grid?.fire ? .965 : 1)&&(!grid||grid.fire)){hits=Math.max(0,hits-1);fireWeapon()}
+  let volleys=grid?grid.shots:0;
+  if(!grid){
+    hits+=dt*rate;
+    if(hits>=1){hits--;volleys=1}
+  }
+  while(volleys-->0&&active()){
+    rhythm.volley();fireWeapon();
+  }
   if(!active())return;
   for(const p of run.fire){
     if(p.kind===1&&b){p.tx=b.x;p.y=b.y}
@@ -319,7 +326,7 @@ function arcBolt(x,y,tx,ty,t){
 function paintShots(sx,sy,t){
   if(!active()&&run.phase!=='ready')return;
   const b=run.boss,i=state.weapon;
-  if(i===0||i===3){
+  if((i===0||i===3)&&(run.blast>0||run.phase==='ready')){
     if(b){
       const hit=b&&Math.abs(b.x-state.x)<b.width*(i===0 ? .42 : .48)&&run.time>=.9;
       const ty=hit?b.y*H:-4;
@@ -348,7 +355,6 @@ function paintShots(sx,sy,t){
     }
   }
   for(const p of run.fire){
-    if(p.bonus!=null){paintBonus(p,sx,sy);continue}
     if(p.fx){arcBolt(sx,sy,p.tx,p.y*H,t);continue}
     const u=Math.max(0,1-p.life/p.span);
     const x=p.x+(p.tx-p.x)*u,y=sy+(p.y*H-sy)*u;

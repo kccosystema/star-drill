@@ -1,27 +1,22 @@
 'use strict';
-// The MP3 playback position is also the clock for combat and the music blocks.
+// The MP3 playback position is also the clock for combat and the volley counter.
 const soundtrack=(()=>{
   const dialog=$('musicDialog'), cache=new Map();
   const mod=(x,n)=>(x%n+n)%n;
   let custom=null, preview=null, session=null, voice=null, generation=0, decoding=0;
   let gain=null, fromPause=false, taps=[], pulse=0, waiting=false;
-  // Keep the original IDs for existing saves. Boss 1 is reserved for battles.
-  const rotation=[3,4,5,6,0,1];
-  const normal=()=>custom||tracks[state.song??rotation[(state.sector-1)%rotation.length]];
+  const normal=()=>custom||tracks[state.song];
   function cue(boss=false){
     const song=boss?tracks[2]:normal();
-    const chapter=state.song==null?Math.floor((state.sector-1)/rotation.length):state.sector-1;
     let start=0,end;
     if(boss){
       start=song.events[56+96*((state.sector-1)%4)][0]/1000;
       end=song.events[384][0]/1000;
     }
     else if(song!==custom){
-      const [a,b]=song.sections[chapter%song.sections.length];
-      start=song.events[a][0]/1000;
-      end=song.events[b][0]/1000;
+      end=song.energy.length/20;
     }
-    return {song,start,end,boss,at:start,beat:-1,step:-1};
+    return {song,start,end,boss,at:start,beat:-1};
   }
   function duration(){
     const c=cue();
@@ -57,6 +52,7 @@ const soundtrack=(()=>{
     const stamp=played>0&&audio.currentTime-played<.4?played:audio.currentTime-(audio.outputLatency||0);
     const position=voice.cue.at+Math.max(0,stamp-voice.started);
     const {loopStart,loopEnd}=voice.node;
+    if(!voice.node.loop)return position;
     return position<loopEnd?position:loopStart+mod(position-loopStart,loopEnd-loopStart);
   }
   function sectionTime(){
@@ -75,7 +71,7 @@ const soundtrack=(()=>{
       node.stop(now+.045);
       voice=null;
     }
-    if(session)session.beat=session.step=-1;
+
     pulse=0;
     text('previewSong','▶\uFE0E');
     $('previewSong').setAttribute('aria-label','Preview track');
@@ -97,7 +93,7 @@ const soundtrack=(()=>{
       const node=audio.createBufferSource(),fade=audio.createGain();
       const now=audio.currentTime;
       fade.gain.value=0;fade.gain.linearRampToValueAtTime(1,now+.075);
-      node.buffer=buffer;node.loop=true;node.connect(fade).connect(gain);
+      node.buffer=buffer;node.loop=!!(isPreview||c.boss||!c.end);node.connect(fade).connect(gain);
       node.loopStart=c.boss?c.start:0;
       node.loopEnd=c.boss?c.end:buffer.duration;
       c.at=mod(c.at,buffer.duration);
@@ -128,10 +124,12 @@ const soundtrack=(()=>{
     text('songLabel',song.name+(song.bpm?'  ·  '+Math.round(song.bpm)+' BPM':''));
     text('currentTrack',run.boss?tracks[2].name:song.name);
     $('music').classList.add('hasSong');
-    $('songMode').value=custom?'custom':state.song==null?'auto':String(state.song);
-    $('personal').hidden=!custom;
-    $('clearSong').hidden=!custom;
-    $('manual').hidden=!custom;
+    $('storeLink').hidden=active();
+    $('storeLink').textContent='Music arsenal · '+normal().name;
+    $('loadTrack').hidden=active();
+    $('syncRow').hidden=!custom||active();
+    $('clearSong').hidden=!custom||active();
+    $('manual').hidden=!custom||active();
     $('bossTrack').disabled=!!run.boss;
     text('bossTrack',preview?.boss?'Preview sector song':'Preview Boss 1');
     $('fileName').textContent=preview?.song.name||song.name;
@@ -176,7 +174,7 @@ const soundtrack=(()=>{
     pause=true;keys.clear();pointer=null;stop();taps=[];
     preview=run.boss?cue(true):cue();
     labels();
-    if(!custom)status(state.song==null?'Six songs rotate through regular sectors. Boss fights switch to Boss 1.':'Regular sectors use '+normal().name+'. Boss fights use Boss 1.');
+    if(!custom)status(active()?'Change your song between flights.':'Unlock songs and boost their fire rate in the arsenal.');
     dialog.showModal();dialog.scrollTop=0;
   }
   function bind(){
@@ -207,15 +205,7 @@ const soundtrack=(()=>{
       stop();preview=preview.song===tracks[2]?cue():cue(true);
       labels();start(preview,true);
     };
-    $('songMode').onchange=()=>{
-      stop();++decoding;
-      const mode=$('songMode').value;
-      if(mode!=='custom'){
-        if(custom&&!custom.bpm)$('syncTrack').checked=true;
-        custom=null;state.song=mode==='auto'?null:Number(mode);save();
-      }
-      selectTrack();
-    };
+    $('storeLink').onclick=()=>{stop();armory.open()};
     $('clearSong').onclick=()=>{
       stop();++decoding;
       if(custom&&!custom.bpm)$('syncTrack').checked=true;
@@ -246,7 +236,7 @@ const soundtrack=(()=>{
     stop();session=null;prime();labels();
   }
   function clock(rate){
-    if(!session||!voice||audio.state!=='running'||!$('syncTrack').checked){pulse=0;return null}
+    if(!session||!voice||audio.state!=='running'||(!session.end&&!$('syncTrack').checked)){pulse=0;return null}
     const song=session.song,t=readTime();
     if(!song.bpm||voice.buffer.duration<120/song.bpm)return null;
     const period=60/song.bpm;
@@ -256,16 +246,29 @@ const soundtrack=(()=>{
       let i=clamp(Math.floor(phase),0,e.length-1);
       while(i>0&&e[i][0]>t*1000)i--;
       while(i+1<e.length&&e[i+1][0]<=t*1000)i++;
-      phase=i+(t*1000-e[i][0])/((e[i+1]?.[0]??e[i][0]+period*1000)-e[i][0]);
+      const next=e[i+1]?.[0]??Math.min(e[i][0]+period*1000,song.energy.length*50);
+      phase=i+(t*1000-e[i][0])/Math.max(1,next-e[i][0]);
       const j=Math.floor(t*20),k=t*20-j;
       energy=((1-k)*song.energy[j]+k*(song.energy[j+1]??song.energy[j]))/100||0;
       strength=e[i][1]/100;
     }
-    const subdivision=2**Math.max(0,Math.ceil(Math.log2(rate*period-.00001)));
-    const beat=Math.floor(phase),step=Math.floor(phase*subdivision);
-    const down=beat!==session.beat&&beat>=0&&(session.beat>=0||phase-beat<.15);
-    const fire=step!==session.step&&step>=0;
-    session.beat=beat;session.step=step;
+    const base=custom?1:(state.library[state.song]||1);
+    const subdivision=boosted()?base*2:base;
+    const beat=Math.floor(phase);
+    if(phase<session.phase-.8){session.beat=-1;session.phase=-1}
+    const prev=session.phase??(session.start>0?phase-.04:-.001);
+    const down=beat>session.beat&&beat>=0;
+    let shots=0;
+    if(phase>=0){
+      const firePhase=Math.min(phase,song.events.length-.0001);
+      const previous=Math.max(-.001,prev);
+      shots=Math.max(0,Math.floor(firePhase*subdivision)-Math.floor(previous*subdivision));
+      // Echo adds a halfway shot to selected beats without moving the downbeat.
+      if(phase-beat>=.5/subdivision&&previous<beat+.5/subdivision&&
+        (beat*7)%10<state.parts[1]-1)shots++;
+    }
+    session.beat=Math.max(session.beat,beat);
+    session.phase=Math.max(prev,phase);
     pulse=reduceMotion?0:Math.max(0,1-(phase-beat)*4)*(.44+.56*strength);
     // Schedule a telegraphed attack on a future drum hit, preserving enough
     // warning time for dodging even at unusually slow or fast custom tempos.
@@ -278,8 +281,18 @@ const soundtrack=(()=>{
       }
       return seconds;
     }
-    return {period,down,fire,beat,energy,strength,phase,t,untilBeat};
+    return {period,down,shots,beat,energy,strength,phase,t,untilBeat};
   }
-  return {bind,begin,play,stop,reset,labels,duration,clock,readTime,sectionTime,
+  function equip(id){
+    stop();custom=null;state.song=id;$('syncTrack').checked=true;
+    save();selectTrack();
+  }
+  function listen(id){
+    stop();
+    for(const k of cache.keys())if(k!==normal()&&k!==tracks[2]&&k!==tracks[id])cache.delete(k);
+    const song=tracks[id];
+    start({song,start:0,at:song.events[12][0]/1000},true);
+  }
+  return {equip,listen,normal,bind,begin,play,stop,reset,labels,duration,clock,readTime,sectionTime,
     get pulse(){return pulse},get playing(){return !!voice},get waiting(){return waiting}};
 })();

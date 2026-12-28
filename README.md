@@ -1,8 +1,8 @@
 # Star Drill
 
-A mobile rhythm shooter. Drag to fly, dodge incoming fire, and line up with the glowing music block as its arrows close. Your ship fires on its own. Catch a falling weapon to equip it for 11 seconds. A six-hit streak repairs one heart.
+A mobile rhythm shooter. Drag to fly and dodge incoming fire. Every beat fires one volley. The wall descends every eight beats, then six, then four. Catch a falling weapon to equip it for 11 seconds. Survive 40 beats to recover one heart.
 
-On desktop, steer with A/D or the arrow keys, press Space for Overdrive, and press P to pause. The music menu offers six sector songs and a boss track. Custom audio stays on the player's device.
+On desktop, steer with A/D or the arrow keys, press Space for Overdrive, and press P to pause. The Music arsenal offers 12 sector songs and three cosmetic ship choices. Equip a song or buy it with coins and upgrade to double or triple time without altering playback. Boss battles switch to a dedicated track. Custom audio stays on the player's device.
 
 ## Run locally
 

@@ -299,3 +299,64 @@ p b{color:var(--cyan)}
 @media(max-width:365px){
  #equipment{padding-right:.56em}
 }
+#openArsenal,#storeLink{border:1px solid #947aff;background:linear-gradient(#543592,#37216a);color:#fff;border-radius:12px;padding:10px;min-height:42px}
+#openArsenal{position:absolute;bottom:14px;left:14px;z-index:3;font-size:.96em;box-shadow:0 3px #23174f}
+main.playing #openArsenal{display:none}
+#storeLink{width:100%;margin-bottom:.7em}
+#arsenal{width:min(420px,96vw);height:min(760px,94dvh);max-height:96dvh;padding:15px;font:700 15px Space;color:white;overflow:hidden}
+#arsenal[open]{display:flex;flex-direction:column;gap:9px}
+.shopHeader,.recordAction,.songInfo{display:flex;align-items:center;justify-content:space-between}
+.shopHeader h2{font-size:20px}
+#closeArsenal{font-size:26px;width:40px;height:40px;background:#30335e;border-radius:13px}
+#collection{color:#b6bee3}
+#arsenal .money{font-size:17px}
+#fleet{display:flex;gap:7px}
+#fleet button{display:flex;flex:1;flex-direction:column;padding:6px 0;gap:3px;background:#252746;border-radius:12px;border:1px solid #49497b;font-size:13px}
+#fleet canvas{width:42px;height:42px}
+#fleet [aria-pressed=true],.record.equipped{border-color:var(--cyan);background:linear-gradient(120deg,#193450,#222349)}
+#catalog{overflow-y:auto;overscroll-behavior:contain;position:relative;scrollbar-width:thin;min-height:0}
+.record{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:10px;padding:11px 10px;border-radius:14px;background:#24264b;border:1px solid #424472;margin-bottom:7px}
+.listen{height:52px;width:52px}
+.sleeve{width:100%;background:linear-gradient(135deg,hsl(var(--h) 84% 50%),#170f39 90%);border-radius:10px}
+.sleeve circle{fill:#0c102988;stroke:#ffffff50}
+.sleeve g{fill:white}
+.listen span{position:absolute;right:-3px;bottom:-3px;background:#070c22;border-radius:50%;font:12px Arial;border:1px solid white;width:23px;line-height:21px}
+.recordAction,.songInfo{flex-direction:column;gap:4px;align-items:start}
+.songInfo strong{font:15px Russo}
+.songInfo span,.songInfo small{font:700 12px Oxanium;color:#c5caef}
+.songInfo .rank1{color:#59cdff}.songInfo .rank2{color:#db93ff}.songInfo .rank3{color:#ffcc40}
+.recordAction{align-items:end;color:#9af9ff;font-size:12px}
+.choose,.upgradeTempo{background:#483c80;border-radius:9px;color:#ffda52;font:13px Russo;min-width:80px;height:35px;border:1px solid #7862cc}
+.choose:disabled{background:#0f273b;color:#59ffce;border-color:transparent}
+.upgradeTempo{grid-column:1/-1;justify-content:space-between;padding:0 10px;color:white}
+.upgradeTempo b{color:var(--gold)}
+#storeStatus{text-align:center;color:var(--cyan);font-size:13px;min-height:20px}
+@media(min-width:791px) and (pointer:fine) and (min-height:561px){
+ #openArsenal{font-size:.85em;left:.6em;bottom:.7em;min-height:34px;padding:.6em}
+ #hint{left:63%}
+}
+@media(max-height:690px) and (orientation:portrait){
+ #hint{bottom:calc(var(--bottom) + var(--size) + 12px);left:73%;font-size:11px}
+ #openArsenal{left:25%;font-size:12px;min-width:0;width:40%;bottom:calc(var(--bottom) + var(--size) + 9px)}
+ #songLabel{max-width:48vw}
+}
+#rhythmHUD #points{display:inline}
+@media(max-width:790px),(pointer:coarse) and (max-width:1100px){
+ #openArsenal{bottom:calc(var(--bottom) + var(--size) + 15px);left:50%;transform:translateX(-50%);font-size:14px;min-width:152px}
+ #hint{bottom:calc(var(--bottom) + var(--size) + 67px);font-size:13px}
+}
+@media(max-width:370px){
+ #arsenal{padding:10px}
+ .record{grid-template-columns:43px 1fr auto;gap:6px;padding:9px 6px}
+ .listen{width:42px;height:42px}
+ .songInfo strong{font-size:13px}
+ #hint{bottom:calc(var(--bottom) + var(--size) + 58px);gap:2px}
+ #openArsenal{bottom:calc(var(--bottom) + var(--size) + 8px)}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #openArsenal{left:var(--left);bottom:calc(var(--bottom) + 52px);transform:none}
+ #hint{bottom:var(--bottom)}
+ #fleet button{flex-direction:row}
+ #fleet canvas{height:26px;width:26px}
+ #arsenal{gap:4px!important;padding:6px 12px}
+}

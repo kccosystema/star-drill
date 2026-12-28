@@ -9,7 +9,7 @@ On desktop, steer with A/D or the arrow keys, press Space for Overdrive, and pre
 Music → Weapon sync selects which detected drum attacks add shots between beats. By weapon maps lasers and rockets to kick, plasma to snare and Arc to hi-hat. Beat only restores the grid. Drum detection estimates onsets from a mixed recording. Other instruments can trigger hits. Mining enemies, wall drops, and the ammo display stay on the original beat grid.
 
 Boss fights start with a rapid laser and fresh drops. The boss moves in beat time, attacks on drum accents or beats and signals lane attacks in advance. Tempo upgrades give an 8% damage bonus per upgrade during these fights.
-In Sector 1, Scorch stops at 10% and reboots once to 75%. Blue missiles are decoys. Red missiles track your ship until the targeting ring turns pale, then fly toward that spot. Dodge sideways to avoid losing half a heart. Practice with `?practice=scorch` or jump to the last hit before the reboot with `?practice=scorch&phase=2`. Neither mode writes to the campaign save.
+In Sector 1, Scorch stops at 10% and reboots once to 75%. Blue missiles are decoys. Red missiles track your ship until the targeting ring turns pale, then fly toward that spot. Dodge sideways to avoid losing half a heart. Practice with `?practice=scorch` or jump to the last hit before the reboot with `?practice=scorch&phase=2`. Start at one HP with `?practice=scorch&phase=finale` to see the destruction sequence. No practice mode writes to the campaign save.
 
 
 Run `node scripts/chart-drums.cjs` with FFmpeg installed to refresh the built-in charts after audio changes. Run `node scripts/check-drums.cjs` to check the synthetic timing and routing fixtures. Uploaded songs are analyzed locally.

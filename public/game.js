@@ -295,7 +295,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('keyup',e=>keys.delete(e.code));
 window.addEventListener('blur',()=>keys.clear());
 window.addEventListener('pagehide',save);
-document.addEventListener('visibilitychange',()=>{last=performance.now();if(document.hidden){soundtrack.stop();save();if(active()&&!pause)modal(false)}});
+document.addEventListener('visibilitychange',()=>{last=performance.now();if(document.hidden){soundtrack.stop();save();if(active()&&!pause)modal(false)}else if(run.boss?.end&&!pause)soundtrack.play()});
 
 // A deterministic strata map means returning pilots see the same mine.
 const palette=[
@@ -584,6 +584,7 @@ function render(){
     bossStage.stage({kind:0,hp:1,max:1,width:Math.min(292,H*.5),x:W/2,y:.315,
       phase:t*1.5,kick:0,snare:0,hit:0,flash:0,waves:[]});
   }else if(!b){if(formations.moving)formations.draw(t);else wall(t)}
+  else if(b.end)finale.draw(b);
   else if(run.phase==='win')bossStage.nova(b);
   else bossStage.stage(b);
   const shipSize=Math.min(86+tier()*10,H*.14);

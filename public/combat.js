@@ -35,7 +35,9 @@ function enterBoss(){
   run.boss={kind,hp,max:hp,metal:state.sector===1,damageTicks:0,phase:0,kick:0,snare:0,flash:0,waves:[],nextAttack:1,x:W/2,y:-.16,width:[240,252,276][kind],hit:0};
   if(run.boss.metal){
     enableSound(true);reboot.load();
-    if(practice&&new URLSearchParams(location.search).get('phase')==='2')run.boss.hp=hp*.1+1;
+    const phase=practice&&new URLSearchParams(location.search).get('phase');
+    if(phase==='2')run.boss.hp=hp*.1+1;
+    if(phase==='finale'){run.boss.hp=1;run.boss.missiles=true;run.boss.nextHunter=1}
   }
   pickups.boss();
   soundtrack.begin(true);
@@ -45,7 +47,10 @@ function enterBoss(){
   updateUI();
 }
 function conclude(win){
-  soundtrack.stop();rhythm.clear();
+  const encore=win&&run.boss?.metal;
+  if(encore)finale.start(run.boss);
+  else soundtrack.stop();
+  rhythm.clear();
   if(run.boss)run.boss.waves=[];
   run.phase=win?'win':'loss';run.time=0;
   run.fire=[];run.projectiles=[];run.lanes=[];
@@ -53,8 +58,10 @@ function conclude(win){
     const reward=practice?0:250*state.sector+50*run.life;
     state.coins+=reward;run.reward=reward;
     if(!practice){state.xp+=120*state.sector;levelUp();state.sector++}
-    particles(run.boss.x,run.boss.y*H,'#ffac21',140);
-    chime(true);
+    if(!encore){
+      particles(run.boss.x,run.boss.y*H,'#ffac21',140);
+      chime(true);
+    }
   }else{
     particles(state.x,shipY,'#ff8545',100);
     tone(400,52,.55,.16,'triangle');
@@ -288,7 +295,8 @@ function stepCombat(dt){
   if(run.phase==='ready'||soundtrack.waiting)return;
   run.time+=dt;
   if(!active()){
-    if(run.time>.8&&!pause)finishScreen();
+    if(run.boss?.end)finale.step(run.boss.end,dt);
+    else if(run.time>.8&&!pause)finishScreen();
     return;
   }
   if(!run.boss){

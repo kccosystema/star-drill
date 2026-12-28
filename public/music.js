@@ -134,7 +134,7 @@ const soundtrack=(()=>{
   }
   function play(){
     if(run.boss?.scene)return;
-    if(session&&active()&&!voice&&!waiting)start(session,false);
+    if(session&&(active()||run.boss?.end)&&!voice&&!waiting)start(session,false);
   }
   function labels(){
     const song=practice?bossSong():normal();
@@ -352,5 +352,5 @@ const soundtrack=(()=>{
     start({song,start:0,at:song.events[12][0]/1000},true);
   }
   return {equip,listen,normal,bind,begin,play,stop,reset,labels,duration,ammo,continuous,clock,readTime,sectionTime,
-    get pulse(){return pulse},get playing(){return !!voice},get waiting(){return waiting}};
+    get loopLength(){return voice?.node.loopEnd},get pulse(){return pulse},get playing(){return !!voice},get waiting(){return waiting}};
 })();

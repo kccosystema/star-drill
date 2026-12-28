@@ -71,6 +71,7 @@ const soundtrack=(()=>{
     return readTime()-session.start;
   }
   function stop(){
+    reboot.silence();
     generation++;waiting=false;
     if(voice){
       voice.cue.at=readTime();
@@ -132,6 +133,7 @@ const soundtrack=(()=>{
     labels();
   }
   function play(){
+    if(run.boss?.scene)return;
     if(session&&active()&&!voice&&!waiting)start(session,false);
   }
   function labels(){

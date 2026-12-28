@@ -33,6 +33,10 @@ function enterBoss(){
   run.lanes=[];run.projectiles=[];run.fire=[];
   gains=[];sparks=[];rings=[];
   run.boss={kind,hp,max:hp,metal:state.sector===1,damageTicks:0,phase:0,kick:0,snare:0,flash:0,waves:[],nextAttack:1,x:W/2,y:-.16,width:[240,252,276][kind],hit:0};
+  if(run.boss.metal){
+    enableSound(true);reboot.load();
+    if(practice&&new URLSearchParams(location.search).get('phase')==='2')run.boss.hp=hp*.1+1;
+  }
   pickups.boss();
   soundtrack.begin(true);
   hits=0;flash=0;
@@ -164,7 +168,8 @@ function damage(){
   if(run.invuln>0||!active())return;
   if(specials.absorb())return;
   if(run.boss?.metal){
-    if(++run.boss.damageTicks===6){run.life--;run.boss.damageTicks=0}
+    run.boss.damageTicks+=run.boss.missiles?3:1;
+    if(run.boss.damageTicks>=6){run.life--;run.boss.damageTicks=run.life?run.boss.damageTicks-6:0}
     run.invuln=.82;run.burn=.14;
   }else{
     run.life--;run.invuln=1.2;run.burn=.28;
@@ -205,7 +210,7 @@ function fireWeapon(){
   if(b&&run.time<.9)return;
   const sx=clamp(state.x,40,W-40);
   if(i===3&&run.arc<=0){
-    const target=run.projectiles.filter(p=>p.delay<=0&&Math.abs(p.x-sx)<140&&p.y*H<shipY&&p.y>.31)
+    const target=run.projectiles.filter(p=>(!p.missile||p.hunter)&&p.delay<=0&&Math.abs(p.x-sx)<140&&p.y*H<shipY&&p.y>.31)
       .sort((a,b)=>b.y-a.y)[0];
     if(target){
       target.alive=false;
@@ -264,7 +269,10 @@ function impact(p){
   hurtBoss(points,x,core,i);
 }
 function hurtBoss(points,x,core,i=state.weapon){
-  const b=run.boss,before=b.hp;b.hp=Math.max(0,b.hp-points);b.hit=.15;
+  const b=run.boss,before=b.hp;
+  if(b.scene)return;
+  if(b.metal&&!b.missiles&&before-points<=b.max*.1){reboot.start(b);return}
+  b.hp=Math.max(0,b.hp-points);b.hit=.15;
   particles(x,b.y*H+18,core?'#ffe557':weapons[i].color,core?21:9);
   rings.push({x,y:b.y*H,life:.24});
   const recent=gains.at(-1);
@@ -320,7 +328,7 @@ function stepCombat(dt){
     hits+=dt*rate;
     if(hits>=1){hits--;volleys=1}
   }
-  while(volleys-->0&&active()){
+  while(volleys-->0&&active()&&!b?.scene){
     rhythm.volley(!!b||grid?.accent);fireWeapon();
   }
   if(!active())return;
@@ -330,7 +338,7 @@ function stepCombat(dt){
     if(p.target&&p.target.hp>0){p.tx=p.target.x;p.y=p.target.y}
     p.life-=dt;
     if(p.life<=0&&!p.fx)impact(p);
-    if(!active())return;
+    if(!active()||b?.scene)return;
   }
   run.fire=run.fire.filter(p=>p.life>0);
   resolveHazards(dt);
@@ -427,7 +435,7 @@ function drawHazards(t){
     }
   }
   for(const p of run.projectiles){
-    if(p.metal){barrage.paint(p);continue}
+    if(p.metal){if(!p.hunter)barrage.paint(p);continue}
     const x=p.x,y=p.y*H;
     if(p.delay>0)continue
     ctx.save();ctx.translate(x,y);

@@ -155,7 +155,7 @@ function buy(i){
   save();updateUI();
 }
 function overdrive(){
-  if(state.timer>0||pause)return;
+  if(state.timer>0||pause||run.boss?.scene)return;
   launch();
   if(!active())return;
   state.timer=43;
@@ -447,6 +447,7 @@ function levelUp(){
   updateUI();
 }
 function tick(dt){
+  if(run.boss?.scene){reboot.step(run.boss,dt);return}
   elapsed+=dt;
   if(soundtrack.waiting)return;
   if(state.timer>0){
@@ -577,6 +578,7 @@ function render(){
   const t=reduceMotion?0:elapsed;
   sky(t);
   const b=run.boss;
+  if(b?.scene){reboot.draw(b);return}
   const showcase=practice&&!b;
   if(showcase){
     bossStage.stage({kind:0,hp:1,max:1,width:Math.min(292,H*.5),x:W/2,y:.315,
@@ -622,6 +624,7 @@ function render(){
   drawFlight(t);
   pickups.draw(t);
   drawHazards(t);
+  if(b?.missiles)for(const p of run.projectiles)if(p.hunter)barrage.paint(p);
   if(b?.metal&&run.life>0&&active()){
     ctx.save();
     ctx.strokeStyle='#011027';ctx.lineWidth=5;

@@ -524,3 +524,29 @@ body.booting main{visibility:hidden}
  .titleStatus{margin:0 0 3em}
  #titleMusic{margin-top:.7em}
 }
+
+/* Sector exits */
+#dialog:not([data-mode=win]):not([data-mode=loss]) #resultHome{display:none}
+.backTitle{min-height:45px;border:1px solid #626297;border-radius:11px;background:#26264b;color:#e7e5ff;font:400 .97em Russo;padding:.6em}
+#resultHome{margin-top:.85em;width:100%}
+#dockExit{display:flex;gap:.65em;align-items:stretch;margin:1em 0 .25em}
+#dockExit #undock{margin:0}
+#dockHome{flex:0 0 44%}
+#dockHome:not([hidden])+#undock:after{content:' ›';margin-left:.5em}
+#cinema .filmHead:has(#filmHome:not([hidden])){gap:.4em;padding:8px 10px}
+#cinema #filmHome{margin-left:auto;color:#b8ddff}
+@media(max-width:430px),(max-height:530px) and (orientation:landscape){
+ #cinema .filmHead:has(#filmHome:not([hidden])) #filmNo{font-size:11px;letter-spacing:.06em}
+ #cinema .filmHead:has(#filmHome:not([hidden])) button{padding:0 9px;font-size:13px;white-space:nowrap}
+}
+
+#djBooth{display:flex;align-items:center;gap:12px;padding:9px 10px;border:1px solid #574281;border-radius:13px;background:linear-gradient(115deg,#39205a,#15142f);min-height:86px}
+#djFace{width:62px;height:62px;image-rendering:pixelated}
+#djBooth b{font:400 15px Russo;color:#adff74}
+#djBooth #storeStatus{color:#f6ebff;line-height:1.26;text-align:left;margin-top:3px}
+@media(max-height:540px) and (orientation:landscape){
+ #djBooth{min-height:48px;padding:4px 8px}
+ #djFace{width:40px;height:40px}
+ #djBooth b{font-size:12px}
+ #djBooth #storeStatus{font-size:11px;min-height:0;margin:0}
+}

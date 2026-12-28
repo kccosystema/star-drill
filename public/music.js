@@ -236,7 +236,7 @@ const soundtrack=(()=>{
     text('currentTrack',run.boss&&session?.boss?session.song.name:song.name);
     $('music').classList.add('hasSong');
     $('storeLink').hidden=active()||practice;
-    $('storeLink').textContent='Music arsenal · '+normal().name;
+    $('storeLink').textContent='The Dead Beat · '+normal().name;
     $('loadTrack').hidden=active()||practice;
     $('syncRow').hidden=!custom||active();
     $('clearSong').hidden=!custom||active();
@@ -307,7 +307,7 @@ const soundtrack=(()=>{
     pause=true;keys.clear();pointer=null;stop();taps=[];
     preview=practice||run.boss&&session?.boss?cue(true):cue();
     labels();
-    if(!custom)status(practice?'Practice · Scorch attacks to the drums in Six.':active()?'Change your song between flights.':'Unlock songs and boost their fire rate in the arsenal.');
+    if(!custom)status(practice?'Practice · Scorch attacks to the drums in Six.':active()?'Change your song between flights.':'Unlock songs and boost their fire rate at The Dead Beat.');
     syncLabels();
     dialog.showModal();dialog.scrollTop=0;
     meter();

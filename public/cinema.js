@@ -49,8 +49,8 @@ const cinema=(()=>{
       break;
     }
     case 'vega':case 'lux':{
-      const queen=id==='vega',hair=queen?'#ff227c':'#31deff',shade=queen?'#911257':'#3934cb';
-      const skin=queen?'#8df890':'#acb5ff',sway=Math.round(4*Math.sin(t*4));
+      const queen=id==='vega',hair=queen?'#962ba6':'#8660ff',shade=queen?'#911257':'#3934cb';
+      const skin=queen?'#e38cff':'#acb5ff',sway=Math.round(4*Math.sin(t*4));
       // Stage, chrome pole and platform boots
       label(-31,33,62,4,shade);
       box(19,-37,5,70,gold);box(20,-37,2,70,white);
@@ -83,16 +83,9 @@ const cinema=(()=>{
       if(queen){box(-6,-34,13,4,gold);for(let x=-6;x<=6;x+=6)box(x,-37,2,5,gold)}
       stars(-19,-24+swing,white);stars(28,14-swing,gold);break;
     }
-    case 'dj':
-      g.translate(0,swing);ball(0,-4,23,ink);ball(0,-2,20,white);
-      label(-12,10,24,12,white);
-      for(let x=-8;x<=8;x+=5)box(x,15,2,7,ink);
-      for(const d of [-1,1]){
-        ball(d*9,-3,7,ink);disk(d*9,-3,3,red);
-        label(d*22-4,-10,9,17,violet);box(d*22,-8,3,12,mint);
-      }
-      box(-2,5,5,4,ink);label(-29,24,58,7,violet);
-      for(let x=-24;x<26;x+=5)box(x,28,3,-4-3*Math.sin(t*8+x),mint);break;
+    case 'venom':case 'siren':case 'widow':
+    case 'dj':case 'general':case 'doctor':
+      g.scale(1.31,1.31);crew.portrait(g,id,t);break;
     case 'disc':
       ball(0,0,28,ink);g.rotate(t*3);
       for(let r=12;r<28;r+=4){
@@ -217,7 +210,7 @@ const cinema=(()=>{
    ['earth','Vega picked Earth. “Great night life. Very sturdy core.”'],
    ['jar','Her plan? Steal every coin on Earth. Count each tip as a vote.'],
    ['vega','“By sunrise, I’ll be queen. And the whole planet will spin for me.”'],
-   ['radio','Mission Control calls the only pilot still awake. You.'],
+   ['general','General Mayhem calls from Mission Control. “Pilot, please tell me you’re awake.”'],
    ['note','Your mining ship can turn their music into ammunition.'],
    ['ship','Drill through the blockade. Beat the bosses. Save Earth before sunrise.']
  ].map(([actor,caption])=>({actor,caption,duration:Math.max(3200,caption.length*75)}));
@@ -281,16 +274,20 @@ const cinema=(()=>{
  function open(auto=false){
    if(screen.open||state.sector<2)return;
    playing=auto;
+   $('filmHome').hidden=!auto;
    $('filmNav').hidden=auto;
    text('leaveFilm',auto?'Skip ›':'Close');
    screen.showModal();seek(state.sector-1);
  }
+ $('filmHome').onclick=()=>{
+   playing=false;screen.close();$('dialog').close('title');
+ };
  $('leaveFilm').onclick=()=>screen.close();
  $('prevFilm').onclick=()=>seek(number-1);
  $('nextFilm').onclick=()=>seek(number+1);
  $('rewind').onclick=()=>seek(number);
  $('archive').onclick=$('replayFilm').onclick=()=>open();
- screen.onclose=()=>{cancelAnimationFrame(frame);$('fastForward').hidden=true;
+ screen.onclose=()=>{cancelAnimationFrame(frame);$('filmHome').hidden=true;$('fastForward').hidden=true;
    if(!number)training.afterIntro();
    else if(playing&&run.phase==='win'&&!practice)dock.open()};
  return {open,opening};

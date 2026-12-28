@@ -2,23 +2,23 @@
 const chapters=['Dead on arrival','Pole position','The tip jar','Backstage pass','The dead zone','Last call on Mars','The B-side','Hostile takeover','The silent disco','One last spin','The floor is yours','Curtain call'];
 const episodes=`
 ufo At midnight, a coffin ship opens over Vegas.|vega Zombie alien strippers have come for Earth.
-vega “I’m Vega Mortis. We’re the Dead Hots.”|ticket “And you’re sitting in our dressing room.”
-ship You check the number on your hangar.|ticket Someone stuck a little star over the six.
-lux A dancer in blue kicks off her boots.|ship One punches right through your fuel gauge.
-radio Mission Control finally calls back.|radio “Pilot, do NOT let them finish their set.”
+venom Lady Venom ejects from Specter. “Vega wants a word.”|vega “I’m Vega Mortis. We’re the Dead Hots.”|ticket “And you’re sitting in our dressing room.”
+siren Siren hits a high note. Titan shatters. So does your windshield.|ship You check the number on your hangar.|ticket Someone stuck a little star over the six.
+widow The Widow steps out of the wreckage. “Who ordered the backup dancers?”|lux A dancer in blue kicks off her boots.|ship One punches right through your fuel gauge.
+general General Mayhem calls back from Mission Control.|radio “Pilot, do NOT let them finish their set.”
 vega Vega shrugs off a sequined cape.|earth Every streetlight on Earth turns pink.
-note The first bass hit rattles your fillings.|ufo Six more coffins pop out of hyperspace.
+doctor Dr. Rigormortis calls from the weapons lab.|doctor “My new cannon runs on bass. Mind your fillings.”|note The first bass hit rattles your fillings.|ufo Six more coffins pop out of hyperspace.
 ship You fire a volley through the lead ship.|vega Vega catches it in her teeth. Both rows.
 lux The blue dancer slips you a warning.|ticket “Watch what they do with the pole.”
 pole A gold pole drops through the clouds.|earth It goes straight through the North Pole.
 earth The South Pole sprouts a gold knob.|vega “Perfect fit. Hit it, girls.”
 pole Vega takes the pole for a spin.|clock Midnight comes around again in nine seconds.
 earth The oceans climb the walls of the world.|ship You dodge a very confused cruise ship.
-radio Houston counts down to a counterstrike.|radio Houston gets dizzy and lies down.
+general Mayhem counts down to a counterstrike.|general He gets dizzy and lies down.
 lux The blue dancer waves from the rigging.|lux “Name’s Lux. Aim for the little red screw.”
 pole You shoot out the little red screw.|earth Earth slows to a wobble.
 vega Vega’s left arm keeps spinning.|vega She whistles. It comes crawling back.
-ship You grab the screw with your landing gear.|key It unfolds into a tiny brass key.
+ship You catch the screw in your landing gear.|doctor Dr. Rigormortis scans it. “That’s a key.”|key It unfolds into a tiny brass key.
 lux “Keep it. I’ll explain after my solo.”|ufo A trapdoor swallows her whole.
 vega “Let’s see some love down there!”|coin A gold coin rises out of your pocket.
 coin Your last dollar sails past the windshield.|jar It lands in a jar the size of Nevada.
@@ -52,7 +52,7 @@ lux A blue finger taps back against the glass.|lux “You’re a little fast, sw
 ship You ease off. She gets her color back.|planet Mars rises through a cloud of red dust.
 radio A voice crackles out of a buried speaker.|radio “Took you long enough, Lux.”
 planet A neon arrow points six feet underground.|ship You drill straight into a basement club.
-dj A skull in headphones spins two records.|lux “Pilot, meet my ex. DJ Deceased.”
+dj A skull in headphones spins two records.|lux “Pilot, meet my ex. DJ Decomposition.”
 dj “You still owe me a pair of headphones.”|lux “You still owe me a planet.”
 ticket You lay the map across his turntables.|dj The DJ lifts a record with his jaw.
 disc “This is the master of our last show.”|note You hear a crowd screaming for more.

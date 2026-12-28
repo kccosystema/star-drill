@@ -250,8 +250,13 @@ function modal(help){
 $('pause').onclick=()=>modal(false);
 $('help').onclick=()=>modal(true);
 $('resume').onclick=()=>$('dialog').dataset.mode==='guide'?modal(false):$('dialog').close();
+$('resultHome').onclick=()=>$('dialog').close('title');
 $('dialog').onclose=()=>{
+  const home=$('dialog').returnValue==='title';
+  $('dialog').returnValue='';
+  if(home&&practice){titleMenu.show();return}
   if(run.phase==='loss'||run.phase==='win')resetFlight();
+  if(home){titleMenu.show();return}
   pause=false;if(active())soundtrack.play();
 };
 $('reset').onclick=()=>{

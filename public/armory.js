@@ -32,12 +32,28 @@ const armory=(()=>{
     }).join('');
     catalog.scrollTop=scroll;
   }
+  const face=$('djFace').getContext('2d');
+  let djFrame,lastBeat;
+  function spin(ms){
+    if(!modal.open)return;
+    if(!lastBeat||ms-lastBeat>=65){
+      lastBeat=ms;
+      face.setTransform(1,0,0,1,24,24);
+      face.clearRect(-24,-24,48,48);
+      crew.portrait(face,'dj',reduceMotion?0:ms*.001);
+    }
+    if(!reduceMotion)djFrame=requestAnimationFrame(spin);
+  }
   function open(){
     if(active()||modal.open)return;
     wasPaused=pause;pause=true;pointer=null;keys.clear();
     preview=-1;
-    text('storeStatus','Base shots in 45s. Drum hits can add extra shots.');
-    modal.showModal();paint();catalog.scrollTop=0;
+    text('storeStatus',state.sector===1?'Pick your ammo, pilot. Each beat fires a shot. Drums add extras.':[
+      'The bass woke the dead. I was one of them.',
+      'Play it loud. I haven’t felt a pulse in 800 years.',
+      'Got a request? Lux already banned our wedding song.'
+    ][state.sector%3]);
+    modal.showModal();lastBeat=0;spin(0);paint();catalog.scrollTop=0;
     const row=catalog.querySelector('.equipped');
     if(row)catalog.scrollTop=Math.max(0,row.offsetTop-8);
   }
@@ -45,7 +61,7 @@ const armory=(()=>{
     $('openArsenal').onclick=open;
     $('closeArsenal').onclick=()=>modal.close();
     modal.onclose=()=>{
-      soundtrack.stop();preview=-1;pause=wasPaused;updateUI();render();
+      cancelAnimationFrame(djFrame);soundtrack.stop();preview=-1;pause=wasPaused;updateUI();render();
     };
     $('fleet').onclick=e=>{
       const btn=e.target.closest('button');if(!btn)return;
@@ -64,9 +80,10 @@ const armory=(()=>{
       const faster=btn.matches('.upgradeTempo');
       const cost=faster?upgrade(id):state.library[id]?0:price(id);
       if(state.coins<cost){text('storeStatus','Earn '+fmt(cost-state.coins)+' more coins to unlock this.');return}
+      const bought=!state.library[id];
       state.coins-=cost;state.library[id]=faster?state.library[id]+1:state.library[id]||1;
       preview=-1;soundtrack.equip(id);paint();updateUI();
-      text('storeStatus',s.name+' equipped · '+state.library[id]+'× fire rate');
+      text('storeStatus',faster?(state.library[id]===2?'Double time. Twice the shots, same song.':'Triple time! There goes my other eardrum.'):(bought?'Fresh vinyl! ':'On deck. ')+s.name+' · '+state.library[id]+'× fire rate');
     };
   }
   return {bind,open};

@@ -25,7 +25,7 @@ const dock=(()=>{
     'I patched the fuel gauge. Lux owes me a left boot.',
     'Control said to stop the show. I say we start with the speakers.',
     'Pink streetlights, pink runway lights. I’m landing ships by ear.',
-    'Six more coffins! I’ve only got two towing rigs.',
+    'Rigormortis sent me the plans. His bass cannon’s a subwoofer with a fuse.',
     'Vega ate a volley? Let’s give her something harder to chew.',
     'Lux slipped a frequency into that warning. I’m listening.',
     'They drilled through the North Pole. My compass is pointing up.',
@@ -85,9 +85,10 @@ const dock=(()=>{
   function open(){
     if(panel.open||active())return;
     post=run.phase==='win';
+    $('dockHome').hidden=!post;
     pause=true;keys.clear();pointer=null;tab=0;
     text('dockLog',dockDemo?'Practice • Test coins':post?bosses[run.boss.kind]+' defeated  +'+fmt(run.reward):'Sector '+state.sector);
-    text('undock',dockDemo?'Test against Scorch':post?'Continue to sector '+String(state.sector).padStart(2,'0'):'Return to ship');
+    text('undock',dockDemo?'Test against Scorch':post?'Sector '+String(state.sector).padStart(2,'0'):'Return to ship');
     say(briefing(dockDemo?1:state.sector-1));
     fleet();paint();panel.showModal();panel.scrollTop=0;
   }
@@ -114,12 +115,14 @@ const dock=(()=>{
     const installed=list.querySelector('[data-part="'+i+'"]');
     installed.focus({preventScroll:true});installed.classList.add('installed');
   };
+  $('dockHome').onclick=()=>panel.close('title');
   $('undock').onclick=()=>panel.close('continue');
   $('closeDock').onclick=()=>panel.close('back');
   panel.oncancel=()=>{panel.returnValue='back'};
   panel.onclose=()=>{
     if(post){
-      if(panel.returnValue==='continue')$('dialog').close();
+      if(panel.returnValue==='title')$('dialog').close('title');
+      else if(panel.returnValue==='continue')$('dialog').close();
       else $('visitDock').focus();
     }else{
       run.life=maxLife();run.shield=state.mods[1];updateUI();render();

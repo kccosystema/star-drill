@@ -1,12 +1,12 @@
 'use strict';
 // The attract screen uses the flight sprites but never advances the campaign.
-(()=>{
+const titleMenu=(()=>{
   const screen=$('titleScreen');
   document.body.classList.remove('booting');
-  if(practice||location.hash==='#intro'){training.start();return}
+  if(practice)return {show:()=>location.replace(location.pathname)};
   const canvas=$('attract'),g=canvas.getContext('2d'),main=document.querySelector('main');
   let w,h,frame,lastDraw=-100;
-  pause=true;main.inert=true;screen.hidden=false;
+
   function resizeTitle(){
     w=screen.clientWidth;h=screen.clientHeight;
     const d=Math.min(devicePixelRatio||1,2,2000/Math.max(w,h));
@@ -108,7 +108,14 @@
     if(screen.hidden||$('arsenal').open||e.target.closest('button'))return;
     if(e.code==='Enter'||e.code==='Space'){e.preventDefault();begin()}
   });
-  resizeTitle();select();
-  window.addEventListener('resize',resizeTitle);
-  if(!reduceMotion)frame=requestAnimationFrame(loop);
+  function show(){
+    if(!screen.hidden)return;
+    pause=true;main.inert=true;screen.hidden=false;
+    resizeTitle();select();
+    window.addEventListener('resize',resizeTitle);
+    if(!reduceMotion)frame=requestAnimationFrame(loop);
+  }
+  if(location.hash==='#intro')training.start();
+  else show();
+  return {show};
 })();

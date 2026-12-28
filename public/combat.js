@@ -58,7 +58,7 @@ function conclude(win){
   updateUI();save();
 }
 function resetFlight(){
-  run=sortie();pickups.reset();soundtrack.reset();rhythm.reset();keys.clear();pointer=null;desired=state.x=W/2;
+  run=sortie();specials.reset();pickups.reset();soundtrack.reset();rhythm.reset();keys.clear();pointer=null;desired=state.x=W/2;
   state.timer=0;
   hits=flash=0;gains=[];rings=[];sparks=[];
   $('notice').style.opacity=0;
@@ -150,6 +150,7 @@ function attackWave(grid){
 }
 function damage(){
   if(run.invuln>0||!active())return;
+  if(specials.absorb())return;
   run.life--;run.invuln=1.2;run.burn=.28;
   tone(172,38,.35,.13,'sawtooth');
   particles(state.x,shipY,'#ff435e',22);
@@ -199,7 +200,7 @@ function fireWeapon(){
   const cols=targetCols();
   const p={kind:i,x:sx,tx:state.x,y:b?b.y:edge(cols[0])/H,cols,life:[0,.39,.30,0][i]};
   if(i===1&&!b){
-    const near=Array.from({length:N},(_,n)=>n).filter(n=>Math.abs(n-cols[0])<=6&&gem(n,state.front[n]))
+    const near=specials.at(cols[0])?cols[0]:Array.from({length:N},(_,n)=>n).filter(n=>Math.abs(n-cols[0])<=6&&gem(n,state.front[n]))
       .sort((a,b)=>Math.abs(a-cols[0])-Math.abs(b-cols[0]))[0]??cols[0];
     p.tx=(near+.5)*cell;p.y=edge(near)/H;
     p.cols=[near,near===N-1?near-1:near+1,...cols.slice(1)];

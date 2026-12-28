@@ -371,9 +371,15 @@ function particles(x,y,color,count){
 function mine(cols,burst=false){
   const front=state.front;
   let total=0, rare=false;
-  function crack(i,main){
+  const volley=new Set();
+  function crack(i,main,core=false){
+    const b=specials.at(i);
+    if(!core&&b&&front[i]>=b.row){
+      specials.strike(b,volley,crack);
+      return;
+    }
     const x=(i+.5)*cell, y=edge(i)-cell*.5, row=front[i];
-    const isGem=gem(i,row), amount=value()*(isGem?5:1);
+    const isGem=!core&&gem(i,row), amount=value()*(isGem?5:1);
     rare||=isGem;
     total+=amount;
     rhythm.stats.points+=amount;state.mined++;state.xp+=isGem?3:1;
@@ -381,7 +387,7 @@ function mine(cols,burst=false){
     if(main)rings.push({x,y,life:.24});
     front[i]++;
   }
-  pickups.spawn((cols[0]+.5)*cell,edge(cols[0]));
+
   for(const i of cols)crack(i,!burst);
   const splash=burst?0:(state.parts[0]-1)*.14;
   for(const i of cols){
@@ -401,6 +407,9 @@ function mine(cols,burst=false){
       }
     }
   }
+  specials.align();
+  if(!total)return;
+  pickups.spawn((cols[0]+.5)*cell,edge(cols[0]));
   state.coins+=total;
   flash=1;
   if(elapsed>=nextAudio){
@@ -421,7 +430,7 @@ function levelUp(){
   while(state.xp>=goal()){
     const prev=tier();
     state.xp-=goal();state.level++;
-    announce('Level '+state.level+(tier()>prev?'  •  '+tiers[tier()]+' rank!':'!'));
+    if(!(run.rewardNotice>elapsed))announce('Level '+state.level+(tier()>prev?'  •  '+tiers[tier()]+' rank!':'!'));
     chime(true);
   }
   updateUI();
@@ -444,6 +453,7 @@ function tick(dt){
   for(let i=0;i<N;i++){
     state.front[i]=Math.max(state.front[i],Math.floor(state.scroll+hash(i,344)*2));
   }
+  specials.align();specials.tick(dt);
   flash=Math.max(0,flash-dt*4);
   for(const p of sparks){
     p.x+=dt*p.vx;p.y+=dt*p.vy;p.vy+=390*dt;p.life-=dt;
@@ -578,6 +588,7 @@ function render(){
 
   paintShots(sx,sy-shipSize*.42,t);
   effects();
+  if(!b){specials.draw(t);specials.explosions()}
   halo(ctx,sx,sy-shipSize*.42,48,boosted()?'#ffad24b0':'#1ecfff98');
   if(run.phase==='ready'){
     ctx.save();
@@ -592,6 +603,7 @@ function render(){
   if(run.life>0){
     if(run.invuln>0)ctx.globalAlpha=.65+.32*Math.sin(t*21);
     drawShip(ctx,sx,sy,shipSize,state.hull,t);
+    ctx.globalAlpha=1;specials.guard(sx,sy,shipSize,t);
     ctx.globalAlpha=1;
   }
   drawFlight(t);
@@ -599,6 +611,7 @@ function render(){
   drawHazards(t);
   if(!mobileView.matches)cockpit(t);
 }
+specials.reset();
 rhythm.reset();
 pickups.reset();
 soundtrack.bind();

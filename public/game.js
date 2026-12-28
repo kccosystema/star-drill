@@ -289,7 +289,7 @@ field.onpointerdown=e=>{
 field.onpointermove=drag;
 field.onlostpointercapture=()=>pointer=null;
 document.addEventListener('keydown',e=>{
-  if($('dock').open||$('cinema').open||$('school').open||$('arsenal').open||e.altKey||e.metaKey||e.ctrlKey||$('musicDialog').open)return;
+  if(!$('titleScreen').hidden||$('dock').open||$('cinema').open||$('school').open||$('arsenal').open||e.altKey||e.metaKey||e.ctrlKey||$('musicDialog').open)return;
   if(e.code==='KeyP'&&!e.repeat){
     if($('shopDialog').open)$('shopDialog').close();else if(pause)$('dialog').close();else modal(false);
     return;

@@ -1,6 +1,6 @@
 # Star Drill
 
-A mobile rhythm shooter. Drag to fly and dodge incoming fire. During mining, every beat fires one volley. The wall descends every eight beats, then six, then four. Catch a falling weapon to equip it for 11 seconds. Survive 40 beats to recover one heart.
+A mobile rhythm shooter. Select a ship and song from Music arsenal on the title screen, then tap Start Game. First-time pilots see the opening and flight school. Returning pilots launch into their saved sector. Drag to fly and dodge incoming fire. During mining, every beat fires one volley. The wall descends every eight beats, then six, then four. Catch a falling weapon to equip it for 11 seconds. Survive 40 beats to recover one heart.
 
 On desktop, steer with A/D or the arrow keys, press Space for Overdrive, and press P to pause. The Music arsenal offers 12 sector songs and three cosmetic ship choices. Equip a song or buy it with coins and upgrade to double or triple time without altering playback. Each sector starts with 45 seconds of mining. Boss fights end when the boss or pilot runs out of health. Scorch in sector 1 plays Six by All That Remains. In later sectors, songs lasting 55–70 seconds continue through the boss. Other songs switch to a dedicated boss track. All boss music loops. Open /?practice=scorch to test sector 1’s boss without changing campaign progress. The arsenal shows base shot counts for the mining phase. Custom audio stays on the player's device.
 

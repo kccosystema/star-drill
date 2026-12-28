@@ -77,6 +77,15 @@ function wordmark(){
     }));
     offset+=Math.max(...letter.map(r=>r.length))+1;
   });
+  // Stack the cockpit lettering for the arcade title.
+  $('titleLetters').innerHTML=paths.map((d,i)=>{
+    const face=i?'gold22':'ice22',shade=i?'#ce411b':'#5555c7';
+    return '<g transform="translate('+(i?-32:0)+' '+(i?8.48:0)+')">'+
+      '<path d="'+d+'" transform="translate(0 .78)" fill="#100827" stroke="#100827" stroke-width="1.65"/>'+
+      '<path d="'+d+'" fill="#100827" stroke="#100827" stroke-width="1.65"/>'+
+      '<path d="'+d+'" transform="translate(0 .74)" fill="'+shade+'" stroke="'+shade+'" stroke-width=".32"/>'+
+      '<path d="'+d+'" fill="url(#'+face+')" stroke="#fff" stroke-width=".065"/></g>';
+  }).join('');
   $('logo').setAttribute('viewBox','-1 -1 '+(offset+2)+' 10');
   $('logo').innerHTML='<defs><linearGradient id="silver" x2="0" y2="1"><stop stop-color="white"/><stop offset=".52" stop-color="white"/><stop offset=".53" stop-color="#dde4ff"/><stop offset="1" stop-color="#b8c8ff"/></linearGradient><linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff690"/><stop offset=".52" stop-color="#ffe43e"/><stop offset=".53" stop-color="#ffcc1e"/><stop offset="1" stop-color="#ffa11c"/></linearGradient></defs><g transform="skewX(-11) translate(1 0)">'+paths.map((d,i)=>'<path transform="translate(0 1)" fill="'+(i?'#c44123':'#6355bf')+'" stroke="#0c0927" stroke-width="1" paint-order="stroke" d="'+d+'"/><path fill="url(#'+(i?'sun':'silver')+')" d="'+d+'"/>').join('')+'</g>';
 }

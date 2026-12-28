@@ -112,7 +112,7 @@ const training=(()=>{
    cancelAnimationFrame(frame);
    if(first){
      try{localStorage.setItem(flag,'1')}catch{}
-     first=false;pause=false;
+     first=false;pause=false;launch();
    }
  };
  $('watchIntro').onclick=cinema.opening;
@@ -128,4 +128,3 @@ const training=(()=>{
  }
  return {start,afterIntro(){if(first)open()}};
 })();
-training.start();

@@ -13,7 +13,32 @@
 <link rel="icon" href="star.svg">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="booting">
+<section id="titleScreen" aria-label="Star Drill" hidden>
+  <canvas id="attract" aria-hidden="true"></canvas>
+  <div class="titleGroup">
+    <div class="titleArt">
+      <img src="star.svg" alt="">
+      <svg id="titleLogo" role="img" aria-label="Star Drill" viewBox="0 0 410 217">
+        <defs>
+          <linearGradient id="ice22" x2="0" y2="1">
+            <stop stop-color="#acffff"/><stop offset=".16" stop-color="#fff"/><stop offset=".48" stop-color="#ecfcff"/>
+            <stop offset=".49" stop-color="#84baff"/><stop offset=".88" stop-color="#bfe7ff"/><stop offset="1" stop-color="#fff"/>
+          </linearGradient>
+          <linearGradient id="gold22" x2="0" y2="1">
+            <stop stop-color="#fffde0"/><stop offset=".17" stop-color="#fff688"/><stop offset=".48" stop-color="#ffe741"/>
+            <stop offset=".49" stop-color="#ffad22"/><stop offset=".9" stop-color="#ffce33"/><stop offset="1" stop-color="#ffed62"/>
+          </linearGradient>
+        </defs>
+        <g id="titleLetters" transform="translate(48 12) skewX(-10) scale(10 12)"></g>
+      </svg>
+      <i></i><i></i><i></i>
+    </div>
+    <div class="titleStatus"><span id="launchSector"></span></div>
+    <button id="startGame"><svg viewBox="0 0 20 24" aria-hidden="true"><path fill="currentColor" d="M1 0h4v2h3v2h3v2h3v2h3v2h3v4h-3v2h-3v2h-3v2H8v2H5v2H1z"/></svg>START GAME</button>
+    <button id="titleMusic"><svg viewBox="0 0 22 22" aria-hidden="true"><path fill="currentColor" d="M7 4L21 1V15a4 4 0 1 1-3-4V6l-8 2v9a4 4 0 1 1-3-4z"/></svg>Music arsenal</button>
+  </div>
+</section>
 <main>
   <header>
     <h1 aria-label="Star Drill"><img src="star.svg" alt=""><svg id="logo" aria-hidden="true" viewBox="0 0 208 34"></svg></h1>
@@ -263,6 +288,7 @@
 <script src="game.js"></script>
 <script src="hangar.js"></script>
 <script src="training.js"></script>
+<script src="title.js"></script>
 <script>if('serviceWorker' in navigator && isSecureContext)navigator.serviceWorker.register('./offline.js').catch(()=>{});</script>
 </body>
 </html>

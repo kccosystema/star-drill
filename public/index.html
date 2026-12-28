@@ -82,6 +82,8 @@
     <button id="pickMusic"><span>Music</span><strong id="currentTrack">Add a track</strong></button>
     <button id="sfx"><span>Game sounds</span><strong>On</strong></button>
     <button id="full" hidden><span>Full screen</span><strong>Enter</strong></button>
+    <button id="watchIntro">Opening <strong>Dead Air</strong></button>
+    <button id="train">Flight school <strong>Play tutorial</strong></button>
     <button id="archive" hidden>Flight log <strong>Replay story</strong></button>
     <button id="guide">How to play</button>
   </div>
@@ -140,11 +142,19 @@
   <canvas id="movie" width="240" height="144" aria-hidden="true"></canvas>
   <div class="filmTrack"><div id="reel"></div></div>
   <p id="subtitle" aria-live="polite"></p>
+  <button id="fastForward" hidden>Next ›</button>
   <div id="filmNav">
     <button id="prevFilm" aria-label="Previous scene">◀</button>
     <button id="rewind">↻ Replay</button>
     <button id="nextFilm" aria-label="Next scene">▶</button>
   </div>
+</dialog>
+<dialog id="school" aria-labelledby="lessonTitle">
+  <div class="filmHead"><span id="lessonNo"></span><button id="skipSchool">Skip tutorial</button></div>
+  <h2 id="lessonTitle"></h2>
+  <canvas id="sim" width="320" height="236" aria-label="Practice area. Drag, tap, or use the arrow keys to steer."></canvas>
+  <p id="lessonText" aria-live="polite"></p>
+  <button id="lessonAction">Next</button>
 </dialog>
 <script src="art.js"></script>
 <script src="ship.js"></script>
@@ -164,6 +174,7 @@
 <script src="episodes.js"></script>
 <script src="cinema.js"></script>
 <script src="game.js"></script>
+<script src="training.js"></script>
 <script>if('serviceWorker' in navigator && isSecureContext)navigator.serviceWorker.register('./offline.js').catch(()=>{});</script>
 </body>
 </html>

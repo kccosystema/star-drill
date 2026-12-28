@@ -94,17 +94,17 @@ const specials=(()=>{
     for(const v of run.blasts)v.age+=dt;
     run.blasts=run.blasts.filter(v=>v.age<.72);
   }
-  function polygon(fill,...points){
+  function polygon(ctx,fill,...points){
     ctx.fillStyle=fill;ctx.beginPath();
     for(let j=0;j<points.length;j+=2)ctx.lineTo(points[j],points[j+1]);
     ctx.closePath();ctx.fill();
   }
-  function icon(kind,light,base){
+  function icon(ctx,kind,light,base){
     if(kind===0){
-      polygon('#f2ffff',-15,-12,0,-17,15,-12,15,1,11,9,0,17,-11,9,-15,1);
-      polygon(base,-11,-9,0,-13,11,-9,11,1,7,7,0,12,-7,7,-11,1);
-      polygon(light,-10,-9,0,-12,0,11,-7,6,-10,0);
-      polygon('#fff',-8,-7,-2,-10,-2,-6,-8,-3);
+      polygon(ctx,'#f2ffff',-15,-12,0,-17,15,-12,15,1,11,9,0,17,-11,9,-15,1);
+      polygon(ctx,base,-11,-9,0,-13,11,-9,11,1,7,7,0,12,-7,7,-11,1);
+      polygon(ctx,light,-10,-9,0,-12,0,11,-7,6,-10,0);
+      polygon(ctx,'#fff',-8,-7,-2,-10,-2,-6,-8,-3);
     }else if(kind===1){
       const rows=['011101110','111111111','111111111','111111111','011111110','001111100','000111000','000010000'];
       rows.forEach((row,j)=>[...row].forEach((p,i)=>{
@@ -124,14 +124,18 @@ const specials=(()=>{
     for(const b of run.blocks){
       const [x,y]=center(b);
       if(y<-35)continue;
+      drawBlock(ctx,b,x,Math.round(y),t);
+    }
+  }
+  function drawBlock(ctx,b,x,y,t){
       const [light,base,dark]=styles[b.kind];
-      ctx.save();ctx.translate(x,Math.round(y));
+      ctx.save();ctx.translate(x,y);
       halo(ctx,0,0,42,light+'bd');
       ctx.fillStyle='#07061c';ctx.fillRect(-24,-24,48,48);
       ctx.fillStyle=base;ctx.fillRect(-22,-22,44,44);
       ctx.fillStyle=dark;ctx.fillRect(-19,-19,38,38);
       ctx.fillStyle=light;ctx.fillRect(-21,-22,42,3);
-      icon(b.kind,light,base);
+      icon(ctx,b.kind,light,base);
       if(b.hp>1){
         const r=28+Math.sin(t*4+b.col);
         ctx.beginPath();
@@ -152,7 +156,6 @@ const specials=(()=>{
       }
       if(b.flash){ctx.fillStyle='rgba(255,255,255,'+b.flash*3+')';ctx.fillRect(-21,-21,42,42)}
       ctx.restore();
-    }
   }
   function guard(x,y,size,t){
     if(!run.shield&&!run.guardFlash)return;
@@ -199,5 +202,5 @@ const specials=(()=>{
       ctx.restore();
     }
   }
-  return {reset,align,at,strike,absorb,tick,draw,guard,explosions};
+  return {reset,align,at,strike,absorb,tick,draw,drawBlock,guard,explosions};
 })();

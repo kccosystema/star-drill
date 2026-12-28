@@ -382,3 +382,18 @@ main.playing #openArsenal{display:none}
  #subtitle{font-size:16px;min-height:4em}
  #filmTitle{font-size:16px;padding-bottom:0}
 }
+#school{width:min(94vw,460px);max-height:96dvh;padding:0;background:#0b0b24;color:white;border:2px solid #6b60ac;border-radius:20px;overflow:auto;font:700 16px Space}
+#school::backdrop{background:#040419ed;backdrop-filter:blur(8px)}
+#lessonNo{font:700 13px Oxanium;letter-spacing:1px;text-transform:uppercase;color:#66f9ff}
+#lessonTitle{text-align:center;color:#ffe379;font-size:clamp(17px,5vw,23px);padding:3px 8px 14px}
+#sim{width:100%;display:block;touch-action:none;cursor:crosshair;border-block:1px solid #413878}
+#lessonText{font:700 clamp(15px,4.2vw,19px)/1.35 Space;margin:0;text-align:center;padding:14px;min-height:6em}
+#skipSchool{color:#e0e2ff;font-size:14px;min-height:42px;padding:0 8px}
+#lessonAction,#cinema #fastForward{display:block;background:#63f6ff;color:#090b22;min-height:42px;padding:0 20px;border-radius:12px;margin:0 auto 14px;font:bold 16px Space}
+@media(max-height:570px) and (orientation:landscape){
+ #school[open]{display:grid;grid-template-columns:46% 54%;width:min(94vw,800px);align-items:center}
+ #sim{grid-column:1;grid-row:1/5}
+ #school .filmHead,#lessonTitle,#lessonText,#lessonAction,#fastForward{grid-column:2}
+ #lessonText{font-size:15px;min-height:0;padding:8px}
+ #lessonTitle{padding-bottom:0}
+}

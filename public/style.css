@@ -430,3 +430,57 @@ main.playing #openArsenal{display:none}
 @media(orientation:landscape) and (max-height:560px){
  .practice #hint{bottom:var(--bottom,8px)}
 }
+
+/* Post-flight Hangar */
+#dock{font:700 clamp(14px,3.9vw,17px) Space,sans-serif;width:min(96vw,470px);max-width:none;max-height:95dvh;overscroll-behavior:contain;margin:auto;scrollbar-width:thin;padding:1em;background:linear-gradient(145deg,#202454,#0f102b 57%);color:#fff;border:1px solid #676a9a;border-radius:20px;box-shadow:0 20px 80px #030014}
+#dock::backdrop{background:#040418df;backdrop-filter:blur(8px)}
+.bayTop{display:flex;align-items:center;gap:.85em;margin-bottom:.8em}
+.bayTop>div:first-child{margin-right:auto}
+#dock h2{display:block;font:400 1.8em Russo;text-transform:uppercase;letter-spacing:.04em}
+#dock small{display:block;font:700 .74em Oxanium;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan)}
+#dock .money{font-size:1.07em;gap:.3em}
+#closeDock{width:2em;height:2em;border-radius:10px;background:#373962;font:400 1.25em Russo;flex-shrink:0}
+.mechanic{display:grid;grid-template-columns:37% 1fr;align-items:center;position:relative;background:repeating-linear-gradient(0deg,#00eaff06 0 1px,transparent 1px 5px),linear-gradient(110deg,#145896,#101434 52%);border:1px solid #417ba1;border-radius:14px;overflow:hidden;min-height:9.8em}
+.mechanic svg{width:100%;align-self:end;filter:drop-shadow(0 0 10px #27ccff4f)}
+.mechanic>div{padding:.8em .8em .8em .2em}
+.mechanic b{font:400 1.28em Russo}
+.mechanic p{margin:.35em 0 0;font-size:.89em;line-height:1.27;color:#e0e8ff;min-height:5.1em}
+.bayTabs,#dockFleet{display:grid;gap:.48em;margin-top:.8em;grid-template-columns:1fr 1fr}
+.bayTabs{grid-template-columns:repeat(3,1fr);font-size:.93em}
+.bayTabs button,#dockFleet button,#visitDock{background:#222549;border:1px solid #45496e;border-radius:10px;color:#bfc3df;min-height:43px}
+#dock [aria-pressed=true]{color:var(--cyan);border-color:#48dcff;background:#11395b;box-shadow:inset 0 -2px #36c7f9}
+#dockFleet{grid-template-columns:repeat(3,1fr)}
+#dockFleet button{gap:.2em;font-size:.82em;padding:.45em .1em}
+#dockFleet canvas{width:3.1em;height:3.1em;image-rendering:pixelated}
+#scope{font-size:.81em;color:#bec2e9;margin:1em 0 .65em}
+#modules{display:grid;gap:.53em}
+.module{width:100%;display:grid;grid-template-columns:2.35em 1fr auto;text-align:left;align-items:center;gap:.75em;padding:.72em;background:linear-gradient(120deg,#2c2e60,#1b1d40);border:1px solid #434675;border-radius:12px;min-height:4.88em}
+.module>i{line-height:0;filter:drop-shadow(0 3px 0 #060529)}
+.module strong{font:400 1em Russo}
+#dock .module small{text-transform:none;letter-spacing:0;color:#cfdaff;margin:.18em 0 .43em;font:700 .78em Space}
+.ranks{display:flex;gap:4px;max-width:8em}
+.ranks b{background:#080b25;height:5px;flex:1;border-radius:3px}
+.ranks .lit{background:var(--mint);box-shadow:0 0 7px #4dffcf66}
+.fee{background:#46351d;border:1px solid #93713d;color:#ffe373;display:flex;align-items:center;justify-content:center;gap:.35em;min-width:5.3em;padding:.78em .35em;border-radius:10px;font:400 .93em Russo}
+.module[aria-disabled=true] .fee{color:#c1c3da;background:#20213d;border-color:#525374}
+.module[aria-disabled=true] .coin{filter:grayscale(1)}
+#undock{width:100%;background:linear-gradient(#66f9e1,#28d7c1);color:#091d37;font:400 1.02em Russo;border-radius:11px;padding:1em .4em;box-shadow:0 3px #087589;margin:1em 0 .25em}
+#visitDock{color:var(--cyan);width:100%;margin:.7em 0}
+@media(prefers-reduced-motion:no-preference){
+ #dock .installed{animation:install .52s ease-out}
+ @keyframes install{from{border-color:#57ffe5;box-shadow:inset 0 0 20px #35decf88}}
+}
+@media(max-height:760px),(max-width:355px){
+ #dock{font-size:14px;padding:.74em}
+ .mechanic{min-height:8.5em}
+ .mechanic p{min-height:3.8em}
+ .module{min-height:4.4em;padding:.52em;gap:.5em}
+ .bayTabs,#dockFleet{margin-top:.5em}
+ #dockFleet canvas{width:2.45em;height:2.45em}
+ #dockFleet button{font-size:.8em}
+ #dockLog{max-width:14em;font-size:10px}
+ #dock .module small{font-size:11px}
+ #dock .fee{font-size:.85em}
+ #dock .module{grid-template-columns:2em 1fr auto}
+ #dock .ranks{gap:2px}
+}

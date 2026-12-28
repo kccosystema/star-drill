@@ -30,7 +30,7 @@ const rhythm=(()=>{
           const distance=Math.max(...state.front)-Math.min(5,H*.18/cell);
           state.scroll=Math.max(state.scroll,Math.max(0,distance));
         }
-        if(Math.floor(used/40)>Math.floor((used-count)/40)&&run.life<4){
+        if(Math.floor(used/40)>Math.floor((used-count)/40)&&run.life<maxLife()){
           run.life++;announce('+1 heart',700);
         }
       }

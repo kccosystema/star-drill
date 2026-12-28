@@ -14,7 +14,7 @@ const specials=(()=>{
   }
   function reset(){
     run.blocks=slots.map((_,i)=>make(i,i,[1,3,2][i],0));
-    run.shield=0;run.guardFlash=0;run.blasts=[];
+    run.life=maxLife();run.shield=state.mods[1];run.guardFlash=0;run.blasts=[];
   }
   function at(i){
     return run.blocks.find(b=>b.col===i||b.col+1===i);
@@ -75,7 +75,7 @@ const specials=(()=>{
       announce('Shield · 2 hits',950);
       tone(330,1150,.32,.11,'sine');
     }else if(b.kind===1){
-      if(run.life<4){run.life++;healthHUD();announce('+1 heart',950)}
+      if(run.life<maxLife()){run.life++;healthHUD();announce('+1 heart',950)}
       else{state.coins+=50;announce('Full health · +50 coins',1100)}
       tone(530,800,.15,.09);tone(790,1300,.19,.08,'sine',.12);
     }else{

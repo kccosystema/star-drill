@@ -150,7 +150,7 @@ globalThis.drawShip = (() => {
     g.fillRect(mid, glint, 1, 1);
     return image;
   }
-  return function drawShip(ctx, x, y, width, tier, time = 0, thrust = true) {
+  return function drawShip(ctx, x, y, width, tier, time = 0, thrust = true, plating = 0) {
     const model = models[tier] || models[0];
     if (!model.image) model.image = prepare(model);
     const size = model.rows.length;
@@ -180,6 +180,12 @@ globalThis.drawShip = (() => {
       }
     }
     ctx.drawImage(model.image, -size / 2, 0);
+    for(let i=0;i<plating;i++)for(const side of [-1,1]){
+      const u=side*(size*.27+i*3),v=size*.64+i*2;
+      ctx.fillStyle='#171738';ctx.fillRect(u-2,v-4,5,9);
+      ctx.fillStyle='#ff9021';ctx.fillRect(u-1,v-3,3,7);
+      ctx.fillStyle='#fff4aa';ctx.fillRect(u,v-3,1,5);
+    }
     ctx.restore();
   };
 })();

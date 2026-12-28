@@ -292,6 +292,6 @@ const cinema=(()=>{
  $('archive').onclick=$('replayFilm').onclick=()=>open();
  screen.onclose=()=>{cancelAnimationFrame(frame);$('fastForward').hidden=true;
    if(!number)training.afterIntro();
-   else if(playing)$('resume').focus()};
+   else if(playing&&run.phase==='win'&&!practice)dock.open()};
  return {open,opening};
 })();

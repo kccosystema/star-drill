@@ -85,6 +85,7 @@
     <button id="watchIntro">Opening <strong>Dead Air</strong></button>
     <button id="train">Flight school <strong>Play tutorial</strong></button>
     <button id="archive" hidden>Flight log <strong>Replay story</strong></button>
+    <button id="serviceDock" hidden>Hangar <strong>Ship &amp; weapons</strong></button>
     <button id="guide">How to play</button>
   </div>
   <div id="instructions">
@@ -93,8 +94,8 @@
     <p><b>Moving sectors</b> mix sliding rows, rotating half-rings, rolling waves and shifting V patterns. Aim below a moving target as it crosses your beam. Gaps expose deeper blocks.</p>
     <p><b>Armored blocks</b> occupy four squares. Aim at either half to break one shell segment per volley, then hit the exposed core.</p>
     <p><b style="color:#58f2ff">Shield</b> absorbs two hits, even during a boss fight. <b style="color:#ff87bb">Heart</b> restores one life or awards 50 coins at full health. <b style="color:#ffdf5c">Bomb</b> blasts through nearby rock and pays out its coins.</p>
-    <p><b>Catch a falling weapon</b> to equip it for 11 seconds. Another pickup replaces it immediately. Your laser returns when the timer runs out.</p>
-    <p><b>Survive 45 seconds</b> of mining, then drain the boss’s health bar. The fight has no time limit. Your ship switches to rapid fire. Bosses move and attack to the music. Against the first boss, dodge the orange kick bursts and pink snare fans. Six hits cost one heart. Catch drops to replace your laser. The red bar shows boss health. Take out drones before they shoot. Track the boss’s glowing core for extra damage. Avoid striped attack lanes before they fire. Bosses become more aggressive at half health. Each sector starts with four hearts.</p>
+    <p><b>Catch a falling weapon</b> to equip it for 11 seconds or longer with a capacitor. Another pickup replaces it immediately. Your laser returns when the timer runs out.</p>
+    <p><b>Survive 45 seconds</b> of mining, then drain the boss’s health bar. The fight has no time limit. Your ship switches to rapid fire. Bosses move and attack to the music. Against the first boss, dodge the orange kick bursts and pink snare fans. Six hits cost one heart. Catch drops to replace your laser. The red bar shows boss health. Take out drones before they shoot. Track the boss’s glowing core for extra damage. Avoid striped attack lanes before they fire. Bosses become more aggressive at half health. In the Hangar after each victory, tap a part to buy a permanent upgrade. Hull plating increases your starting health from four hearts to six.</p>
     <p><b>Watch the fighters.</b> Green Forks fire a split shot. Purple Rails mark a narrow laser lane. Blue Skaters sweep across the field and drop two shots.</p>
     <div id="weaponsHelp"></div>
     <p><b>Overdrive</b> boosts damage and firing speed for 8s. Use upgrades to power up every weapon. Evolve at levels 5 and 10.</p>
@@ -108,6 +109,7 @@
       <div class="finalTotals"><span><b id="hitRate"></b> Volleys</span><span><b id="topChain"></b> Pickups</span></div>
     </div>
   </div>
+  <button id="visitDock" hidden>Visit Hangar</button>
   <button id="replayFilm">↻ Replay scene</button>
   <button id="resume">Resume</button>
   <button id="reset">Start over</button>
@@ -169,6 +171,61 @@
   <p id="lessonText" aria-live="polite"></p>
   <button id="lessonAction">Next</button>
 </dialog>
+<dialog id="dock" aria-labelledby="dockTitle">
+  <div class="bayTop"><div><small id="dockLog"></small><h2 id="dockTitle">Hangar</h2></div>
+    <div class="money"><i class="coin"></i><span id="dockFunds"></span></div>
+    <button id="closeDock" aria-label="Close Hangar">×</button>
+  </div>
+  <div class="mechanic">
+    <svg viewBox="0 0 160 168" role="img" aria-label="Fook Mei, the Hangar Master, wearing welding goggles and a flight headset">
+<defs>
+<linearGradient id="hair" x2=".4" y2="1"><stop stop-color="#414586"/><stop offset=".6" stop-color="#191635"/><stop offset="1" stop-color="#090d27"/></linearGradient>
+<linearGradient id="visor" x2=".45" y2="1"><stop stop-color="#56f9ff"/><stop offset=".4" stop-color="#13769b"/><stop offset=".43" stop-color="#07516a"/><stop offset="1" stop-color="#131838"/></linearGradient>
+</defs>
+<g stroke="#0b0d26" stroke-width="3" stroke-linejoin="round">
+<path fill="url(#hair)" d="M62 51Q24 51 11 81L20 77Q0 97 10 147L20 124L24 150L39 130L42 139L64 105Z"/>
+<path fill="#ff853e" d="M27 73L35 47L56 48L50 83Z"/>
+<path fill="url(#hair)" d="M47 112Q17 63 45 31Q68 2 110 19Q137 27 139 62L133 93L108 123L68 130Z"/>
+<path fill="#c7675c" d="M62 98L96 117L99 150L52 143Z"/>
+<path fill="#ffbd8c" d="M55 68L89 35L130 55L129 81L132 92L125 106Q111 124 100 126L80 119L58 101L46 91Z"/>
+</g>
+<path fill="#eb846e" d="M58 94L69 105L88 118L102 124L82 118L59 103ZM65 88L72 69L97 50L126 68L126 56L91 39L60 63Z"/>
+<path fill="#ffdaa6" d="M102 75L105 87L111 97L105 98ZM87 115L99 116L107 113L101 120Z"/>
+<path fill="#26172e" d="M71 75L80 68L96 73L97 76L81 72ZM111 73L121 68L128 70L121 72L112 76Z"/>
+<path fill="#fff6cb" d="M75 84Q83 77 95 85L92 90L81 89ZM111 85L124 79L120 88L113 89Z"/>
+<path fill="#28142d" d="M71 78L78 80Q87 77 96 85L90 83Q91 92 84 89Q80 88 81 83L77 84ZM111 85Q117 79 126 77L122 82L120 82Q121 90 115 88L114 84Z"/>
+<path fill="#fff" d="M86 83H89V85H86ZM117 82H119V84H117Z"/>
+<path fill="#bf5c58" d="M105 91L110 98L104 100L107 97ZM86 102L100 105L104 104L113 104L103 111L97 110Z"/>
+<path fill="#642745" d="M87 102Q100 107 114 103Q102 112 87 102Z"/>
+<path fill="#ffe3b4" d="M96 106L109 105L103 108Z"/>
+<path fill="#ed8575" d="M76 92L91 93L80 97ZM117 92L126 89L121 95Z"/>
+<path fill="url(#hair)" d="M38 51L67 24L109 35L138 51L142 89L116 52L126 72Q107 64 99 49Q90 65 65 73L81 58Q55 75 71 113L57 94L56 122L40 89Z"/>
+<path fill="#5b5996" d="M47 39Q65 7 102 23L76 24L87 27L59 32ZM62 66L87 52L77 62ZM14 93L27 78L17 106L18 92Z"/>
+<g stroke="#090e29" stroke-width="4" stroke-linejoin="round">
+<path fill="#1c2451" d="M34 49L92 29L138 38L139 49L86 46L38 64Z"/>
+<path fill="#ff9936" d="M58 28L88 21L101 33L97 49L68 55L56 46ZM111 23L133 24L143 36L138 51L114 47L107 35Z"/>
+<path fill="url(#visor)" stroke-width="2" d="M64 32L86 26L95 34L92 44L71 49L62 42ZM115 28L131 29L138 37L135 45L117 42L112 35Z"/>
+<path fill="#202954" d="M32 69L45 58L57 63L61 91L52 101L34 97L28 85Z"/>
+<path fill="#ff8f3c" d="M33 74L44 67L51 72L53 88L46 93L35 90Z"/>
+<path fill="none" d="M44 90L52 108L78 112"/>
+<path fill="#64feff" stroke-width="2" d="M69 108L82 109L82 115L69 115Z"/>
+<path fill="#25274a" d="M1 170L8 148L37 134L37 114L64 122L78 143L99 133L104 121L119 117L118 135L148 144L159 170Z"/>
+<path fill="#ff752c" d="M2 169L12 148L39 134L34 113L58 120L85 169ZM97 169L112 130L110 119L123 116L121 134L149 144L159 169Z"/>
+</g>
+<path fill="#ffcb58" d="M40 120L55 125L74 155L45 131ZM127 139L145 146L151 158L123 146Z"/>
+<path fill="#111837" d="M13 168L20 151L37 145L45 168ZM51 147L61 151L68 168L58 168ZM119 153L136 157L132 168L114 168Z"/>
+<path fill="#70faff" d="M69 35L80 31L69 42ZM117 31H125L118 37ZM37 76L43 73L44 85L39 86ZM19 153L32 148L33 153L17 159ZM120 156L132 159L131 162L119 159Z"/>
+<path fill="none" stroke="#70faff" stroke-width="2" d="M10 108L12 94L23 79M31 91L28 74L35 65L36 47L45 33M4 164L12 148L36 136"/>
+</svg>
+
+    <div><small>Hangar Master</small><b>Fook Mei</b><p id="meiLine" role="status"></p></div>
+  </div>
+  <div class="bayTabs"><button id="shipTab">Ship</button><button id="gunTab">Weapons</button><button id="sysTab">Systems</button></div>
+  <div id="dockFleet"></div>
+  <div id="scope"></div>
+  <div id="modules"></div>
+  <button id="undock"></button>
+</dialog>
 <script src="art.js"></script>
 <script src="ship.js"></script>
 <script src="arsenal.js"></script>
@@ -195,6 +252,7 @@
 <script src="cinema.js"></script>
 <script src="formations.js"></script>
 <script src="game.js"></script>
+<script src="hangar.js"></script>
 <script src="training.js"></script>
 <script>if('serviceWorker' in navigator && isSecureContext)navigator.serviceWorker.register('./offline.js').catch(()=>{});</script>
 </body>

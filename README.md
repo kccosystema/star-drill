@@ -4,6 +4,16 @@ A mobile rhythm shooter. Drag to fly and dodge incoming fire. During mining, eve
 
 On desktop, steer with A/D or the arrow keys, press Space for Overdrive, and press P to pause. The Music arsenal offers 12 sector songs and three cosmetic ship choices. Equip a song or buy it with coins and upgrade to double or triple time without altering playback. Each sector starts with 45 seconds of mining. Boss fights end when the boss or pilot runs out of health. Scorch in sector 1 plays Six by All That Remains. In later sectors, songs lasting 55–70 seconds continue through the boss. Other songs switch to a dedicated boss track. All boss music loops. Open /?practice=scorch to test sector 1’s boss without changing campaign progress. The arsenal shows base shot counts for the mining phase. Custom audio stays on the player's device.
 
+## Hangar
+
+Fook Mei opens the Hangar after each campaign boss and its story scene. Tap a part to buy a permanent upgrade with coins, or continue without spending. Reopen it from Pause before launching the next sector. The Systems tab shares the four original upgrade levels. All three ships share the new equipment.
+
+- Hull plating adds up to two hearts and visible wing plates. Launch shields absorb up to two hits per sector.
+- Each capacitor level adds two seconds to weapon pickups, up to 19 seconds.
+- Laser, Rockets, Plasma and Arc each gain 15% of base damage per level against drones and bosses, up to five levels each.
+
+Open `?practice=hangar` to test purchases with 2,500 temporary coins and fight Scorch without touching the campaign save.
+
 ## Instrument timing
 
 Music → Weapon sync selects which detected drum attacks add shots between beats. By weapon maps lasers and rockets to kick, plasma to snare and Arc to hi-hat. Beat only restores the grid. Drum detection estimates onsets from a mixed recording. Other instruments can trigger hits. Mining enemies, wall drops, and the ammo display stay on the original beat grid.

@@ -2,7 +2,7 @@
 // A pickup's lifetime belongs to the flight. Pausing stops its fall and
 // countdown. The regular laser is always available when the charge ends.
 const pickups=(()=>{
-  const duration=11;
+  const duration=()=>11+state.mods[2]*2;
   let drop=null,delay=0,index=0,remaining=0,visible=-1;
   const gauge=$('weaponGauge');
   function reset(){
@@ -22,7 +22,7 @@ const pickups=(()=>{
       text('weaponEffect',[run.boss?'Auto laser':'Beat laser','Homing missiles','Explosive rounds','Chain lightning'][i]);
     }
     text('weaponTime',i?Math.ceil(remaining)+'s':'');
-    gauge.style.transform='scaleX('+(i?remaining/duration:1)+')';
+    gauge.style.transform='scaleX('+(i?remaining/duration():1)+')';
   }
   function boss(){
     // Start each showdown with a clean laser, then offer fresh drops.
@@ -39,7 +39,7 @@ const pickups=(()=>{
   }
   function equip(){
     state.weapon=drop.type;
-    remaining=duration;
+    remaining=duration();
     if(!run.boss)hits=1;
     run.arc=0;
     rhythm.stats.pickups++;

@@ -18,7 +18,7 @@ const armory=(()=>{
     const scroll=catalog.scrollTop;
     text('bank',fmt(state.coins));text('collection',Object.keys(state.library).length+' / 12 owned');
     $('fleet').innerHTML=tiers.map((name,i)=>'<button data-ship="'+i+'" aria-pressed="'+(state.hull===i)+'"><canvas width="90" height="90"></canvas>'+name+'</button>').join('');
-    $('fleet').querySelectorAll('canvas').forEach((el,i)=>drawShip(el.getContext('2d'),45,45,76,i,0,false));
+    $('fleet').querySelectorAll('canvas').forEach((el,i)=>drawShip(el.getContext('2d'),45,45,76,i,0,false,state.mods[0]));
     catalog.innerHTML=order.map((id,k)=>{
       const song=tracks[id],level=state.library[id],on=soundtrack.normal()===song;
       const cost=level?upgrade(id):price(id);

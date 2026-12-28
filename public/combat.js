@@ -79,6 +79,7 @@ function resetFlight(){
 }
 function finishScreen(){
   const win=run.phase==='win';
+  $('visitDock').hidden=!win||practice;
   pause=true;keys.clear();pointer=null;
   $('dialog').dataset.mode=run.phase;
   text('dialogTitle',win?(practice?'Scorch defeated':'Sector cleared'):'Ship destroyed');
@@ -107,11 +108,11 @@ function healthHUD(){
   $('distance').style.setProperty('--remaining',clamp(b?b.hp/b.max:1-run.time/run.secs,0,1));
   const ticks=b?.damageTicks||0;
   const hull=run.life*6-ticks;
-  if($('hull').dataset.lives!==String(hull)){
-    $('hull').innerHTML=arsenalArt.heart.repeat(run.life)+arsenalArt.empty.repeat(4-run.life);
+  if($('hull').dataset.lives!==hull+'/'+maxLife()){
+    $('hull').innerHTML=arsenalArt.heart.repeat(run.life)+arsenalArt.empty.repeat(maxLife()-run.life);
     if(ticks)$('hull').children[run.life-1].style.clipPath='inset(0 '+ticks*100/6+'% 0 0)';
-    $('hull').dataset.lives=hull;
-    $('hull').setAttribute('aria-label',b?.metal?hull+' of 24 hull points':run.life+' of 4 lives');
+    $('hull').dataset.lives=hull+'/'+maxLife();
+    $('hull').setAttribute('aria-label',b?.metal?hull+' of '+maxLife()*6+' hull points':run.life+' of '+maxLife()+' lives');
   }
 }
 function releaseOrb(x,y,targetX,duration,delay=0){
@@ -252,7 +253,7 @@ function impact(p){
   if(!b){
     const target=p.target;
     if(target&&target.hp>0){
-      const scale=1+.1*(state.parts[0]-1)+.05*state.parts[2];
+      const scale=weaponBonus(i)*(1+.1*(state.parts[0]-1)+.05*state.parts[2]);
       hitDrone(target,[10,23,27,15][i]*scale,weapons[i].color);
       if(i===3||i===2)for(const d of run.drones){
         if(d!==target&&Math.abs(d.x-target.x)<(i===3?230:120))hitDrone(d,8*scale,weapons[i].color);
@@ -271,7 +272,7 @@ function impact(p){
   const core=i!==1&&err<b.width*.15;
   const power=1+.095*(state.parts[0]-1)+.06*state.parts[2]+tier()*.09;
   const tempoBonus=1+.08*((state.library[state.song]||1)-1);
-  const points=[9,24,22,11][i]*power*tempoBonus*(core?1.75:1)*(boosted() ? .88 : 1);
+  const points=[9,24,22,11][i]*weaponBonus(i)*power*tempoBonus*(core?1.75:1)*(boosted() ? .88 : 1);
   const x=i===1?b.x:clamp(p.tx,b.x-b.width*.39,b.x+b.width*.39);
   hurtBoss(points,x,core,i);
 }

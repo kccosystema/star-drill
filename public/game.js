@@ -11,10 +11,11 @@ const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const N=27, W=648, cell=W/N, clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const initialFront=[0,0,1,1,0,0,0,1,1,2,2,3,4,4,3,3,2,1,1,0,0,1,1,1,0,0,1];
 // Practice is a separate, non-persistent flight, even on a returning player's device.
-const practice=new URLSearchParams(location.search).get('practice')==='scorch';
+const dockDemo=new URLSearchParams(location.search).get('practice')==='hangar';
+const practice=dockDemo||new URLSearchParams(location.search).get('practice')==='scorch';
 const saveKey='stardrill-save-1';
 const startingState={
-  coins:125, level:1, xp:0, mined:0, parts:upgrades.map(v=>v.initial),
+  mods:[0,0,0,0,0,0,0], coins:125, level:1, xp:0, mined:0, parts:upgrades.map(v=>v.initial),
   front:initialFront.slice(), scroll:0, timer:0, sound:true, x:W/2, sector:1,fireMode:'auto',weapon:0,song:10,library:{10:1},hull:0
 };
 let state=structuredClone(startingState), storage=true;
@@ -22,6 +23,9 @@ try {
   const saved=!practice&&JSON.parse(localStorage.getItem(saveKey));
   if(saved?.front?.length===N && saved.parts?.length===upgrades.length) Object.assign(state,saved);
 } catch {storage=false}
+if(dockDemo)state.coins=2500;
+const maxLife=()=>4+state.mods[0];
+const weaponBonus=i=>1+.15*state.mods[i+3];
 if(!state.library[state.song])state.song=10;
 state.x=W/2;
 state.timer=0;
@@ -78,7 +82,7 @@ function enableSound(force=false){
   if(audio.state!=='running')audio.resume().catch(()=>{});
 }
 function tone(freq,end,duration,volume,type='sine',delay=0){
-  if(!audio || !state.sound || (pause&&!$('shopDialog').open&&!$('cinema').open&&!$('school').open))return;
+  if(!audio || !state.sound || (pause&&!$('shopDialog').open&&!$('dock').open&&!$('cinema').open&&!$('school').open))return;
   if(soundtrack.playing)volume*=.46;
   const osc=audio.createOscillator(), gain=audio.createGain(), time=audio.currentTime+delay;
   osc.type=type;
@@ -138,7 +142,7 @@ function updateUI(){
   $('sound').setAttribute('aria-label',$('sound').title);
 }
 function buy(i){
-  if(pause&&!$('shopDialog').open)return;
+  if(pause&&!$('shopDialog').open&&!$('dock').open)return;
   const u=upgrades[i], btn=$('u'+i);
   const message=msg=>$('shopDialog').open?text('shopNote',msg):announce(msg);
   if(state.parts[i]>=u.max)return message('Maximum level reached');
@@ -167,6 +171,7 @@ $('upgrades').querySelector('i').innerHTML=arsenalArt.improve;
 $('weaponsHelp').innerHTML=weapons.map(w=>'<div>'+arsenalArt[w.type]+'<span><b style="color:'+w.color+'">'+w.name+'</b> '+w.info+'</span></div>').join('');
 
 $('upgrades').onclick=()=>{
+  if(!pause&&run.phase==='ready'&&(state.sector>1||dockDemo))return dock.open();
   if(pause||run.phase==='win'||run.phase==='loss')return;
   keys.clear();pointer=null;pause=true;soundtrack.stop();
   text('shopNote','');
@@ -223,6 +228,8 @@ function modal(help){
   if((pause&&!$('dialog').open)||run.phase==='loss'||run.phase==='win')return;
   soundtrack.stop();
   fullLabel();
+  $('visitDock').hidden=true;
+  $('serviceDock').hidden=run.phase!=='ready'||(state.sector<2&&!dockDemo);
   $('archive').hidden=state.sector<2;
   text('runInfo',tiers[state.hull]+' · Level '+state.level+' · '+fmt(Math.floor(state.mined/4))+' m');
   $('dialog').dataset.mode=help?'help':'pause';
@@ -278,7 +285,7 @@ field.onpointerdown=e=>{
 field.onpointermove=drag;
 field.onlostpointercapture=()=>pointer=null;
 document.addEventListener('keydown',e=>{
-  if($('cinema').open||$('school').open||$('arsenal').open||e.altKey||e.metaKey||e.ctrlKey||$('musicDialog').open)return;
+  if($('dock').open||$('cinema').open||$('school').open||$('arsenal').open||e.altKey||e.metaKey||e.ctrlKey||$('musicDialog').open)return;
   if(e.code==='KeyP'&&!e.repeat){
     if($('shopDialog').open)$('shopDialog').close();else if(pause)$('dialog').close();else modal(false);
     return;
@@ -572,7 +579,7 @@ function cockpit(t){
   for(let i=0;i<4;i++){
     g.fillRect(98,6,4,13);g.translate(100,100);g.rotate(Math.PI/2);g.translate(-100,-100);
   }
-  drawShip(g,100,98,138,state.hull,t,false);
+  drawShip(g,100,98,138,state.hull,t,false,state.mods[0]);
 }
 function render(){
   const t=reduceMotion?0:elapsed;
@@ -618,7 +625,7 @@ function render(){
   }
   if(run.life>0){
     if(run.invuln>0)ctx.globalAlpha=.65+.32*Math.sin(t*21);
-    drawShip(ctx,sx,sy,shipSize,state.hull,t);
+    drawShip(ctx,sx,sy,shipSize,state.hull,t,true,state.mods[0]);
     ctx.globalAlpha=1;specials.guard(sx,sy,shipSize,t);
     ctx.globalAlpha=1;
   }

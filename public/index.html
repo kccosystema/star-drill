@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b092b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Star Drill</title>
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="star.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1 aria-label="Star Drill"><img src="star.svg" alt=""><svg id="logo" aria-hidden="true" viewBox="0 0 208 34"></svg></h1>
+    <nav aria-label="Game controls">
+      <button id="help" aria-label="How to play" title="How to play"><svg viewBox="0 0 24 24"><path d="M7 8a5 4.6 0 1 1 8.1 3.6C13.4 12.8 12 13 12 15" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="12" cy="20" r="1.9"/></svg></button>
+      <button id="music" aria-label="Music" title="Music"><svg viewBox="0 0 24 24"><path d="M9 5 21 2v14.5a4 3.5 0 1 1-2.5-3.25V7.3L10.5 9v10A4 3.5 0 1 1 8 15.75V6Q8 5.3 9 5"/></svg></button>
+      <button id="sound" aria-label="Mute game effects" title="Mute game effects"><svg viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path class="on" d="M15.5 8.5q3 3.5 0 7M18.9 5.3q6.1 6.7 0 13.4"/><path class="off" d="M16 9l6 6m0-6-6 6"/></g></svg></button>
+      <button id="pause" aria-label="Pause game" title="Pause (P)"><svg viewBox="0 0 24 24"><rect width="5.5" height="17" x="4.5" y="3.5" rx="1.2"/><rect width="5.5" height="17" x="14" y="3.5" rx="1.2"/></svg></button>
+    </nav>
+  </header>
+  <section class="layout">
+    <div class="field panel">
+      <div class="stats">
+        <div class="money"><i class="coin"></i><span id="cash">100</span></div>
+        <div id="hull" aria-label="Four lives"></div><div class="depth"><svg viewBox="0 0 24 24"><path d="M2 2l10 6 10-6v5l-10 6L2 7zm0 9 10 6 10-6v5l-10 6-10-6z"/></svg><span id="meters">0</span>m</div>
+      </div>
+      <div id="sectorHUD">
+        <span id="sector">Sector 01</span>
+        <div class="track"><div id="distance"></div></div>
+        <i id="enemyIcon"></i><span id="remaining"></span>
+      </div>
+      <div class="stage">
+        <canvas id="space" aria-label="Mining field. Drag to steer or use the left and right arrows."></canvas>
+        <div id="hint"><span id="songLabel"></span>Drag to launch</div>
+        <div id="loadingSong" hidden>Tuning in…</div>
+        <div id="rhythmHUD" hidden><span id="combo">0×</span><span id="points">0</span><span id="rating"></span></div>
+        <div id="notice" role="status"></div>
+      </div>
+    </div>
+    <div id="equipment" aria-label="Current weapon" role="status">
+      <i id="weaponIcon"></i>
+      <div class="weaponDetails">
+        <div class="weaponHead"><strong id="weaponName"></strong><span id="weaponTime"></span></div>
+        <span id="weaponEffect"></span>
+        <div class="weaponMeter"><div id="weaponGauge"></div></div>
+      </div>
+    </div>
+    <aside id="hangar">
+      <div class="ship panel">
+        <div class="portrait"><canvas id="portrait" width="200" height="200"></canvas></div>
+        <div class="progress">
+          <div class="identity"><span id="name">Scout</span><span id="level">LV. 1</span></div>
+          <div class="bar"><div id="xpbar"></div></div>
+          <div id="xp">0 / 100 XP</div>
+        </div>
+      </div>
+      <div class="shop panel">
+        <h2><svg viewBox="0 0 24 24"><path d="M2 12V7l10-6 10 6v5L12 6zm0 10v-5l10-6 10 6v5l-10-6z"/></svg>Upgrades</h2>
+        <div id="parts"></div>
+      </div>
+    </aside>
+    <div id="actions">
+      <button id="upgrades" aria-label="Upgrades"><i></i><span class="upgradeLabel">Upgrades</span><span id="ready"></span></button>
+      <button id="boost" aria-label="Overdrive"><span class="charge"></span><i class="bolt"></i><span id="boostLabel">Overdrive</span><kbd>Space</kbd><span id="boostSeconds"></span></button>
+    </div>
+  </section>
+</main>
+<dialog class="panel" id="shopDialog" aria-label="Upgrade ship">
+  <div id="balance"><div class="money"><i class="coin"></i><span id="funds"></span></div><small id="shopNote" role="status"></small><button id="done" aria-label="Close upgrades">Done</button></div>
+</dialog>
+<dialog aria-labelledby="dialogTitle" id="dialog" class="panel">
+  <h2 id="dialogTitle">Paused</h2>
+  <div id="pauseOptions">
+    <div id="runInfo"></div>
+    <button id="pickMusic"><span>Music</span><strong id="currentTrack">Add a track</strong></button>
+    <button id="sfx"><span>Game sounds</span><strong>On</strong></button>
+    <button id="full" hidden><span>Full screen</span><strong>Enter</strong></button>
+    <button id="guide">How to play</button>
+  </div>
+  <div id="instructions">
+    <p><b>Drag to fly</b> and dodge red shots. Slide a finger below your ship to keep it in view. Tap anywhere in the field to aim. Your ship fires automatically. Diamonds pay 5× coins.</p>
+    <p><b>Steer under the music block.</b> Its gold frame turns mint when you line up. Stay there until the arrows close on the beat. The block shatters automatically and fires a bonus shot. Aim for the center for a Perfect. Six hits in a row restore a heart.</p>
+    <p><b>Catch a falling weapon</b> to equip it for 11 seconds. Another pickup replaces it immediately. Your laser returns when the timer runs out.</p>
+    <p><b>Survive the countdown</b> and destroy the boss. Take out drones before they shoot. Track the boss’s glowing core for extra damage. Avoid striped attack lanes before they fire. Bosses become more aggressive at half health. Each sector starts with four hearts.</p>
+    <div id="weaponsHelp"></div>
+    <p><b>Overdrive</b> boosts damage and firing speed for 8s. Use upgrades to power up every weapon. Evolve at levels 5 and 10.</p>
+    <p><b>Music</b> &nbsp; Stronger drum hits bring faster, denser attacks. Regular sectors cycle through six songs. Boss fights use Boss 1. You can also pick your own sector song.</p>
+    <p><b>Keys</b> &nbsp; ← → or A/D to fly, Space for Overdrive, P to pause.</p>
+  </div>
+  <p id="saveStatus">Progress saves automatically on this device.</p>
+  <div id="report">
+    <div class="finalTotals"><span><b id="totalPoints"></b> Points</span><span><b id="kills"></b> Drones</span></div>
+    <div id="noteReport">
+      <div class="finalTotals"><span><b id="hitRate"></b> Blocks hit</span><span><b id="topChain"></b> Best streak</span></div>
+      <div class="judgments"><span>Perfect <b id="perfect"></b></span><span>Good <b id="good"></b></span><span>Miss <b id="miss"></b></span></div>
+    </div>
+  </div>
+  <button id="resume">Resume</button>
+  <button id="reset">Start over</button>
+</dialog>
+<dialog class="panel" id="musicDialog" aria-labelledby="musicTitle">
+  <h2 id="musicTitle">Music</h2>
+  <label for="songMode">Sectors <select id="songMode">
+    <option value="auto">All six songs</option>
+    <option value="0">Wasted on You</option>
+    <option value="1">Wasted on Me</option>
+    <option value="3">Game Song 1</option>
+    <option value="4">Game Song 2</option>
+    <option value="5">Game Song 3</option>
+    <option value="6">Neon Wobble</option>
+    <option value="custom" id="personal" hidden>My track</option>
+  </select></label>
+  <div class="now"><button id="previewSong" aria-label="Preview track">▶︎</button><span id="fileName"></span><button id="clearSong" aria-label="Remove track" hidden>×</button></div>
+  <button id="bossTrack">Preview Boss 1</button>
+  <label for="volume">Volume<input id="volume" type="range" min="0" max="100" value="65"></label>
+  <label for="syncTrack">Beat sync<input type="checkbox" id="syncTrack" checked></label>
+  <input id="songFile" hidden type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac,.flac">
+  <button id="loadTrack">Choose a local song</button>
+  <p id="audioStatus" role="status"></p>
+  <div id="manual" hidden>
+    <div id="tempoRow">
+      <label for="bpm">BPM<input type="number" min="45" max="240" step="0.1" inputmode="decimal" id="bpm"></label>
+      <button id="tapTempo">Tap beat</button>
+    </div>
+    <p class="muted" id="syncHint">To adjust timing, play your track and tap along for four beats.</p>
+  </div>
+  <button id="musicDone">Done</button>
+</dialog>
+<script src="art.js"></script>
+<script src="ship.js"></script>
+<script src="arsenal.js"></script>
+<script src="bosses.js"></script>
+<script src="beat.js"></script>
+<script src="charts.js"></script>
+<script src="music.js"></script>
+<script src="rhythm.js"></script>
+<script src="drones.js"></script>
+<script src="fighters.js"></script>
+<script src="combat.js"></script>
+<script src="loot-art.js"></script>
+<script src="pickups.js"></script>
+<script src="game.js"></script>
+<script>if('serviceWorker' in navigator && isSecureContext)navigator.serviceWorker.register('./offline.js').catch(()=>{});</script>
+</body>
+</html>

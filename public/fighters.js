@@ -1,0 +1,91 @@
+'use strict';
+function spawnFlight(count,aim,grid){
+  const warmup=.98-.49*run.energy;
+  const charge=grid?grid.untilBeat(warmup,.34):warmup;
+  for(let i=0;i<count;i++){
+    const slot=clamp((aim+i*W/count)%W,53,W-53);
+    const kind=(run.volley+i+state.sector)%3;
+    const sign=(i+run.volley)%2?1:-1;
+    const start=clamp(slot+sign*96,42,W-42);
+    run.drones.push({x:start,y:.39,slot,kind,start,sign,age:0,hit:0,charge,
+      hp:10+Math.min(10,state.sector*2)+kind*2,phase:i*1.7,shot:false});
+  }
+}
+function updateDrones(dt,grid){
+  const power=run.energy,danger=run.danger;
+  for(const d of run.drones){
+    if(d.hp<=0)continue;
+    d.age+=dt;d.hit=Math.max(0,d.hit-dt);
+    d.phase+=dt*(1.25+power*2.35+soundtrack.pulse*.7);
+    const approach=clamp(d.age/Math.min(d.charge,.64-.29*power),0,1);
+    d.x=clamp(d.start+(d.slot-d.start)*approach+Math.sin(d.phase)*d.sign*(17+24*power),38,W-38);
+    d.y=.365+.12*approach+.023*Math.sin(d.phase+1.2)+.013*soundtrack.pulse;
+    if(!d.shot&&d.age>=d.charge-(grid?.down ? .06 : 0)){
+      const target=clamp(d.slot*.78+state.x*.22,34,W-34);
+      const duration=1.32-.46*power-.15*danger;
+      releaseOrb(d.x,d.y,target,duration);
+      d.shot=true;d.fired=d.age;
+    }
+    if(d.shot){
+      const exit=Math.max(0,d.age-d.fired-.72);
+      d.y-=exit*exit*(.43+.4*power);
+    }
+  }
+  run.drones=run.drones.filter(d=>d.y>-.06&&d.hp>0&&d.age<4);
+}
+function drawFlight(t){
+  for(const d of run.drones){
+    if(d.hp<=0)continue;
+    const y=d.y*H,w=Math.min(H*.128,72);
+    halo(ctx,d.x,y,w*.95,'#0c041efe');
+    ctx.save();
+    ctx.fillStyle='#0d0928c9';ctx.beginPath();ctx.ellipse(d.x,y,w*.58,w*.45,0,0,Math.PI*2);ctx.fill();
+    drawDrone(ctx,d.x,y,w,d.kind,t,d.hit/.14);
+    if(!d.shot){
+      ctx.fillStyle='#ff2152';
+      const a=w*.23;
+      ctx.fillRect(d.x-a,y+w*.51,2*a,4);
+      ctx.fillStyle='#fffbce';ctx.fillRect(d.x-a,y+w*.51,2*a*Math.min(1,d.age/d.charge),4);
+    }
+    ctx.restore();
+  }
+}
+function lockDrone(x,range){
+  let nearest=null;
+  for(const d of run.drones){
+    if(d.hp<=0||Math.abs(d.x-x)>range)continue;
+    nearest=d;range=Math.abs(d.x-x);
+  }
+  return nearest;
+}
+function hitDrone(d,power,color){
+  if(!d||d.hp<=0)return;
+  d.hp-=power;d.hit=.14;
+  particles(d.x,d.y*H,color,d.hp>0?6:26);
+  if(d.hp<=0){
+    rings.push({x:d.x,y:d.y*H,life:.24});
+    pickups.spawn(d.x,d.y*H);
+    state.coins+=12+state.sector;state.xp+=5;rhythm.kill();
+    tone(180,48,.16,.09,'triangle');
+    levelUp();
+  }
+}
+function bonusShot(i,points){
+  const b=run.boss,target=lockDrone(state.x,W);
+  const tx=b?b.x:target?target.x:state.x;
+  const y=b?b.y:target?target.y:edge(Math.floor(state.x/cell))/H;
+  run.fire.push({x:state.x,tx,y,bonus:i,fx:true,life:.19,span:.19});
+  if(b){
+    if(run.time>.9)hurtBoss(points,tx,true);
+  }else if(target)hitDrone(target,points+6,weapons[i].color);
+
+}
+function paintBonus(p,sx,sy){
+  ctx.save();
+  ctx.globalAlpha=p.life/p.span;
+  ctx.lineCap='round';ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(p.tx,p.y*H);
+  for(const [width,color] of [[24,weapons[p.bonus].color+'66'],[9,weapons[p.bonus].color],[4,'#ffffff']]){
+    ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();
+  }
+  ctx.restore();
+}

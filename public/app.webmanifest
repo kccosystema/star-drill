@@ -1,0 +1,15 @@
+{
+  "name": "Star Drill",
+  "short_name": "Star Drill",
+  "description": "Mine crystal seams, dodge incoming fire and fight space bosses.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait-primary",
+  "background_color": "#090720",
+  "theme_color": "#0b092b",
+  "icons": [
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png"}
+  ]
+}

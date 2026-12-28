@@ -10,6 +10,8 @@ const mobileView=matchMedia('(max-width:790px), (max-height:560px) and (max-widt
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const N=27, W=648, cell=W/N, clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const initialFront=[0,0,1,1,0,0,0,1,1,2,2,3,4,4,3,3,2,1,1,0,0,1,1,1,0,0,1];
+// Practice is a separate, non-persistent flight, even on a returning player's device.
+const practice=new URLSearchParams(location.search).get('practice')==='scorch';
 const saveKey='stardrill-save-1';
 const startingState={
   coins:125, level:1, xp:0, mined:0, parts:upgrades.map(v=>v.initial),
@@ -17,13 +19,14 @@ const startingState={
 };
 let state=structuredClone(startingState), storage=true;
 try {
-  const saved=JSON.parse(localStorage.getItem(saveKey));
+  const saved=!practice&&JSON.parse(localStorage.getItem(saveKey));
   if(saved?.front?.length===N && saved.parts?.length===upgrades.length) Object.assign(state,saved);
 } catch {storage=false}
 if(!state.library[state.song])state.song=10;
 state.x=W/2;
 state.timer=0;
 function save(){
+  if(practice)return;
   try {localStorage.setItem(saveKey,JSON.stringify(state)); storage=true}
   catch {storage=false}
 }
@@ -226,10 +229,10 @@ function modal(help){
   pause=true; keys.clear();pointer=null;save();
   text('dialogTitle',help?'How to play':'Paused');
   $('instructions').hidden=!help;
-  $('reset').hidden=help;
+  $('reset').hidden=help||practice;
   text('reset','Start over');
   text('resume','Resume');
-  text('saveStatus',storage?'Coins, upgrades and your current sector save on this device. Reloading restarts the sector.':'Saving unavailable in this browser.');
+  text('saveStatus',practice?'Practice does not change your campaign.':storage?'Coins, upgrades and your current sector save on this device. Reloading restarts the sector.':'Saving unavailable in this browser.');
   if(!$('dialog').open)$('dialog').showModal();
   $('dialog').scrollTop=0;
 }
@@ -574,7 +577,11 @@ function render(){
   const t=reduceMotion?0:elapsed;
   sky(t);
   const b=run.boss;
-  if(!b){if(formations.moving)formations.draw(t);else wall(t)}
+  const showcase=practice&&!b;
+  if(showcase){
+    bossStage.stage({kind:0,hp:1,max:1,width:Math.min(292,H*.5),x:W/2,y:.315,
+      phase:t*1.5,kick:0,snare:0,hit:0,flash:0,waves:[]});
+  }else if(!b){if(formations.moving)formations.draw(t);else wall(t)}
   else if(run.phase==='win')bossStage.nova(b);
   else bossStage.stage(b);
   const shipSize=Math.min(86+tier()*10,H*.14);
@@ -592,9 +599,9 @@ function render(){
     ctx.restore();
   }
 
-  paintShots(sx,sy-shipSize*.42,t);
+  if(!showcase)paintShots(sx,sy-shipSize*.42,t);
   effects();
-  if(!b){if(!formations.moving)specials.draw(t);specials.explosions()}
+  if(!b&&!showcase){if(!formations.moving)specials.draw(t);specials.explosions()}
   halo(ctx,sx,sy-shipSize*.42,48,boosted()?'#ffad24b0':'#1ecfff98');
   if(run.phase==='ready'){
     ctx.save();
@@ -622,6 +629,11 @@ specials.reset();
 rhythm.reset();
 pickups.reset();
 soundtrack.bind();
+if(practice){
+  document.body.classList.add('practice');
+  $('hint').lastChild.textContent='Drag to fight Scorch';
+  $('openArsenal').hidden=true;
+}
 armory.bind();
 let last=performance.now();
 function frame(now){

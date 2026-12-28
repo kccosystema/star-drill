@@ -16,6 +16,7 @@ let run=sortie();
 function active(){return run.phase==='mine'||run.phase==='boss'}
 function launch(){
   if(run.phase!=='ready'||pause)return;
+  if(practice){enterBoss();return}
   run.phase='mine';
   soundtrack.begin(false);
   if(formations.moving)announce(formations.label,1500);
@@ -26,7 +27,6 @@ function launch(){
 function enterBoss(){
   const kind=(state.sector-1)%3;
   const round=Math.floor((state.sector-1)/3);
-  // Keep even late bosses within a fully upgraded 15-second firing window.
   const hp=Math.min(2550,[840,920,990][kind]+round*100);
   run.phase='boss';run.time=0;run.motion=0;run.drones=[];run.attack=1.55;run.volley=0;
   run.lanes=[];run.projectiles=[];run.fire=[];
@@ -36,7 +36,7 @@ function enterBoss(){
   soundtrack.begin(true);
   hits=0;flash=0;
   tone(340,70,.72,.12,'triangle');
-  announce(bosses[kind]+' · Rapid fire · 15s',940);
+  announce(bosses[kind]+' · Rapid fire',940);
   updateUI();
 }
 function conclude(win){
@@ -45,11 +45,9 @@ function conclude(win){
   run.phase=win?'win':'loss';run.time=0;
   run.fire=[];run.projectiles=[];run.lanes=[];
   if(win){
-    const reward=250*state.sector+50*run.life;
+    const reward=practice?0:250*state.sector+50*run.life;
     state.coins+=reward;run.reward=reward;
-    state.xp+=120*state.sector;
-    levelUp();
-    state.sector++;
+    if(!practice){state.xp+=120*state.sector;levelUp();state.sector++}
     particles(run.boss.x,run.boss.y*H,'#ffac21',140);
     chime(true);
   }else{
@@ -71,23 +69,28 @@ function finishScreen(){
   const win=run.phase==='win';
   pause=true;keys.clear();pointer=null;
   $('dialog').dataset.mode=run.phase;
-  text('dialogTitle',win?'Sector cleared':'Ship destroyed');
+  text('dialogTitle',win?(practice?'Scorch defeated':'Sector cleared'):'Ship destroyed');
   $('instructions').hidden=true;
   $('reset').hidden=true;
-  text('resume',(win?'Next sector':'Retry sector')+'  '+String(state.sector).padStart(2,'0'));
+  text('resume',practice?'Fight Scorch again':(win?'Next sector':'Retry sector')+'  '+String(state.sector).padStart(2,'0'));
   const b=run.boss;
   const result=win?bosses[b.kind]+' defeated! +'+fmt(run.reward)+' bonus coins.':
-    (run.timedOut?'Time up! '+bosses[b.kind]+' escaped with '+Math.ceil(100*b.hp/b.max)+'% health.':b?bosses[b.kind]+' had '+Math.ceil(100*b.hp/b.max)+'% health left.':'Dodge the red shots as they fall.')+' Your upgrades and coins are safe.';
-  text('saveStatus',result);
+    (b?bosses[b.kind]+' had '+Math.ceil(100*b.hp/b.max)+'% health left.':'Dodge the red shots as they fall.')+' Your upgrades and coins are safe.';
+  text('saveStatus',practice?'Practice complete. Your campaign is unchanged.':result);
   rhythm.result();
   $('dialog').showModal();
-  if(win)cinema.open(true);
+  if(win&&!practice)cinema.open(true);
 }
 function healthHUD(){
   const b=run.boss;
-  const remaining=Math.ceil((b?bossSeconds:sectorSeconds)-run.time);
+  const remaining=b?Math.ceil(100*b.hp/b.max):Math.ceil(run.secs-run.time);
+  const track=$('distance').parentElement;
+  track.setAttribute('role','progressbar');
+  track.setAttribute('aria-label',b?bosses[b.kind]+' health':'Mining time remaining');
+  track.setAttribute('aria-valuemax',b?b.max:run.secs);
+  track.setAttribute('aria-valuenow',b?Math.ceil(b.hp):Math.max(0,remaining));
   text('sector',b?bosses[b.kind]:'Sector '+String(state.sector).padStart(2,'0'));
-  text('remaining',Math.max(0,remaining)+'s');
+  text('remaining',Math.max(0,remaining)+(b?'%':'s'));
   $('sectorHUD').classList.toggle('inBattle',!!b);
   $('distance').style.setProperty('--remaining',clamp(b?b.hp/b.max:1-run.time/run.secs,0,1));
   if($('hull').dataset.lives!==String(run.life)){
@@ -273,10 +276,6 @@ function stepCombat(dt){
   if(!run.boss){
     run.time=soundtrack.sectionTime()??run.time;
     if(run.time>=run.secs){enterBoss();return}
-  }else{
-    const at=soundtrack.sectionTime();
-    if(at!==null)run.time=Math.max(run.time,at-miningSeconds);
-    if(run.time>=bossSeconds){run.timedOut=true;conclude(false);return}
   }
   const rate=speed()*weapons[state.weapon].rate;
   const grid=soundtrack.clock(rate);

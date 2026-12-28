@@ -1,16 +1,19 @@
 'use strict';
 // The MP3 playback position is also the clock for combat and the volley counter.
-const sectorSeconds=60, miningSeconds=45, bossSeconds=sectorSeconds-miningSeconds;
+const miningSeconds=45;
 const soundtrack=(()=>{
   const dialog=$('musicDialog'), cache=new Map();
   const mod=(x,n)=>(x%n+n)%n;
   let custom=null, preview=null, session=null, voice=null, generation=0, decoding=0;
   let gain=null, fromPause=false, taps=[], pulse=0, waiting=false;
   const normal=()=>custom||tracks[state.song];
+  const bossSong=()=>state.sector===1?firstBossTrack:tracks[2];
   function cue(boss=false){
-    const song=boss?tracks[2]:normal();
+    const song=boss?bossSong():normal();
     let start=0,end;
-    if(boss){
+    if(boss&&song===firstBossTrack){
+      end=song.energy.length/20;
+    }else if(boss){
       start=song.events[56+96*((state.sector-1)%4)][0]/1000;
       end=song.events[384][0]/1000;
     }
@@ -48,8 +51,8 @@ const soundtrack=(()=>{
     return loading;
   }
   function prime(){
-    const song=normal();
-    for(const cached of cache.keys())if(cached!==song&&cached!==tracks[2])cache.delete(cached);
+    const song=practice?bossSong():normal();
+    for(const cached of cache.keys())if(cached!==song&&cached!==bossSong())cache.delete(cached);
     decoded(song).catch(()=>{});
   }
   function readTime(){
@@ -64,7 +67,7 @@ const soundtrack=(()=>{
   }
   function sectionTime(){
     if(!voice||!session||audio.state!=='running'||voice.buffer.duration<miningSeconds)return null;
-    if(session.boss)return miningSeconds+readTime()-session.start;
+    if(session.boss)return null;
     return readTime()-session.start;
   }
   function stop(){
@@ -101,14 +104,14 @@ const soundtrack=(()=>{
       const node=audio.createBufferSource(),fade=audio.createGain();
       const now=audio.currentTime;
       fade.gain.value=0;fade.gain.linearRampToValueAtTime(1,now+.075);
-      node.buffer=buffer;node.loop=!!(isPreview||c.boss||!c.end||buffer.duration<sectorSeconds);node.connect(fade).connect(gain);
+      node.buffer=buffer;node.loop=!!(isPreview||c.boss||!c.end||buffer.duration<miningSeconds||continuous(c.song));node.connect(fade).connect(gain);
       node.loopStart=c.boss?c.start:0;
-      node.loopEnd=c.boss?c.end:buffer.duration;
+      node.loopEnd=c.boss&&c.song!==firstBossTrack?c.end:buffer.duration;
       c.at=mod(c.at,buffer.duration);
       voice={cue:c,node,buffer,fade,started:now};
       node.start(0,c.at);
       if(isPreview){text('previewSong','II');$('previewSong').setAttribute('aria-label','Pause preview')}
-      else if(!run.boss)decoded(tracks[2]).catch(()=>{});
+      else if(!run.boss)decoded(bossSong()).catch(()=>{});
     }catch{
       if(token!==generation)return;
       if(isPreview)status('Cannot preview this song in this browser.',true);
@@ -119,7 +122,7 @@ const soundtrack=(()=>{
   }
   function begin(boss){
     // A minute-long song carries straight through the boss entrance.
-    if(boss&&session&&!session.boss&&continuous(session.song)&&voice){
+    if(boss&&state.sector!==1&&session&&!session.boss&&continuous(session.song)&&voice){
       rhythm.boss();labels();return;
     }
     session=cue(boss);
@@ -132,25 +135,26 @@ const soundtrack=(()=>{
     if(session&&active()&&!voice&&!waiting)start(session,false);
   }
   function labels(){
-    const song=normal();
+    const song=practice?bossSong():normal();
     text('songLabel',song.name+(song.bpm?'  ·  '+Math.round(song.bpm)+' BPM':''));
-    text('currentTrack',run.boss&&session?.boss?tracks[2].name:song.name);
+    text('currentTrack',run.boss&&session?.boss?session.song.name:song.name);
     $('music').classList.add('hasSong');
-    $('storeLink').hidden=active();
+    $('storeLink').hidden=active()||practice;
     $('storeLink').textContent='Music arsenal · '+normal().name;
-    $('loadTrack').hidden=active();
+    $('loadTrack').hidden=active()||practice;
     $('syncRow').hidden=!custom||active();
     $('clearSong').hidden=!custom||active();
     $('manual').hidden=!custom||active();
+    $('bossTrack').hidden=practice;
     $('bossTrack').disabled=!!run.boss;
-    text('bossTrack',preview?.boss?'Preview sector song':'Preview Boss 1');
+    text('bossTrack',preview?.boss?'Preview sector song':state.sector===1?'Preview Six':'Preview Boss 1');
     $('fileName').textContent=preview?.song.name||song.name;
     $('previewSong').title='Preview '+$('fileName').textContent;
   }
   function selectTrack(){
     preview=cue();
     labels();prime();healthHUD();
-    status(custom?'Local file · Used for regular sectors.':state.song==null?'Six songs rotate through regular sectors.':'Regular sectors use '+normal().name+(continuous(normal())?'. Continues through the boss.':'. Boss fights use Boss 1.'));
+    status(custom?'Local file · Used for regular sectors.':state.song==null?'Six songs rotate through regular sectors.':'Regular sectors use '+normal().name+(state.sector===1?'. Scorch plays Six.':continuous(normal())?'. Continues through the boss.':'. Boss fights use Boss 1.'));
   }
   function setTempo(bpm,at){
     if(!custom)return;
@@ -205,9 +209,9 @@ const soundtrack=(()=>{
     if(dialog.open||run.phase==='win'||run.phase==='loss')return;
     fromPause=$('dialog').open;
     pause=true;keys.clear();pointer=null;stop();taps=[];
-    preview=run.boss&&session?.boss?cue(true):cue();
+    preview=practice||run.boss&&session?.boss?cue(true):cue();
     labels();
-    if(!custom)status(active()?'Change your song between flights.':'Unlock songs and boost their fire rate in the arsenal.');
+    if(!custom)status(practice?'Practice · Scorch attacks to the drums in Six.':active()?'Change your song between flights.':'Unlock songs and boost their fire rate in the arsenal.');
     syncLabels();
     dialog.showModal();dialog.scrollTop=0;
     meter();
@@ -240,7 +244,7 @@ const soundtrack=(()=>{
       if(voice)stop();else start(preview,true);
     };
     $('bossTrack').onclick=()=>{
-      stop();preview=preview.song===tracks[2]?cue():cue(true);
+      stop();preview=preview.boss?cue():cue(true);
       labels();start(preview,true);
     };
     $('storeLink').onclick=()=>{stop();armory.open()};
@@ -341,7 +345,7 @@ const soundtrack=(()=>{
   }
   function listen(id){
     stop();
-    for(const k of cache.keys())if(k!==normal()&&k!==tracks[2]&&k!==tracks[id])cache.delete(k);
+    for(const k of cache.keys())if(k!==normal()&&k!==bossSong()&&k!==tracks[id])cache.delete(k);
     const song=tracks[id];
     start({song,start:0,at:song.events[12][0]/1000},true);
   }

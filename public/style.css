@@ -405,3 +405,28 @@ main.playing #openArsenal{display:none}
 #drumMeters span:nth-child(2):after{background:#ef95ff}
 #drumMeters span:nth-child(3):after{background:#71ffa7}
 #drumHint{font:600 14px/1.35 Space;color:#d2cff6;margin:9px 0 14px}
+/* Keep the mining gauge vertical on phones. Boss health spans the arena. */
+#sectorHUD.inBattle{flex-direction:row;gap:9px;height:auto;padding:7px 12px;background:#0b0924ef;border:1px solid #90395e;border-radius:12px}
+#sectorHUD.inBattle #sector{writing-mode:horizontal-tb;transform:none;order:1;font:14px Russo;letter-spacing:.04em;color:#ffb4c9}
+#sectorHUD.inBattle #enemyIcon{order:0}
+#sectorHUD.inBattle .track{order:2;height:11px;border-radius:4px;overflow:hidden;background:#411832;box-shadow:0 0 0 1px #934366}
+#sectorHUD.inBattle #distance{transform:scaleX(var(--remaining,1));transform-origin:left;background:linear-gradient(#ffac96,#ff416d 40%,#d90f51)}
+#sectorHUD.inBattle .track:after{content:"";display:block;position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#20092488 calc(10% - 2px) 10%)}
+#sectorHUD.inBattle .track{position:relative}
+#sectorHUD.inBattle #remaining{order:3;font:700 14px Oxanium;min-width:3em;color:#fff}
+#sectorHUD.inBattle+.stage #rhythmHUD,.practice #replayFilm{display:none}
+@media(max-width:790px),(max-height:560px) and (max-width:1100px),(pointer:coarse) and (max-width:1100px){
+ #sectorHUD.inBattle{left:var(--left);right:var(--right);width:auto;top:calc(var(--top) + 52px)}
+ #sectorHUD.inBattle+.stage #notice{top:calc(var(--top) + 96px)}
+}
+@media(orientation:landscape) and (max-height:560px) and (max-width:1100px){
+ #sectorHUD.inBattle{left:32%;right:15%;top:var(--top)}
+ #sectorHUD.inBattle+.stage #notice{top:calc(var(--top) + 46px)}
+}
+
+.practice #sectorHUD:not(.inBattle){visibility:hidden}
+.practice #songLabel{font-size:.87em;max-width:94vw}
+.practice #hint{bottom:calc(var(--bottom,0px) + var(--size,44px) + 12px)}
+@media(orientation:landscape) and (max-height:560px){
+ .practice #hint{bottom:var(--bottom,8px)}
+}

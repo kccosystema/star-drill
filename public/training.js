@@ -7,7 +7,7 @@ const training=(()=>{
   ['Dodge the blast','Slide out of the striped lane before it fires. You can try as many times as you like.','Clear! Dodge red shots and striped lanes. You start each sector with four hearts.'],
   ['Catch a weapon','Move under the falling rocket token to catch it. Missed it? Another will drop.','Rockets equipped! Pickups switch weapons for 11 seconds. Catch another to change again.'],
   ['Crack the armor','Aim at the blue shield on the left. Hold your position for three beats to break its armor and core.','Shields absorb two hits. Hearts heal one. Bombs clear nearby blocks and earn coins.'],
-  ['Break the core','Bosses attack on the beat. You get rapid fire for 15s. Practice by landing three hits on the core.','Boss down! Overdrive boosts firepower for eight seconds. Spend coins on upgrades between fights.']
+  ['Break the core','Bosses attack on the beat. Use rapid fire to drain their health. Practice by landing three hits on the core.','Boss down! Overdrive boosts firepower for eight seconds. Spend coins on upgrades between fights.']
  ];
  const flag='star-drill-flight-school-v1';
  let step,x,target,age,beat,hits,done,frame,last,first=false,held=0;
@@ -118,6 +118,7 @@ const training=(()=>{
  $('watchIntro').onclick=cinema.opening;
  $('train').onclick=open;
  function start(){
+   if(practice)return;
    let seen=false;
    try{seen=localStorage.getItem(flag)==='1'}catch{}
    if(!seen||location.hash==='#intro'){

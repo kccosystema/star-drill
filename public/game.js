@@ -78,7 +78,10 @@ function resize(){
 let audio;
 function enableSound(force=false){
   if((!state.sound&&!force)||!window.AudioContext)return;
-  if(!audio)audio=new AudioContext();
+  if(!audio){
+    try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+    try{audio=new AudioContext()}catch{return}
+  }
   if(audio.state!=='running')audio.resume().catch(()=>{});
 }
 function tone(freq,end,duration,volume,type='sine',delay=0){
@@ -159,7 +162,7 @@ function buy(i){
   save();updateUI();
 }
 function overdrive(){
-  if(state.timer>0||pause||run.boss?.scene)return;
+  if(state.timer>0||pause||run.boss?.scene||soundtrack.waiting)return;
   launch();
   if(!active())return;
   state.timer=43;
@@ -228,6 +231,7 @@ function modal(help){
   if((pause&&!$('dialog').open)||run.phase==='loss'||run.phase==='win')return;
   soundtrack.stop();
   fullLabel();
+  $('repairTrack').hidden=!run.boss?.metal||!!run.boss.scene;
   $('visitDock').hidden=true;
   $('serviceDock').hidden=run.phase!=='ready'||(state.sector<2&&!dockDemo);
   $('archive').hidden=state.sector<2;
@@ -586,7 +590,7 @@ function render(){
   sky(t);
   const b=run.boss;
   if(b?.scene){reboot.draw(b);return}
-  const showcase=practice&&!b;
+  const showcase=practice&&(!b||(run.phase==='boss'&&run.time===0));
   if(showcase){
     bossStage.stage({kind:0,hp:1,max:1,width:Math.min(292,H*.5),x:W/2,y:.315,
       phase:t*1.5,kick:0,snare:0,hit:0,flash:0,waves:[]});
@@ -648,7 +652,8 @@ pickups.reset();
 soundtrack.bind();
 if(practice){
   document.body.classList.add('practice');
-  $('hint').lastChild.textContent='Drag to fight Scorch';
+  $('hint').lastChild.textContent='Drag to steer';
+  $('musicLaunch').hidden=false;
   $('openArsenal').hidden=true;
 }
 armory.bind();
@@ -670,7 +675,7 @@ requestAnimationFrame(frame);
 
 // Some touch browsers suppress the synthetic click after a fast swipe, or
 // when a second thumb taps Overdrive while the first is still steering.
-document.querySelectorAll('main button').forEach(button=>{
+document.querySelectorAll('main button:not(#musicLaunch):not(#retryTrack):not(#silentFight)').forEach(button=>{
   button.addEventListener('touchend',event=>{
     if(!event.cancelable||button.disabled||!event.changedTouches.length)return;
     const {clientX:x,clientY:y}=event.changedTouches[0];

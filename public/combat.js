@@ -42,8 +42,10 @@ function enterBoss(){
   pickups.boss();
   soundtrack.begin(true);
   hits=0;flash=0;
-  tone(340,70,.72,.12,'triangle');
-  announce(bosses[kind]+' · Rapid fire',940);
+  if(!practice){
+    tone(340,70,.72,.12,'triangle');
+    announce(bosses[kind]+' · Rapid fire',940);
+  }
   updateUI();
 }
 function conclude(win){

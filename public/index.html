@@ -39,6 +39,14 @@
         <canvas id="space" aria-label="Mining field. Drag to steer or use the left and right arrows."></canvas>
         <button id="openArsenal">♫ Music arsenal</button>
         <div id="hint"><span id="songLabel"></span>Drag to launch</div>
+        <button id="musicLaunch" hidden>♫ Play with music</button>
+        <div id="countIn" hidden role="status"><b id="countNum"></b><span>GET READY</span></div>
+        <div id="audioRetry" hidden>
+          <strong role="status">Music paused</strong>
+          <span>Tap to start the track. If it stays silent, open this link in Safari or Chrome.</span>
+          <button id="retryTrack">Play music</button>
+          <button id="silentFight">Continue without music</button>
+        </div>
         <div id="loadingSong" hidden>Tuning in…</div>
         <div id="rhythmHUD" hidden><span id="combo">0×</span><span id="points">0</span><span id="rating"></span></div>
         <div id="notice" role="status"></div>
@@ -80,6 +88,7 @@
   <div id="pauseOptions">
     <div id="runInfo"></div>
     <button id="pickMusic"><span>Music</span><strong id="currentTrack">Add a track</strong></button>
+    <button id="repairTrack" hidden><span>No music?</span><strong>Retry &amp; resume</strong></button>
     <button id="sfx"><span>Game sounds</span><strong>On</strong></button>
     <button id="full" hidden><span>Full screen</span><strong>Enter</strong></button>
     <button id="watchIntro">Opening <strong>Dead Air</strong></button>

@@ -14,6 +14,10 @@ Fook Mei opens the Hangar after each campaign boss and its story scene. Tap a pa
 
 Open `?practice=hangar` to test purchases with 2,500 temporary coins and fight Scorch without touching the campaign save.
 
+## Mobile boss preview
+
+Open `?practice=scorch` and tap **Play with music** for a three-second countdown. The fight waits for the song clock to advance. If the browser blocks playback, tap **Play music** to retry with the alternate player. During the fight, **Pause → Retry & resume** also switches players. In-app browsers can restrict sound, so try Safari or Chrome if needed.
+
 ## Instrument timing
 
 Music → Weapon sync selects which detected drum attacks add shots between beats. By weapon maps lasers and rockets to kick, plasma to snare and Arc to hi-hat. Beat only restores the grid. Drum detection estimates onsets from a mixed recording. Other instruments can trigger hits. Mining enemies, wall drops, and the ammo display stay on the original beat grid.

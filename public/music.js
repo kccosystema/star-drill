@@ -6,6 +6,83 @@ const soundtrack=(()=>{
   const mod=(x,n)=>(x%n+n)%n;
   let custom=null, preview=null, session=null, voice=null, generation=0, decoding=0;
   let gain=null, fromPause=false, taps=[], pulse=0, waiting=false;
+  // A direct media element lets mobile players explicitly start the MP3,
+  // even when Web Audio is suspended or decoding the full track failed.
+  let media,preferMedia=false,watch;
+  const running=()=>voice?.media?!media.paused&&media.readyState>=2:audio?.state==='running';
+  // Count down while the track loads. A pause invalidates all pending starts.
+  function countIn(c,token){
+    if(!c.countIn)return Promise.resolve();
+    const start=performance.now();
+    $('countIn').hidden=false;
+    return new Promise(resolve=>{
+      let previous=0;
+      function frame(){
+        if(token!==generation){resolve();return}
+        const remaining=3-(performance.now()-start)/1000;
+        if(remaining<=0){
+          c.countIn=false;
+          $('countIn').hidden=true;
+          $('loadingSong').hidden=false;
+          resolve();return;
+        }
+        const number=Math.ceil(remaining);
+        if(previous!==number){
+          previous=number;text('countNum',number);
+          tone(440,440,.13,.13,'sine');
+        }
+        $('countNum').style.setProperty('--count',remaining*120+'deg');
+        requestAnimationFrame(frame);
+      }
+      frame();
+    });
+  }
+  function blocked(token){
+    if(token!==generation||!active())return;
+    const failedNative=voice?.media;
+    stop();
+    preferMedia=!failedNative;
+    waiting=true;
+    $('audioRetry').hidden=false;
+  }
+  function monitor(token,c){
+    let last=c.at,progress=performance.now();
+    watch=setInterval(()=>{
+      if(token!==generation||!active()||document.hidden)return;
+      const pos=readTime();
+      if(running()&&Math.abs(pos-last)>.001){
+        last=pos;progress=performance.now();
+        if(waiting&&practice&&run.time===0){
+          tone(880,880,.17,.15,'sine');
+          announce('GO!',520);
+        }
+        waiting=false;$('loadingSong').hidden=true;
+      }else if(performance.now()-progress>1800)blocked(token);
+      else if(performance.now()-progress>350)waiting=true;
+    },80);
+  }
+  async function nativeTrack(c,token,ready){
+    if(!media){
+      media=new Audio(c.song.url);
+      media.loop=true;
+    }
+    media.volume=Number($('volume').value)/100;
+    media.muted=false;
+    if(media.error)media.load();
+    media.currentTime=c.at;
+    voice={media:true,cue:c,buffer:media};
+    // Unlock on the original tap. Hold the same element at the first sample
+    // until the countdown ends so a slow connection cannot skip the intro.
+    await media.play();
+    if(token!==generation)return;
+    if(c.countIn){
+      media.pause();media.currentTime=c.at;
+      await ready;
+      if(token!==generation)return;
+      await media.play();
+    }
+    if(token===generation)monitor(token,c);
+  }
   const normal=()=>custom||tracks[state.song];
   const bossSong=()=>state.sector===1?firstBossTrack:tracks[2];
   function cue(boss=false){
@@ -57,6 +134,7 @@ const soundtrack=(()=>{
   }
   function readTime(){
     if(!voice)return session?.at||0;
+    if(voice.media)return media.currentTime;
     // Use the sample reaching the speakers when the browser reports it.
     const played=audio.getOutputTimestamp?.().contextTime;
     const stamp=played>0&&audio.currentTime-played<.4?played:audio.currentTime-(audio.outputLatency||0);
@@ -66,13 +144,19 @@ const soundtrack=(()=>{
     return position<loopEnd?position:loopStart+mod(position-loopStart,loopEnd-loopStart);
   }
   function sectionTime(){
-    if(!voice||!session||audio.state!=='running'||voice.buffer.duration<miningSeconds)return null;
+    if(!voice||!session||!running()||voice.buffer.duration<miningSeconds)return null;
     if(session.boss)return null;
     return readTime()-session.start;
   }
   function stop(){
     reboot.silence();
-    generation++;waiting=false;
+    generation++;waiting=false;clearInterval(watch);
+    $('audioRetry').hidden=true;
+    $('countIn').hidden=true;
+    if(voice?.media){
+      if(media.readyState>=1)voice.cue.at=media.currentTime;
+      media.pause();voice=null;
+    }
     if(voice){
       voice.cue.at=readTime();
       const {node,fade}=voice;
@@ -93,11 +177,18 @@ const soundtrack=(()=>{
     stop();
     if(document.hidden)return;
     const token=generation;
+    const check=!isPreview&&c.song===firstBossTrack&&active();
+    if(check)setTimeout(()=>{if(token===generation&&waiting)blocked(token)},10000);
     waiting=!isPreview;
-    setTimeout(()=>{if(token===generation&&waiting)$('loadingSong').hidden=false},230);
+    const ready=check?countIn(c,token):Promise.resolve();
+    setTimeout(()=>{if(token===generation&&waiting&&!c.countIn)$('loadingSong').hidden=false},230);
     try{
       enableSound(true);
-      const buffer=await decoded(c.song);
+      if(check&&(preferMedia||!audio)){
+        await nativeTrack(c,token,ready);
+        return;
+      }
+      const [buffer]=await Promise.all([decoded(c.song),ready]);
       if(token!==generation||document.hidden)return;
       if(!audio)throw Error('Web Audio unavailable');
       if(!gain){gain=audio.createGain();gain.connect(audio.destination)}
@@ -111,14 +202,16 @@ const soundtrack=(()=>{
       c.at=mod(c.at,buffer.duration);
       voice={cue:c,node,buffer,fade,started:now};
       node.start(0,c.at);
+      if(check)monitor(token,c);
       if(isPreview){text('previewSong','II');$('previewSong').setAttribute('aria-label','Pause preview')}
       else if(!run.boss)decoded(bossSong()).catch(()=>{});
     }catch{
       if(token!==generation)return;
+      if(check){blocked(token);return}
       if(isPreview)status('Cannot preview this song in this browser.',true);
       else announce('Audio unavailable · Silent flight');
     }finally{
-      if(token===generation){waiting=false;$('loadingSong').hidden=true}
+      if(!check&&token===generation){waiting=false;$('loadingSong').hidden=true}
     }
   }
   function begin(boss){
@@ -127,6 +220,7 @@ const soundtrack=(()=>{
       rhythm.boss();labels();return;
     }
     session=cue(boss);
+    session.countIn=practice&&boss;
     if(!boss)run.secs=duration();
     start(session,false);
     rhythm.chart(session);
@@ -219,6 +313,20 @@ const soundtrack=(()=>{
     meter();
   }
   function bind(){
+    $('musicLaunch').onclick=()=>{
+      if(pause||run.phase!=='ready')return;
+      preferMedia=true;launch();
+    };
+    $('retryTrack').onclick=()=>{
+      if(!$('audioRetry').hidden)start(session,false);
+    };
+    $('silentFight').onclick=()=>{session.countIn=false;stop()};
+    $('repairTrack').onclick=()=>{
+      preferMedia=!preferMedia;
+      if(!$('volume').valueAsNumber)$('volume').value=65;
+      $('dialog').close();
+      start(session,false);
+    };
     $('fireMode').onchange=e=>{
       state.fireMode=e.target.value;syncLabels();save();
     };
@@ -255,7 +363,7 @@ const soundtrack=(()=>{
       if(custom&&!custom.bpm)$('syncTrack').checked=true;
       custom=null;selectTrack();
     };
-    $('volume').oninput=()=>{if(gain)gain.gain.value=Number($('volume').value)/100};
+    $('volume').oninput=()=>{if(media)media.volume=Number($('volume').value)/100;if(gain)gain.gain.value=Number($('volume').value)/100};
     $('bpm').onchange=()=>{
       const val=Number($('bpm').value);
       if(val>=45&&val<=240)setTempo(val,custom.offset);
@@ -280,7 +388,7 @@ const soundtrack=(()=>{
     stop();session=null;prime();labels();
   }
   function clock(rate){
-    if(!session||!voice||audio.state!=='running'||(!session.end&&!$('syncTrack').checked)){pulse=0;return null}
+    if(!session||!voice||!running()||(!session.end&&!$('syncTrack').checked)){pulse=0;return null}
     const song=session.song,t=readTime();
     if(!song.bpm||voice.buffer.duration<120/song.bpm)return null;
     const period=60/song.bpm;
@@ -352,5 +460,5 @@ const soundtrack=(()=>{
     start({song,start:0,at:song.events[12][0]/1000},true);
   }
   return {equip,listen,normal,bind,begin,play,stop,reset,labels,duration,ammo,continuous,clock,readTime,sectionTime,
-    get loopLength(){return voice?.node.loopEnd},get pulse(){return pulse},get playing(){return !!voice},get waiting(){return waiting}};
+    get loopLength(){return voice?.media?media.duration:voice?.node.loopEnd},get pulse(){return pulse},get playing(){return !!voice&&running()},get waiting(){return waiting}};
 })();

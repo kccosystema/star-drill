@@ -484,3 +484,14 @@ main.playing #openArsenal{display:none}
  #dock .module{grid-template-columns:2em 1fr auto}
  #dock .ranks{gap:2px}
 }
+
+#musicLaunch,#audioRetry{position:absolute;z-index:4;top:56%;left:50%;transform:translate(-50%,-50%)}
+#musicLaunch,#retryTrack{background:linear-gradient(#7effe8,#2dddc7);border:1px solid #c4fff8;border-radius:14px;padding:14px 22px;box-shadow:0 4px #096884,0 5px 26px #22e9ff47;color:#0e1639;font:400 16px Russo;white-space:nowrap}
+main.playing #musicLaunch{display:none}
+#audioRetry{display:grid;gap:12px;width:min(300px,85%);text-align:center;color:#fff;padding:18px;background:#141632f7;border:1px solid #8088ce;border-radius:18px;font:700 15px Space}
+#audioRetry strong{font:400 21px Russo}
+#audioRetry span{color:#ced6ff}
+#silentFight{min-height:42px}
+#countIn{position:absolute;top:55%;left:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:10px;z-index:3;pointer-events:none;color:var(--mint);font:700 14px Oxanium;letter-spacing:.2em;text-shadow:0 2px 4px #080818}
+#countNum{display:grid;place-items:center;width:clamp(68px,12dvh,102px);aspect-ratio:1;border-radius:50%;font:400 clamp(39px,7dvh,62px) Russo;color:#fff;letter-spacing:0;background:radial-gradient(closest-side,#111331 90%,transparent 92%),conic-gradient(var(--mint) var(--count),#343663 0);box-shadow:0 0 24px #45ffe642}
+@media(prefers-reduced-motion:reduce){#countNum{--count:360deg!important}}

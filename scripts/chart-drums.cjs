@@ -5,7 +5,7 @@ const dir=path.join(__dirname,'../public');
 const read=name=>fs.readFileSync(path.join(dir,name+'.js'),'utf8');
 const {tracks,percussion}=vm.runInNewContext(read('charts')+'\n'+read('percussion')+'\n;({tracks,percussion})');
 const maps=tracks.map(song=>{
-  const duration=song===tracks[2]?Math.ceil(song.energy.length/20):61;
+  const duration=song.bossOnly?Math.ceil(song.energy.length/20):61;
   const data=execFileSync('ffmpeg',['-v','error','-i',path.join(dir,song.url),'-t',String(duration),'-ar','32000','-ac','1','-f','f32le','-'],{maxBuffer:64*1024*1024});
   const mono=new Float32Array(data.buffer,data.byteOffset,data.byteLength/4);
   const hits=percussion.analyze({sampleRate:32000,length:mono.length,numberOfChannels:1,getChannelData:()=>mono},duration);

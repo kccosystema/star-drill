@@ -59,7 +59,7 @@ function conclude(win){
   if(win){
     const reward=practice?0:250*state.sector+50*run.life;
     state.coins+=reward;run.reward=reward;
-    if(!practice){state.xp+=120*state.sector;levelUp();state.sector++}
+    if(!practice){state.xp+=120*state.sector;levelUp();state.sector++;soundtrack.drawSector()}
     if(!encore){
       particles(run.boss.x,run.boss.y*H,'#ffac21',140);
       chime(true);

@@ -90,6 +90,7 @@ const titleMenu=(()=>{
   }
   function select(){
     text('launchSector','SECTOR '+String(state.sector).padStart(2,'0')+'  /  '+tiers[state.hull].toUpperCase());
+    text('launchTrack','♫  '+soundtrack.normal().name);
     if(reduceMotion)paint(0);
   }
   function begin(){

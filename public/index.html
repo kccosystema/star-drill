@@ -34,7 +34,7 @@
       </svg>
       <i></i><i></i><i></i>
     </div>
-    <div class="titleStatus"><span id="launchSector"></span></div>
+    <div class="titleStatus"><div><span id="launchSector"></span><span id="launchTrack"></span></div></div>
     <button id="startGame"><svg viewBox="0 0 20 24" aria-hidden="true"><path fill="currentColor" d="M1 0h4v2h3v2h3v2h3v2h3v2h3v4h-3v2h-3v2h-3v2H8v2H5v2H1z"/></svg>START GAME</button>
     <button id="titleMusic"><svg viewBox="0 0 22 22" aria-hidden="true"><path fill="currentColor" d="M7 4L21 1V15a4 4 0 1 1-3-4V6l-8 2v9a4 4 0 1 1-3-4z"/></svg>The Dead Beat</button>
   </div>
@@ -133,7 +133,7 @@
     <p><b>Watch the fighters.</b> Green Forks fire a split shot. Purple Rails mark a narrow laser lane. Blue Skaters sweep across the field and drop two shots.</p>
     <div id="weaponsHelp"></div>
     <p><b>Overdrive</b> boosts damage and firing speed for 8s. Use upgrades to power up every weapon. Evolve at levels 5 and 10.</p>
-    <p><b>Music</b> &nbsp; Stronger drum hits bring faster, denser attacks. Equip a song at The Dead Beat before launch. The first boss plays Six by All That Remains. Later fights loop the sector song or the dedicated boss track. You can also pick your own sector song.</p>
+    <p><b>Music</b> &nbsp; Stronger drum hits bring faster, denser attacks. Each sector draws a free song. Buy tracks at The Dead Beat to select them on demand. A choice lasts through retries. Bosses have their own soundtrack.</p>
     <p><b>Keys</b> &nbsp; ← → or A/D to fly, Space for Overdrive, P to pause.</p>
   </div>
   <p id="saveStatus">Progress saves automatically on this device.</p>
@@ -164,7 +164,7 @@
   </label>
   <div id="drumMeters"><span>Kick</span><span>Snare</span><span>Hi-hat</span></div>
   <p id="drumHint"></p>
-  <button id="bossTrack">Preview Boss 1</button>
+  <button id="bossTrack">Preview boss track</button>
   <label for="volume">Volume<input id="volume" type="range" min="0" max="100" value="65"></label>
   <label id="syncRow" for="syncTrack">Custom beat sync<input type="checkbox" id="syncTrack" checked></label>
   <input id="songFile" hidden type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac,.flac">
@@ -183,6 +183,7 @@
   <div class="shopHeader"><h2 id="arsenalTitle">The Dead Beat</h2><button id="closeArsenal" aria-label="Close The Dead Beat">×</button></div>
   <div class="shopHeader"><span id="collection"></span><span class="money"><i class="coin"></i><span id="bank"></span></span></div>
   <div id="fleet"></div>
+  <div class="drawRow"><div>FREE THIS SECTOR<strong id="sectorPick"></strong></div><button id="usePick"></button></div>
   <div id="catalog"></div>
   <div id="djBooth">
     <canvas id="djFace" width="48" height="48" aria-hidden="true"></canvas>

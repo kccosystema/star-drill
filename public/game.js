@@ -16,7 +16,7 @@ const practice=dockDemo||new URLSearchParams(location.search).get('practice')===
 const saveKey='stardrill-save-1';
 const startingState={
   mods:[0,0,0,0,0,0,0], coins:125, level:1, xp:0, mined:0, parts:upgrades.map(v=>v.initial),
-  front:initialFront.slice(), scroll:0, timer:0, sound:true, x:W/2, sector:1,fireMode:'auto',weapon:0,song:10,library:{10:1},hull:0
+  front:initialFront.slice(), scroll:0, timer:0, sound:true, x:W/2, sector:1,fireMode:'auto',weapon:0,song:null,draw:null,library:{10:1},hull:0
 };
 let state=structuredClone(startingState), storage=true;
 try {
@@ -26,7 +26,12 @@ try {
 if(dockDemo)state.coins=2500;
 const maxLife=()=>4+state.mods[0];
 const weaponBonus=i=>1+.15*state.mods[i+3];
-if(!state.library[state.song])state.song=10;
+if(!sectorSongs.includes(state.draw)){
+  soundtrack.drawSector();
+  save();
+}else if(!sectorSongs.includes(state.song)||(!state.library[state.song]&&state.song!==state.draw)){
+  state.song=state.draw;
+}
 state.x=W/2;
 state.timer=0;
 function save(){
@@ -270,6 +275,7 @@ $('reset').onclick=()=>{
     return;
   }
   state={...structuredClone(startingState),sound:state.sound};
+  soundtrack.drawSector();
   resetFlight();
   $('dialog').close();
 };

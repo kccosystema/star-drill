@@ -1,6 +1,9 @@
 'use strict';
 // The MP3 playback position is also the clock for combat and the volley counter.
 const miningSeconds=45;
+// Keep the original numeric IDs stable for saved purchases.
+const sectorSongs=tracks.flatMap((track,id)=>track.bossOnly?[]:[id]);
+const bossPlaylist=[tracks[18],tracks[19],tracks[2]];
 const soundtrack=(()=>{
   const dialog=$('musicDialog'), cache=new Map();
   const mod=(x,n)=>(x%n+n)%n;
@@ -84,11 +87,17 @@ const soundtrack=(()=>{
     if(token===generation)monitor(token,c);
   }
   const normal=()=>custom||tracks[state.song];
-  const bossSong=()=>state.sector===1?firstBossTrack:tracks[2];
+  const bossSong=()=>state.sector===1?firstBossTrack:bossPlaylist[(state.sector-2)%bossPlaylist.length];
+  function drawSector(){
+    const pool=sectorSongs.filter(id=>id!==state.song&&id!==state.draw);
+    state.draw=pool[Math.floor(Math.random()*pool.length)];
+    state.song=state.draw;
+    ++decoding;custom=null;$('syncTrack').checked=true;
+  }
   function cue(boss=false){
     const song=boss?bossSong():normal();
     let start=0,end;
-    if(boss&&song===firstBossTrack){
+    if(boss&&song!==tracks[2]){
       end=song.energy.length/20;
     }else if(boss){
       start=song.events[56+96*((state.sector-1)%4)][0]/1000;
@@ -100,11 +109,6 @@ const soundtrack=(()=>{
     return {song,start,end,boss,at:start,beat:-1};
   }
   function duration(){return miningSeconds}
-  function songSeconds(song){return song.data?.duration??song.energy?.length/20}
-  function continuous(song){
-    const length=songSeconds(song);
-    return length>=55&&length<=70;
-  }
   function ammo(song){
     const cutoff=miningSeconds*1000;
     return song.events?.filter(e=>e[0]<cutoff).length||0;
@@ -196,9 +200,9 @@ const soundtrack=(()=>{
       const node=audio.createBufferSource(),fade=audio.createGain();
       const now=audio.currentTime;
       fade.gain.value=0;fade.gain.linearRampToValueAtTime(1,now+.075);
-      node.buffer=buffer;node.loop=!!(isPreview||c.boss||!c.end||buffer.duration<miningSeconds||continuous(c.song));node.connect(fade).connect(gain);
+      node.buffer=buffer;node.loop=!!(isPreview||c.boss||!c.end||buffer.duration<miningSeconds);node.connect(fade).connect(gain);
       node.loopStart=c.boss?c.start:0;
-      node.loopEnd=c.boss&&c.song!==firstBossTrack?c.end:buffer.duration;
+      node.loopEnd=c.boss&&c.song===tracks[2]?c.end:buffer.duration;
       c.at=mod(c.at,buffer.duration);
       voice={cue:c,node,buffer,fade,started:now};
       node.start(0,c.at);
@@ -215,10 +219,6 @@ const soundtrack=(()=>{
     }
   }
   function begin(boss){
-    // A minute-long song carries straight through the boss entrance.
-    if(boss&&state.sector!==1&&session&&!session.boss&&continuous(session.song)&&voice){
-      rhythm.boss();labels();return;
-    }
     session=cue(boss);
     session.countIn=practice&&boss;
     if(!boss)run.secs=duration();
@@ -243,14 +243,14 @@ const soundtrack=(()=>{
     $('manual').hidden=!custom||active();
     $('bossTrack').hidden=practice;
     $('bossTrack').disabled=!!run.boss;
-    text('bossTrack',preview?.boss?'Preview sector song':state.sector===1?'Preview Six':'Preview Boss 1');
+    text('bossTrack',preview?.boss?'Preview sector song':'Preview '+bossSong().name);
     $('fileName').textContent=preview?.song.name||song.name;
     $('previewSong').title='Preview '+$('fileName').textContent;
   }
   function selectTrack(){
     preview=cue();
     labels();prime();healthHUD();
-    status(custom?'Local file · Used for regular sectors.':state.song==null?'Six songs rotate through regular sectors.':'Regular sectors use '+normal().name+(state.sector===1?'. Scorch plays Six.':continuous(normal())?'. Continues through the boss.':'. Boss fights use Boss 1.'));
+    status((custom?'Local file':normal().name)+' · Boss track: '+bossSong().name);
   }
   function setTempo(bpm,at){
     if(!custom)return;
@@ -307,7 +307,7 @@ const soundtrack=(()=>{
     pause=true;keys.clear();pointer=null;stop();taps=[];
     preview=practice||run.boss&&session?.boss?cue(true):cue();
     labels();
-    if(!custom)status(practice?'Practice · Scorch attacks to the drums in Six.':active()?'Change your song between flights.':'Unlock songs and boost their fire rate at The Dead Beat.');
+    if(!custom)status(practice?'Practice · Scorch attacks to the drums in Scorched Earth.':active()?'Change your song between flights.':'Unlock songs and boost their fire rate at The Dead Beat.');
     syncLabels();
     dialog.showModal();dialog.scrollTop=0;
     meter();
@@ -450,7 +450,8 @@ const soundtrack=(()=>{
     return {period,down,shots,kick,snare,beat,energy,strength,phase,t,untilBeat,accent:session.accent===t*1000};
   }
   function equip(id){
-    stop();custom=null;state.song=id;$('syncTrack').checked=true;
+    if(!sectorSongs.includes(id)||(id!==state.draw&&!state.library[id]))return;
+    ++decoding;stop();custom=null;state.song=id;$('syncTrack').checked=true;
     save();selectTrack();
   }
   function listen(id){
@@ -459,6 +460,6 @@ const soundtrack=(()=>{
     const song=tracks[id];
     start({song,start:0,at:song.events[12][0]/1000},true);
   }
-  return {equip,listen,normal,bind,begin,play,stop,reset,labels,duration,ammo,continuous,clock,readTime,sectionTime,
+  return {equip,listen,normal,bind,begin,play,stop,reset,labels,duration,ammo,drawSector,clock,readTime,sectionTime,
     get loopLength(){return voice?.media?media.duration:voice?.node.loopEnd},get pulse(){return pulse},get playing(){return !!voice&&running()},get waiting(){return waiting}};
 })();

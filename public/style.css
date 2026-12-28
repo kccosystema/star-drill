@@ -550,3 +550,13 @@ body.booting main{visibility:hidden}
  #djBooth b{font-size:12px}
  #djBooth #storeStatus{font-size:11px;min-height:0;margin:0}
 }
+
+.drawRow{display:flex;justify-content:space-between;align-items:center;gap:6px;background:linear-gradient(110deg,#133550,#292050);border:1px solid #347e98;border-radius:12px;padding:6px 10px;color:var(--cyan);font:700 11px Oxanium;letter-spacing:.08em}
+.drawRow strong{display:block;color:white;font:15px Russo;letter-spacing:0}
+#usePick{padding:0 12px;min-height:39px;font:700 13px Space;border-radius:10px;background:var(--cyan);color:#081736}
+#usePick:disabled{background:transparent;color:var(--cyan);opacity:1}
+@media(max-height:580px){#arsenal[open]{overflow:auto}#catalog{min-height:215px}}
+
+#launchTrack{display:block;color:var(--cyan);font:700 1.1em Space;letter-spacing:.04em;margin-top:.4em;text-align:center;max-width:65vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.titleStatus{margin-bottom:1.5em}
+.choose{padding:0 7px;font-size:12px;min-height:40px}

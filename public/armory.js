@@ -89,7 +89,7 @@ const armory=(()=>{
       const bought=!state.library[id];
       state.coins-=cost;state.library[id]=faster?state.library[id]+1:state.library[id]||1;
       preview=-1;soundtrack.equip(id);paint();updateUI();
-      text('storeStatus',faster?(state.library[id]===2?'Double time. Twice the shots, same song.':'Triple time! There goes my other eardrum.'):(bought?'Fresh vinyl! ':'On deck. ')+s.name+' · '+state.library[id]+'× fire rate');
+      text('storeStatus',faster?(state.library[id]===2?'Double time. Twice the shots, same song.':'Triple time enabled.'):(bought?'Unlocked · ':'Equipped · ')+s.name+' · '+state.library[id]+'× fire rate');
     };
   }
   return {bind,open};

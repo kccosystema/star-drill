@@ -90,7 +90,7 @@ function enableSound(force=false){
   if(audio.state!=='running')audio.resume().catch(()=>{});
 }
 function tone(freq,end,duration,volume,type='sine',delay=0){
-  if(!audio || !state.sound || (pause&&!$('shopDialog').open&&!$('dock').open&&!$('cinema').open&&$('arrival').hidden&&!$('school').open))return;
+  if(!audio || !state.sound || (pause&&!$('shopDialog').open&&!$('dock').open&&$('starMap').hidden&&!$('school').open))return;
   if(soundtrack.playing)volume*=.46;
   const osc=audio.createOscillator(), gain=audio.createGain(), time=audio.currentTime+delay;
   osc.type=type;
@@ -239,7 +239,6 @@ function modal(help){
   $('repairTrack').hidden=!run.boss?.metal||!!run.boss.scene;
   $('visitDock').hidden=true;
   $('serviceDock').hidden=run.phase!=='ready'||(state.sector<2&&!dockDemo);
-  $('archive').hidden=state.sector<2;
   text('runInfo',tiers[state.hull]+' · Level '+state.level+' · '+fmt(Math.floor(state.mined/4))+' m');
   $('dialog').dataset.mode=help?'help':'pause';
   pause=true; keys.clear();pointer=null;save();
@@ -303,7 +302,7 @@ field.onpointerdown=e=>{
 field.onpointermove=drag;
 field.onlostpointercapture=()=>pointer=null;
 document.addEventListener('keydown',e=>{
-  if(!$('titleScreen').hidden||$('dock').open||$('cinema').open||$('school').open||$('arsenal').open||e.altKey||e.metaKey||e.ctrlKey||$('musicDialog').open)return;
+  if(!$('titleScreen').hidden||$('dock').open||!$('starMap').hidden||$('school').open||$('arsenal').open||e.altKey||e.metaKey||e.ctrlKey||$('musicDialog').open)return;
   if(e.code==='KeyP'&&!e.repeat){
     if($('shopDialog').open)$('shopDialog').close();else if(pause)$('dialog').close();else modal(false);
     return;
@@ -484,7 +483,6 @@ function tick(dt){
   state.x+=clamp(desired-state.x,-dt*W*2.3,dt*W*2.3);
   if(run.phase==='ready')formations.update(dt);
   stepCombat(dt);
-  if(!pause)comms.update();
   const distance=Math.max(...state.front)-Math.min(5,H*.18/cell);
   if(!soundtrack.playing||!$('syncTrack').checked||!soundtrack.normal().bpm)state.scroll+=(Math.max(0,distance)-state.scroll)*(1-Math.exp(-dt*3.6));
   // Keep deep, boosted tunnels visible until the next descending row.
@@ -679,7 +677,7 @@ function render(){
       phase:t*1.5,kick:0,snare:0,hit:0,flash:0,waves:[]});
   }else if(!b){if(formations.moving)formations.draw(t);else wall(t)}
   else if(b.end)finale.draw(b);
-  else if(run.phase==='win'){bossStage.nova(b);if(b.sector===100)cinema.signoff(run.time)}
+  else if(run.phase==='win')bossStage.nova(b);
   else bossStage.stage(b);
   const shipSize=Math.min(86+tier()*10,H*.14);
   const sx=clamp(state.x,shipSize*.5,W-shipSize*.5),

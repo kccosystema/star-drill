@@ -2,33 +2,12 @@
 const dock=(()=>{
   const panel=$('dock'),list=$('modules');
   const parts=[
-    ['Hull plating',2,450,arsenalArt.heart,n=>4+n,'I welded the plates on myself. Try to bring them back.'],
-    ['Launch shield',2,350,'<svg viewBox="0 0 18 18" shape-rendering="crispEdges"><path fill="#6ffaff" d="M1 4L9 1 17 4V10L14 15 9 18 4 15 1 10Z"/><path fill="#1168cf" d="M3 5L9 3 15 5V10L12 14 9 16 6 14 3 10Z"/><path fill="#16d8f9" d="M9 3L15 5V10L12 14 9 16Z"/><path fill="#ccffff" d="M5 6H7V10H5Z"/></svg>',n=>n,'Shield charged. Your first hit’s on me.'],
-    ['Capacitor',4,280,icons.bolt,n=>11+n*2+'s','Two extra seconds. Make that last burst count.'],
-    ...weapons.map((w,i)=>[w.name,5,[300,350,400,450][i],arsenalArt[w.type],n=>100+15*n+'%',[
-      'I focused your laser. Put it right through the next core.',
-      'New warheads. I signed one for Zombella.',
-      'Hotter plasma. Keep it away from my tool cart.',
-      'That arc just reset every clock in the bay. Perfect.'
-    ][i]]),
-    ...upgrades.map((u,i)=>[u.name,u.max,u.cost,icons[u.key],n=>'Lv. '+n,[
-      'More power for every gun. Try it on a dense wall.',
-      'I added extra shots between beats. Listen for the echo.',
-      'Two more beams. You’re going to need a wider windshield.',
-      'I adjusted the sorter. Every block pays an extra coin now.'
-    ][i]])
+    ['Hull plating',2,450,arsenalArt.heart,n=>4+n],
+    ['Launch shield',2,350,'<svg viewBox="0 0 18 18" shape-rendering="crispEdges"><path fill="#6ffaff" d="M1 4L9 1 17 4V10L14 15 9 18 4 15 1 10Z"/><path fill="#1168cf" d="M3 5L9 3 15 5V10L12 14 9 16 6 14 3 10Z"/><path fill="#16d8f9" d="M9 3L15 5V10L12 14 9 16Z"/><path fill="#ccffff" d="M5 6H7V10H5Z"/></svg>',n=>n],
+    ['Capacitor',4,280,icons.bolt,n=>11+n*2+'s'],
+    ...weapons.map((w,i)=>[w.name,5,[300,350,400,450][i],arsenalArt[w.type],n=>100+15*n+'%']),
+    ...upgrades.map(u=>[u.name,u.max,u.cost,icons[u.key],n=>'Lv. '+n])
   ];
-  function briefing(n){
-    if(n===1)return 'Scorch is scrap. I’m Fook Mei. Let’s get you ready for the next wave.';
-    if(n===100)return 'Earth just called. The whole planet wants to buy you a drink.';
-    if(comms.fights[n])return comms.fights[n][1]+' left a dent in my runway. You get first pick of the salvage.';
-    return [
-      'Your flight recorder just asked for an encore. I pulled its battery.',
-      'There’s a heartbeat in the wreckage. I’m sealing the salvage bay.',
-      'I traced the signal to the next sector. Take a look at your loadout.',
-      'I found something in your exhaust. It’s wearing a tiny headset.'
-    ][n%4];
-  }
   let tab=0,post=false;
   function say(line){text('meiLine',line)}
   function fleet(){
@@ -59,8 +38,8 @@ const dock=(()=>{
     $('dockHome').hidden=!post;
     pause=true;keys.clear();pointer=null;tab=0;
     text('dockLog',dockDemo?'Practice • Test coins':post?run.boss.name+' defeated  +'+fmt(run.reward):'Sector '+state.sector);
-    text('undock',dockDemo?'Test against Scorch':post?(state.sector===101?'Encore':'Sector '+String(state.sector).padStart(2,'0')):'Return to ship');
-    say(briefing(dockDemo?1:state.sector-1));
+    text('undock',dockDemo?'Test against Scorch':post?'Star Map':'Return to ship');
+    say('Select a ship or install permanent upgrades.');
     fleet();paint();panel.showModal();panel.scrollTop=0;
   }
   $('shipTab').onclick=()=>{tab=0;paint()};
@@ -69,20 +48,20 @@ const dock=(()=>{
   $('dockFleet').onclick=e=>{
     const btn=e.target.closest('[data-frame]');if(!btn)return;
     state.hull=Number(btn.dataset.frame);save();updateUI();fleet();
-    say(tiers[state.hull]+' ready. I moved all your upgrades over.');
+    say(tiers[state.hull]+' equipped · Upgrades retained');
   };
   list.onclick=e=>{
     const btn=e.target.closest('[data-part]');if(!btn)return;
-    const i=Number(btn.dataset.part),[name,max,base,,,line]=parts[i],n=i<7?state.mods[i]:state.parts[i-7],price=i<7?base*2**n:cost(i-7);
-    if(n>=max)return say(name+' is maxed out. I can’t squeeze any more out of it.');
-    if(state.coins<price)return say('You’re '+fmt(price-state.coins)+' coins short for '+name+'. Diamonds pay five times as much.');
+    const i=Number(btn.dataset.part),[name,max,base]=parts[i],n=i<7?state.mods[i]:state.parts[i-7],price=i<7?base*2**n:cost(i-7);
+    if(n>=max)return say(name+' · Maximum level');
+    if(state.coins<price)return say(fmt(price-state.coins)+' more coins needed for '+name);
     if(i>=7)buy(i-7);
     else{
       state.coins-=price;state.mods[i]++;
       save();updateUI();chime(false);
     }
     paint();fleet();
-    say(storage?line:'Installed for now. Your browser couldn’t save it.');
+    say(storage?name+' upgraded':'Upgrade installed · Save unavailable');
     const installed=list.querySelector('[data-part="'+i+'"]');
     installed.focus({preventScroll:true});installed.classList.add('installed');
   };

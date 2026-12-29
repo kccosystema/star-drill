@@ -153,7 +153,6 @@ const soundtrack=(()=>{
     return readTime()-session.start;
   }
   function stop(){
-    reboot.silence();
     generation++;waiting=false;clearInterval(watch);
     $('audioRetry').hidden=true;
     $('countIn').hidden=true;
@@ -468,6 +467,10 @@ const soundtrack=(()=>{
     const i=percussion.upper(kicks,ms)-1;
     return i<0?0:Math.max(0,1-(ms-kicks[i])/180);
   }
-  return {warpPulse,equip,listen,normal,bind,begin,play,stop,reset,labels,duration,ammo,drawSector,clock,readTime,sectionTime,
+  function finishLoading(){
+    clearInterval(watch);waiting=false;
+    $('loadingSong').hidden=true;
+  }
+  return {finishLoading,warpPulse,equip,listen,normal,bind,begin,play,stop,reset,labels,duration,ammo,drawSector,clock,readTime,sectionTime,
     get loopLength(){return voice?.media?media.duration:voice?.node.loopEnd},get pulse(){return pulse},get playing(){return !!voice&&running()},get waiting(){return waiting}};
 })();

@@ -9,8 +9,7 @@ const training=(()=>{
   ['Crack the armor','Aim at the blue shield on the left. Hold your position for three beats to break its armor and core.','Shields absorb two hits. Hearts heal one. Bombs clear nearby blocks and earn coins.'],
   ['Break the core','Bosses attack on the beat. Use rapid fire to drain their health. Practice by landing three hits on the core.','Boss down! Overdrive boosts firepower for eight seconds. Spend coins on upgrades between fights.']
  ];
- const flag='star-drill-flight-school-v1';
- let step,x,target,age,beat,hits,done,frame,last,first=false,held=0;
+ let step,x,target,age,beat,hits,done,frame,last,held=0;
  function begin(i){
    step=i;age=hits=held=0;beat=0;done=false;
    x=target=[160,160,90,238,80][i];
@@ -21,7 +20,7 @@ const training=(()=>{
  function success(){
    done=true;held=0;tone(490,980,.32,.08);
    text('lessonText',lessons[step][2]);
-   text('lessonAction',step<4?'Next lesson ›':first?'Ready to fly':'Back to pause');
+   text('lessonAction',step<4?'Next lesson ›':'Done');
    action.hidden=false;
  }
  function paint(now){
@@ -109,20 +108,6 @@ const training=(()=>{
  action.onclick=()=>step<4?begin(step+1):school.close();
  $('skipSchool').onclick=()=>school.close();
  school.onclose=()=>cancelAnimationFrame(frame);
- $('watchIntro').onclick=cinema.opening;
  $('train').onclick=open;
- function start(){
-   if(practice)return;
-   let seen=false;
-   try{seen=localStorage.getItem(flag)==='1'}catch{}
-   if(!seen||location.hash==='#intro'){
-     if(location.hash==='#intro'&&location.protocol!=='file:')history.replaceState(null,'',location.pathname+location.search);
-     first=true;pause=true;cinema.opening(true);
-   }
- }
- return {start,afterIntro(){
-   if(!first)return;
-   try{localStorage.setItem(flag,'1')}catch{}
-   first=false;pause=false;launch();
- }};
+ return {open};
 })();

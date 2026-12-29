@@ -360,28 +360,7 @@ main.playing #openArsenal{display:none}
  #fleet canvas{height:26px;width:26px}
  #arsenal{gap:4px!important;padding:6px 12px}
 }
-#dialog:not([data-mode=win]) #replayFilm{display:none}
-#replayFilm{margin:.5em auto 0;color:var(--cyan);min-height:38px}
-#cinema{width:min(94vw,540px);max-height:96dvh;padding:0;background:#0b0b24;color:white;border:2px solid #6b60ac;border-radius:20px;overflow:auto;box-shadow:0 0 70px #5e35d940;font:700 16px Space}
-#cinema::backdrop{background:#040419ed;backdrop-filter:blur(8px)}
-.filmHead,#filmNav{display:flex;justify-content:space-between;align-items:center;padding:8px 16px}
-#filmNo{color:#66f9ff;text-transform:uppercase;font:700 13px Oxanium;letter-spacing:2px}
-#cinema button{min-height:42px;padding:0 14px;color:#dce1ff;border-radius:12px;background:#242443;border:1px solid #494875}
-#cinema button:disabled{opacity:.32}
-#filmTitle{font-size:clamp(17px,5vw,23px);padding:3px 12px 16px;text-align:center;color:#ffe379}
-#movie{image-rendering:pixelated;display:block;width:100%;aspect-ratio:5/3}
-.filmTrack{height:4px;background:#302960}
-#reel{background:#68ffff;height:100%;transform-origin:left}
-#subtitle{font:700 clamp(16px,4.6vw,21px)/1.4 Space;text-align:center;color:#f7f5ff;min-height:6em;display:grid;align-items:center;margin:0;padding:.75em 1.15em}
-#filmNav{padding-bottom:16px}
-@media(max-height:530px) and (orientation:landscape){
- #cinema[open]{display:grid;grid-template-columns:50% 50%;width:min(94vw,850px);align-items:center}
- #movie{grid-column:1;grid-row:1/5}
- .filmHead,#filmTitle,#subtitle,#filmNav{grid-column:2}
- .filmTrack{grid-column:1/-1;grid-row:5}
- #subtitle{font-size:16px;min-height:4em}
- #filmTitle{font-size:16px;padding-bottom:0}
-}
+.filmHead{display:flex;justify-content:space-between;align-items:center;padding:8px 16px}
 #school{width:min(94vw,460px);max-height:96dvh;padding:0;background:#0b0b24;color:white;border:2px solid #6b60ac;border-radius:20px;overflow:auto;font:700 16px Space}
 #school::backdrop{background:#040419ed;backdrop-filter:blur(8px)}
 #lessonNo{font:700 13px Oxanium;letter-spacing:1px;text-transform:uppercase;color:#66f9ff}
@@ -389,11 +368,11 @@ main.playing #openArsenal{display:none}
 #sim{width:100%;display:block;touch-action:none;cursor:crosshair;border-block:1px solid #413878}
 #lessonText{font:700 clamp(15px,4.2vw,19px)/1.35 Space;margin:0;text-align:center;padding:14px;min-height:6em}
 #skipSchool{color:#e0e2ff;font-size:14px;min-height:42px;padding:0 8px}
-#lessonAction,#cinema #fastForward{display:block;background:#63f6ff;color:#090b22;min-height:42px;padding:0 20px;border-radius:12px;margin:0 auto 14px;font:bold 16px Space}
+#lessonAction{display:block;background:#63f6ff;color:#090b22;min-height:42px;padding:0 20px;border-radius:12px;margin:0 auto 14px;font:bold 16px Space}
 @media(max-height:570px) and (orientation:landscape){
  #school[open]{display:grid;grid-template-columns:46% 54%;width:min(94vw,800px);align-items:center}
  #sim{grid-column:1;grid-row:1/5}
- #school .filmHead,#lessonTitle,#lessonText,#lessonAction,#fastForward{grid-column:2}
+ #school .filmHead,#lessonTitle,#lessonText,#lessonAction{grid-column:2}
  #lessonText{font-size:15px;min-height:0;padding:8px}
  #lessonTitle{padding-bottom:0}
 }
@@ -414,7 +393,7 @@ main.playing #openArsenal{display:none}
 #sectorHUD.inBattle .track:after{content:"";display:block;position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#20092488 calc(10% - 2px) 10%)}
 #sectorHUD.inBattle .track{position:relative}
 #sectorHUD.inBattle #remaining{order:3;font:700 14px Oxanium;min-width:3em;color:#fff}
-#sectorHUD.inBattle+.stage #rhythmHUD,.practice #replayFilm{display:none}
+#sectorHUD.inBattle+.stage #rhythmHUD{display:none}
 @media(max-width:790px),(max-height:560px) and (max-width:1100px),(pointer:coarse) and (max-width:1100px){
  #sectorHUD.inBattle{left:var(--left);right:var(--right);width:auto;top:calc(var(--top) + 52px)}
  #sectorHUD.inBattle+.stage #notice{top:calc(var(--top) + 96px)}
@@ -555,28 +534,7 @@ body.booting main{visibility:hidden}
 .titleStatus{margin-bottom:1.5em}
 .choose{padding:0 7px;font-size:12px;min-height:40px}
 
-/* The live feed and captions share the stage with the ship. */
-.receiving :is(header,.stats,#sectorHUD,#equipment,#openArsenal,#hint,#actions,#hangar),
 .finished :is(header,.stats,#sectorHUD,#equipment,#actions,#hangar){visibility:hidden}
-#arrival{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;justify-content:center;
- background:linear-gradient(#070722bc,#110b37a8 38%,#080820 85%),url(sky.png) center/cover;isolation:isolate}
-.signalHead,.signalText{width:min(100%,600px);align-self:center;padding-inline:6%}
-.signalHead{display:flex;align-items:center;justify-content:space-between;color:var(--cyan);font:700 clamp(11px,3.4vw,15px) Oxanium;letter-spacing:.12em;padding-block:10px}
-#skipArrival{min-height:44px;font:700 14px Space;letter-spacing:0;color:#fff}
-#signalArt{width:min(100%,740px);align-self:center;position:relative}
-#signalArt:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(#0b08231c 0 1px,transparent 1px 4px);pointer-events:none}
-#arrival #movie{width:100%;mask-image:linear-gradient(transparent,#000 14% 84%,transparent)}
-.signalText{padding-top:1.2em;min-height:11em;font:700 clamp(16px,4.8vw,22px)/1.4 Space}
-#speaker,#callSign{display:block;font:700 .8em Oxanium;color:#ff97cf;text-transform:uppercase;letter-spacing:.12em;margin-bottom:.36em}
-#speaker:before,#callSign:before{content:'▂▅▇▃ ';font-size:.88em}
-#signalProgress{width:88%;align-self:center;height:3px;background:var(--cyan);transform-origin:left;box-shadow:0 0 12px #39e8ff}
-#transmission{position:absolute;top:54px;left:50%;transform:translateX(-50%);width:min(92%,430px);padding:8px 14px;z-index:2;
- pointer-events:none;text-align:center;font:700 clamp(14px,3.9vw,17px)/1.28 Space;letter-spacing:.005em;color:white;
- background:linear-gradient(90deg,transparent,#080720ec 9% 91%,transparent);text-shadow:0 1px 3px #000}
-#callSign{margin-bottom:2px}
-#transmission[data-channel=pilot] #callSign{color:var(--cyan)}
-#transmission[data-channel=base] #callSign{color:var(--gold)}
-.stage:has(#transmission:not([hidden])) #notice{top:40%;font-size:13px}
 #debrief{position:absolute;bottom:0;left:0;right:0;z-index:5;display:grid;text-align:center;gap:10px;
  padding:65px 12px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#08091ef7 32%);color:#d3dafa;font:700 14px/1.45 Oxanium}
 #outcome{color:var(--gold);font:clamp(18px,5vw,25px) Russo}
@@ -584,34 +542,11 @@ body.booting main{visibility:hidden}
 #debrief button{padding:0 12px;min-height:46px;border-radius:11px;background:#25254e;color:white;border:1px solid #636391;font:700 clamp(12px,3.6vw,16px) Space}
 #debrief #nextFlight{background:var(--mint);color:#091629;border-color:white}
 @media(max-width:790px),(max-height:560px) and (max-width:1100px),(pointer:coarse) and (max-width:1100px){
- #transmission{top:calc(var(--top) + 51px);left:calc(50% + 15px);width:min(100% - 70px,460px)}
- #sectorHUD.inBattle+.stage #transmission{top:calc(var(--top) + 91px);left:50%;width:min(96%,460px)}
  #debrief{padding-bottom:calc(32px + var(--bottom))}
 }
-@media(max-height:580px) and (orientation:landscape){
- #arrival{display:grid;grid-template-columns:48% 52%;grid-template-rows:1fr 2fr 1fr;align-items:center}
- #signalArt{grid-column:1;grid-row:1/4}
- .signalText{min-height:0;align-self:start;padding-top:.5em;font-size:16px}
- #signalProgress{margin:auto}
- #sectorHUD.inBattle+.stage #transmission,#transmission{top:calc(var(--top) + 42px);font-size:13px}
-}
-@media(max-height:525px) and (orientation:portrait){
- .signalText{min-height:8em;font-size:15px}
- #signalArt{width:54vw}
-}
 @media(prefers-reduced-motion:no-preference){
- #arrival,#debrief,#transmission{animation:onAir .28s ease-out}
+ #debrief{animation:onAir .28s ease-out}
  @keyframes onAir{from{opacity:0}to{opacity:1}}
-}
-
-main.signoff :is(header,.stats,#sectorHUD,#equipment,#actions,#notice){visibility:hidden}
-main.signoff #sectorHUD+.stage #transmission{top:15%;left:50%;width:min(95%,460px);font-size:clamp(16px,4.7vw,21px)}
-@media(max-height:480px){
- main.signoff #sectorHUD+.stage #transmission{top:2%;font-size:15px}
-}
-@media(min-width:1101px) and (max-height:800px){
- #arrival .signalText{font-size:15px;min-height:8em}
- #signalArt{width:78%}
 }
 
 @media(orientation:landscape) and (max-height:560px){
@@ -619,4 +554,43 @@ main.signoff #sectorHUD+.stage #transmission{top:15%;left:50%;width:min(95%,460p
  .finished #outcome{font-size:19px}
  .finished #flightStats{font-size:13px}
  .finished #debrief button{min-height:42px;font-size:14px}
+}
+
+#starMap{position:fixed;inset:0;z-index:22;isolation:isolate;background:radial-gradient(ellipse at 85% 37%,#54226885,transparent 58%),radial-gradient(ellipse at 5% 67%,#084c7cb0,transparent 55%),linear-gradient(#090725aa,#060922dd),url(sky.png) center/cover;font:700 15px Space;color:#fff}
+#cosmos,#mapScroll{position:absolute;inset:0;width:100%;height:100%}
+#mapScroll{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y}
+#route{position:relative;overflow:hidden}
+#route button{position:absolute;transform:translate(-50%,-50%);width:86px;height:82px;border-radius:20px;touch-action:pan-y;pointer-events:auto}
+.mapTop,.mapBottom{position:absolute;left:0;right:0;pointer-events:none}
+.mapTop button,.mapDock{pointer-events:auto}
+.mapTop{top:0;display:grid;align-items:center;grid-template-columns:44px 1fr 44px;gap:8px 14px;background:linear-gradient(#07091eff 40%,#080c29ff 76%,transparent);padding:calc(12px + env(safe-area-inset-top)) max(18px,50% - 235px) 30px}
+.mapTop h2{justify-content:center;font:23px Russo;letter-spacing:.1em;text-shadow:0 0 22px #5cf1ff99}
+.mapTop button{border:1px solid #6a73ac;background:#191f45cc;border-radius:14px;height:44px;font:28px Russo;color:var(--cyan)}
+#chartCount{grid-column:1/-1;text-align:center;font:700 12px Oxanium;color:#b9d7ff;letter-spacing:.15em}
+.chartMeter{grid-column:1/-1;height:5px;overflow:hidden;border-radius:6px;background:#41476a}
+#routeFill{display:block;height:100%;background:var(--mint)}
+.mapBottom{bottom:0;padding:28px max(12px,50% - 235px) calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#03061df7 64%)}
+.mapDock{padding:15px 16px 7px;border:1px solid #6069a6;border-radius:20px;background:linear-gradient(125deg,#192958f7,#161338f7);box-shadow:0 8px 42px #02041a90,inset 0 1px #ffffff24;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px}
+.mapDock small{font:700 12px Oxanium;letter-spacing:.09em;color:var(--cyan)}
+#worldName{display:block;font:24px Russo;overflow-wrap:anywhere}
+#travel{min-width:106px;padding:0 14px;min-height:47px;background:linear-gradient(#7cffed,#2cdab9);color:#082139;border-radius:12px;font:17px Russo;box-shadow:0 3px #0f8c96}
+#mapTrack,#mapHelp{font:700 13px Space;color:#c4cff5;min-height:40px;border-top:1px solid #546698;white-space:nowrap}
+#mapTrack{justify-content:start;color:#ffd66c;overflow:hidden}
+.inTransit #mapScroll{overflow:hidden;pointer-events:none}
+.inTransit :is(.mapTop,.mapBottom){visibility:hidden}
+@media(orientation:landscape) and (max-height:589px){
+ .mapTop,.mapBottom{left:61%;right:0;padding:10px max(14px,env(safe-area-inset-right)) 12px 6px;background:none}
+ .mapTop{gap:4px}
+ .mapTop h2{font-size:clamp(14px,2.6vw,21px)}
+ .mapDock{grid-template-columns:1fr 1fr;padding:10px;gap:6px}
+ .mapDock div,#travel{grid-column:1/-1;text-align:center}
+ .mapDock button{font-size:12px}
+ #mapTrack{white-space:normal}
+ #worldName{font-size:20px}
+}
+@media(max-width:360px),(max-height:620px) and (orientation:portrait){
+ .mapDock{padding:9px 12px 1px}
+ .mapTop{padding-top:calc(5px + env(safe-area-inset-top));row-gap:4px}
+ #worldName{font-size:20px}
+ .mapDock small{letter-spacing:0}
 }

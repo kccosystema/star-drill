@@ -1,20 +1,20 @@
 # Star Drill
 
-A mobile rhythm shooter. Select a ship and song from The Dead Beat on the title screen, then tap Start Game. First-time pilots see the opening and launch straight into flight. Flight school and opening replay are available from Pause. Returning pilots launch into their saved sector. Drag to fly and dodge incoming fire. During mining, every beat fires one volley. The wall descends every eight beats, then six, then four. Catch a falling weapon to equip it for 11 seconds. Survive 40 beats to recover one heart.
+A mobile rhythm shooter. Select a ship and song from The Dead Beat on the title screen, then tap Start Game. The star map opens at your saved sector. Select Travel to launch. Flight school is available from the map and Pause. Drag to fly and dodge incoming fire. During mining, every beat fires one volley. The wall descends every eight beats, then six, then four. Catch a falling weapon to equip it for 11 seconds. Survive 40 beats to recover one heart.
 
 On desktop, steer with A/D or the arrow keys, press Space for Overdrive, and press P to pause. DJ Decomposition’s shop offers 17 sector songs and three cosmetic ship choices. Equip a song or buy it with coins and upgrade to double or triple time without altering playback. Each sector starts with 45 seconds of mining. Boss fights end when the boss or pilot runs out of health. Scorch opens with Scorched Earth (All That Remains, Six). Starting in sector 2, bosses cycle through Venom Spit (Slipknot, Spit It Out), Hull Breach (Slipknot, Surfacing) and Last Call. These four recordings are exclusive to boss fights and their previews. All boss music loops. Open /?practice=scorch to test sector 1’s boss without changing campaign progress. The arsenal shows base shot counts for the mining phase. Custom audio stays on the player's device.
 
 Every new sector draws a free track from the entire sector catalog, excluding the last draw and the last equipped song. Retries and reloads keep the selection. The free draw grants no ownership. Buy a track once to equip it whenever you like through The Dead Beat. **Use free** restores that sector’s original draw. The next sector starts a new draw even if you selected a track manually.
 
-## Campaign dialogue
+## Star map
 
-The script contains explicit adult comedy. The in-flight radio carries Viper-69’s chatter and exchanges with the opposing commanders every sixth sector through 96, plus the finale at 100. Existing ship designs and attack patterns are reused. The last sector ends with Queen Zombella’s final transmission and the option to continue in encore sectors. Use `/#intro` to replay the opening before launching your saved sector. Pause → Flight log replays completed sectors.
+Start at Earth. Scroll up to see future planets and down to see cleared sectors. Tap a world to inspect it. Only the highlighted destination can launch a sector. Use the target button to recenter the map. The first hundred planets form the main route, followed by additional frontier sectors. Reduced motion skips the flight animation.
 
-Wins save the next sector and rewards immediately. Defeats keep the current sector. Choose **Title Screen** from the flight results or the Hangar. Leaving practice returns to the campaign title.
+After a win, the ship flies through hyperspace and the boss track continues until you choose Star Map, Hangar or Title Screen. Wins save the next planet and rewards immediately. A retry keeps the same sector and song. Leaving practice returns to the campaign title.
 
 ## Hangar
 
-Select **Hangar** after a win to buy permanent upgrades from Fook Mei. The Systems tab shares the original upgrade levels. All three ships share equipment.
+Select **Hangar** after a win to buy permanent upgrades. The Systems tab shares the original upgrade levels. All three ships share equipment.
 
 - Hull plating adds up to two hearts and visible wing plates. Launch shields absorb up to two hits per sector.
 - Each capacitor level adds two seconds to weapon pickups, up to 19 seconds.
@@ -38,7 +38,7 @@ Run `node scripts/chart-drums.cjs` with FFmpeg installed to refresh the built-in
 
 ## Run locally
 
-From the repository root, run `python3 -m http.server 8080 --directory public`. Open <http://localhost:8080> and drag to begin. There are no dependencies or build steps. Progress is saved separately for each browser and site.
+From the repository root, run `python3 -m http.server 8080 --directory public`. Open <http://localhost:8080> and choose Start Game → Travel. There are no dependencies or build steps. Progress is saved separately for each browser and site.
 
 ## Deploy
 

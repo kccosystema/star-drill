@@ -99,8 +99,7 @@ const titleMenu=(()=>{
     cancelAnimationFrame(frame);window.removeEventListener('resize',resizeTitle);
     screen.hidden=true;main.inert=false;pause=false;
     canvas.width=canvas.height=1;
-    training.start();
-    if(!pause)launch();
+    starMap.open();
   }
   $('startGame').onclick=begin;
   $('titleMusic').onclick=()=>armory.open();
@@ -116,7 +115,6 @@ const titleMenu=(()=>{
     window.addEventListener('resize',resizeTitle);
     if(!reduceMotion)frame=requestAnimationFrame(loop);
   }
-  if(location.hash==='#intro')training.start();
-  else show();
+  show();
   return {show};
 })();

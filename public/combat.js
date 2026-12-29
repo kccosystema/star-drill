@@ -17,7 +17,7 @@ function active(){return run.phase==='mine'||run.phase==='boss'}
 function launch(){
   if(run.phase!=='ready'||pause)return;
   if(practice){enterBoss();return}
-  run.phase='mine';comms.start();
+  run.phase='mine';
   soundtrack.begin(false);
   if(formations.moving)announce(formations.label,1500);
   else if($('syncTrack').checked)announce(state.fireMode==='grid'?'Each beat fires your weapon':'Drum hits add extra shots',2100);
@@ -32,10 +32,9 @@ function enterBoss(){
   run.phase='boss';run.time=0;run.motion=0;run.drones=[];run.attack=1.55;run.volley=0;
   run.lanes=[];run.projectiles=[];run.fire=[];
   gains=[];sparks=[];rings=[];
-  const encounter=comms.fights[state.sector];
-  run.boss={sector:state.sector,name:encounter?.[0]||bosses[kind],short:encounter?.[1]||bosses[kind],kind,hp,max:hp,metal:state.sector===1,damageTicks:0,phase:0,kick:0,snare:0,flash:0,waves:[],nextAttack:1,x:W/2,y:-.16,width:[240,252,276][kind],hit:0};
+  run.boss={sector:state.sector,name:bosses[kind],short:bosses[kind],kind,hp,max:hp,metal:state.sector===1,damageTicks:0,phase:0,kick:0,snare:0,flash:0,waves:[],nextAttack:1,x:W/2,y:-.16,width:[240,252,276][kind],hit:0};
   if(run.boss.metal){
-    enableSound(true);reboot.load();
+    enableSound(true);
     const phase=practice&&new URLSearchParams(location.search).get('phase');
     if(phase==='2')run.boss.hp=hp*.1+1;
     if(phase==='finale'){run.boss.hp=1;run.boss.missiles=true;run.boss.nextHunter=1}
@@ -45,13 +44,13 @@ function enterBoss(){
   hits=0;flash=0;
   if(!practice){
     tone(340,70,.72,.12,'triangle');
-    if(!encounter)announce(run.boss.name+' · Rapid fire',940);
+    announce(run.boss.name+' · Rapid fire',940);
   }
   updateUI();
 }
 function conclude(win){
   const encore=win&&run.boss?.metal;
-  if(encore)finale.start(run.boss);
+  if(encore){soundtrack.finishLoading();finale.start(run.boss)}
   else if(!win)soundtrack.stop();
   rhythm.clear();
   if(run.boss)run.boss.waves=[];
@@ -59,7 +58,6 @@ function conclude(win){
   run.fire=[];run.projectiles=[];run.lanes=[];
   if(win){
     run.carryMusic=soundtrack.playing;
-    if(run.boss.sector===100)document.querySelector('main').classList.add('signoff');
     const reward=practice?0:250*state.sector+50*run.life;
     state.coins+=reward;run.reward=reward;
     if(!practice){state.xp+=120*state.sector;levelUp();state.sector++;soundtrack.drawSector()}
@@ -76,7 +74,7 @@ function conclude(win){
   updateUI();save();
 }
 function resetFlight(){
-  comms.clear();$('debrief').hidden=true;document.querySelector('main').classList.remove('finished','signoff');
+  $('debrief').hidden=true;document.querySelector('main').classList.remove('finished');
   run=sortie();formations.reset();formations.update(0);specials.reset();pickups.reset();soundtrack.reset();rhythm.reset();keys.clear();pointer=null;desired=state.x=W/2;
   state.timer=0;
   hits=flash=0;gains=[];rings=[];sparks=[];
@@ -99,21 +97,23 @@ function finishScreen(){
   rhythm.result();
   if(practice){run.carryMusic=false;soundtrack.stop();$('dialog').showModal();return}
   if(win)run.warp=0;
-  comms.clear();
+
   const final=win&&b.sector===100;
-  text('outcome',final?'Earth saved  /  Campaign complete':win?b.name+' defeated':'Ship destroyed');
+  text('outcome',final?'100 sectors cleared':win?b.name+' defeated':'Ship destroyed');
   const stats=rhythm.stats;
   text('flightStats',(win?'+'+fmt(run.reward)+' coins':b?Math.ceil(100*b.hp/b.max)+'% enemy hull':'Sector '+state.sector)
     +'  ·  '+fmt(stats.points)+' pts  ·  '+stats.kills+' drones  ·  '+stats.shots+' volleys  ·  '+stats.pickups+' pickups');
   $('flightDock').hidden=!win;
-  text('nextFlight',final?'Encore ›':win?'Sector '+state.sector+' ›':'Retry ›');
+  text('nextFlight',win?'Star Map ›':'Retry ›');
   document.querySelector('main').classList.add('finished');
   $('debrief').hidden=false;
 }
 function leaveFlight(home){
   if($('debrief').hidden)return;
+  const won=run.phase==='win';
   resetFlight();
   if(home)titleMenu.show();
+  else if(won)starMap.open();
   else{pause=false;launch()}
 }
 function healthHUD(){
@@ -319,7 +319,7 @@ function stepCombat(dt){
   run.time+=dt;
   if(!active()){
     if(run.boss?.end)finale.step(run.boss.end,dt);
-    else if(run.time>(run.phase==='win'&&run.boss.sector===100?comms.endingTime+1.15:.8)&&!pause)finishScreen();
+    else if(run.time>.8&&!pause)finishScreen();
     return;
   }
   if(!run.boss){

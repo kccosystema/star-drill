@@ -320,7 +320,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('keyup',e=>keys.delete(e.code));
 window.addEventListener('blur',()=>keys.clear());
 window.addEventListener('pagehide',save);
-document.addEventListener('visibilitychange',()=>{last=performance.now();if(document.hidden){soundtrack.stop();save();if(active()&&!pause)modal(false)}else if(run.boss?.end&&!pause)soundtrack.play()});
+document.addEventListener('visibilitychange',()=>{last=performance.now();if(document.hidden){soundtrack.stop();save();if(active()&&!pause)modal(false)}else if(run.carryMusic)soundtrack.play()});
 
 // A deterministic strata map means returning pilots see the same mine.
 const palette=[
@@ -600,7 +600,75 @@ function cockpit(t){
   }
   drawShip(g,100,98,138,state.hull,t,false,state.mods[0]);
 }
+// Draw victory flight independently of the paused combat simulation.
+const warpStars=Array.from({length:460},(_,i)=>{
+  const a=hash(i,44)*Math.PI*2;
+  return {x:Math.cos(a),y:Math.sin(a),phase:hash(i,23),speed:.46+hash(i,93)*.37,
+    size:.4+hash(i,61)**3*2.3,color:['#9affff','#5daaff','#a781ff','#ffffff','#4388ff'][i%5]};
+});
+function hyperspeed(){
+  const t=reduceMotion?0:run.warp;
+  const lift=reduceMotion?1:1-(1-Math.min(1,t/1.15))**3;
+  const beat=reduceMotion?0:soundtrack.warpPulse();
+  const span=Math.min(W,H),reach=Math.hypot(W,H)*.74;
+  const wide=clamp((W/H-.64)*1.45,0,1);
+  const x=W/2+span*.036*Math.sin(t*.96),y=H*(.33-.18*wide)+span*.015*Math.sin(t*1.41);
+  ctx.save();
+  ctx.globalAlpha=lift;
+  ctx.fillStyle='#03041b';ctx.fillRect(0,0,W,H);
+  ctx.globalCompositeOperation='lighter';
+  halo(ctx,x,y,reach*.74,'#331876ba');
+  halo(ctx,x,y,span*.5,'#134ce6a0');
+  halo(ctx,x,y,span*(.21+.035*beat),'#10bdffcc');
+  // Project a constant stream of stars from depth, stretching nearer ones.
+  ctx.translate(x,y);
+  for(const star of warpStars){
+    const z=(star.phase+t*star.speed)%1;
+    const r=span*.025+reach*z**3.6;
+    const tail=r*(1-(.14+.39*z+beat*.07)*lift);
+    const dx=star.x*r,dy=star.y*r;
+    if(Math.abs(dx)>.99*W||Math.abs(dy)>1.25*H)continue;
+    ctx.lineWidth=star.size*(.26+z*z);
+    ctx.strokeStyle=star.color;ctx.globalAlpha=lift*(.1+.82*z*z);
+    ctx.beginPath();ctx.moveTo(star.x*tail,star.y*tail);ctx.lineTo(dx,dy);ctx.stroke();
+  }
+  for(let i=0;i<4;i++){
+    const p=(t*.52+i/4)%1,r=span*(.045+.88*p**3);
+    ctx.globalAlpha=lift*(1-p)*(.38+beat*.24);
+    ctx.strokeStyle=i%2?'#65eaff':'#b398ff';
+    ctx.lineWidth=1+3*p;
+    for(let j=0;j<6;j++){
+      const start=j*Math.PI/3+i*1.4+t*.27;
+      ctx.beginPath();ctx.arc(0,0,r,start,start+.78);ctx.stroke();
+    }
+  }
+  ctx.globalAlpha=lift;
+  halo(ctx,0,0,span*(.115+.025*beat),'#abffff');
+  ctx.scale(1,.045);halo(ctx,0,0,span*.44,'#4adaff');ctx.scale(1,1/.045);
+  ctx.translate(-x,-y);
+  const size=Math.min(119+tier()*9,H*.176);
+  const sx=state.x+(W/2-state.x)*lift+span*.049*Math.sin(t*1.57);
+  const sy=shipY+(H*(.555-.175*wide)-shipY)*lift+span*.012*Math.sin(t*2.3);
+  ctx.translate(sx,sy);ctx.rotate(.06*Math.sin(t*1.57));
+  halo(ctx,0,0,size*1.14,'#108cffb0');
+  for(const side of (state.hull?[0,-1,1]:[0])){
+    const len=size*(side ? .85 : 1.62)*(1+.08*Math.sin(t*27)+beat*.16);
+    const px=side*size*.235,py=size*.37;
+    const flame=ctx.createLinearGradient(px,py,px,py+len);
+    flame.addColorStop(0,'#dcffff');flame.addColorStop(.24,'#21ccff');flame.addColorStop(1,'#513bff00');
+    const w=size*(side ? .048 : .096);
+    ctx.fillStyle=flame;ctx.beginPath();ctx.moveTo(px-w,py);ctx.lineTo(px+w,py);
+    ctx.lineTo(px+side*len*.055,py+len);ctx.fill();
+  }
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+  drawShip(ctx,0,0,size,state.hull,t,true,state.mods[0]);
+  ctx.restore();
+}
 function render(){
+  if(run.warp!==undefined){
+    if(!reduceMotion&&run.warp<1.15)sky(0);
+    hyperspeed();return;
+  }
   const t=reduceMotion?0:elapsed;
   sky(t);
   const b=run.boss;
@@ -675,7 +743,10 @@ armory.bind();
 let last=performance.now();
 function frame(now){
   const dt=Math.max(0,Math.min((now-last)/1000,.1));last=now;
-  if(!pause&&!document.hidden){
+  if(run.warp!==undefined&&!document.hidden&&!reduceMotion&&!$('dock').open){
+    run.warp+=dt;
+    render();
+  }else if(!pause&&!document.hidden){
     // Substep long frames so a projectile cannot cross the hitbox in one update.
     const steps=Math.max(1,Math.ceil(dt*60));
     for(let k=0;k<steps&&!pause;k++)tick(dt/steps);

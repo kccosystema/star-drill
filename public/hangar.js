@@ -55,6 +55,7 @@ const dock=(()=>{
   function open(){
     if(panel.open||active())return;
     post=run.phase==='win';
+    if(post){run.carryMusic=false;soundtrack.stop()}
     $('dockHome').hidden=!post;
     pause=true;keys.clear();pointer=null;tab=0;
     text('dockLog',dockDemo?'Practice • Test coins':post?run.boss.name+' defeated  +'+fmt(run.reward):'Sector '+state.sector);

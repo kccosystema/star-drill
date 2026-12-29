@@ -613,3 +613,10 @@ main.signoff #sectorHUD+.stage #transmission{top:15%;left:50%;width:min(95%,460p
  #arrival .signalText{font-size:15px;min-height:8em}
  #signalArt{width:78%}
 }
+
+@media(orientation:landscape) and (max-height:560px){
+ .finished #debrief{gap:5px;padding:30px 12px calc(10px + env(safe-area-inset-bottom))}
+ .finished #outcome{font-size:19px}
+ .finished #flightStats{font-size:13px}
+ .finished #debrief button{min-height:42px;font-size:14px}
+}

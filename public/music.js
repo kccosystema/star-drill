@@ -228,7 +228,7 @@ const soundtrack=(()=>{
   }
   function play(){
     if(run.boss?.scene)return;
-    if(session&&(active()||run.boss?.end)&&!voice&&!waiting)start(session,false);
+    if(session&&(active()||run.carryMusic)&&!voice&&!waiting)start(session,false);
   }
   function labels(){
     const song=practice?bossSong():normal();
@@ -460,6 +460,14 @@ const soundtrack=(()=>{
     const song=tracks[id];
     start({song,start:0,at:song.events[12][0]/1000},true);
   }
-  return {equip,listen,normal,bind,begin,play,stop,reset,labels,duration,ammo,drawSector,clock,readTime,sectionTime,
+  function warpPulse(){
+    if(!voice||!running())return 0;
+    const kicks=voice.cue.song.drums?.[0];
+    if(!kicks)return 0;
+    const ms=readTime()*1000;
+    const i=percussion.upper(kicks,ms)-1;
+    return i<0?0:Math.max(0,1-(ms-kicks[i])/180);
+  }
+  return {warpPulse,equip,listen,normal,bind,begin,play,stop,reset,labels,duration,ammo,drawSector,clock,readTime,sectionTime,
     get loopLength(){return voice?.media?media.duration:voice?.node.loopEnd},get pulse(){return pulse},get playing(){return !!voice&&running()},get waiting(){return waiting}};
 })();

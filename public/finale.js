@@ -65,7 +65,7 @@ const finale=(()=>{
       const cue=f.cues[f.next++];
       if(f.t-cue.at<.12)boom(cue.core);
     }
-    if(f.t>=f.peak+1.86){soundtrack.stop();finishScreen()}
+    if(f.t>=f.peak+1.86)finishScreen();
   }
   function burst(c,i,t){
     const life=c.core?1.82:.77,u=(t-c.at)/life;

@@ -52,12 +52,13 @@ function enterBoss(){
 function conclude(win){
   const encore=win&&run.boss?.metal;
   if(encore)finale.start(run.boss);
-  else soundtrack.stop();
+  else if(!win)soundtrack.stop();
   rhythm.clear();
   if(run.boss)run.boss.waves=[];
   run.phase=win?'win':'loss';run.time=0;
   run.fire=[];run.projectiles=[];run.lanes=[];
   if(win){
+    run.carryMusic=soundtrack.playing;
     if(run.boss.sector===100)document.querySelector('main').classList.add('signoff');
     const reward=practice?0:250*state.sector+50*run.life;
     state.coins+=reward;run.reward=reward;
@@ -96,7 +97,8 @@ function finishScreen(){
     (b?b.name+' had '+Math.ceil(100*b.hp/b.max)+'% health left.':'Dodge the red shots as they fall.')+' Your upgrades and coins are safe.';
   text('saveStatus',practice?'Practice complete. Your campaign is unchanged.':result);
   rhythm.result();
-  if(practice){$('dialog').showModal();return}
+  if(practice){run.carryMusic=false;soundtrack.stop();$('dialog').showModal();return}
+  if(win)run.warp=0;
   comms.clear();
   const final=win&&b.sector===100;
   text('outcome',final?'Earth saved  /  Campaign complete':win?b.name+' defeated':'Ship destroyed');

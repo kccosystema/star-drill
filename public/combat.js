@@ -17,7 +17,7 @@ function active(){return run.phase==='mine'||run.phase==='boss'}
 function launch(){
   if(run.phase!=='ready'||pause)return;
   if(practice){enterBoss();return}
-  run.phase='mine';
+  run.phase='mine';comms.start();
   soundtrack.begin(false);
   if(formations.moving)announce(formations.label,1500);
   else if($('syncTrack').checked)announce(state.fireMode==='grid'?'Each beat fires your weapon':'Drum hits add extra shots',2100);
@@ -32,7 +32,8 @@ function enterBoss(){
   run.phase='boss';run.time=0;run.motion=0;run.drones=[];run.attack=1.55;run.volley=0;
   run.lanes=[];run.projectiles=[];run.fire=[];
   gains=[];sparks=[];rings=[];
-  run.boss={kind,hp,max:hp,metal:state.sector===1,damageTicks:0,phase:0,kick:0,snare:0,flash:0,waves:[],nextAttack:1,x:W/2,y:-.16,width:[240,252,276][kind],hit:0};
+  const encounter=comms.fights[state.sector];
+  run.boss={sector:state.sector,name:encounter?.[0]||bosses[kind],short:encounter?.[1]||bosses[kind],kind,hp,max:hp,metal:state.sector===1,damageTicks:0,phase:0,kick:0,snare:0,flash:0,waves:[],nextAttack:1,x:W/2,y:-.16,width:[240,252,276][kind],hit:0};
   if(run.boss.metal){
     enableSound(true);reboot.load();
     const phase=practice&&new URLSearchParams(location.search).get('phase');
@@ -44,7 +45,7 @@ function enterBoss(){
   hits=0;flash=0;
   if(!practice){
     tone(340,70,.72,.12,'triangle');
-    announce(bosses[kind]+' · Rapid fire',940);
+    if(!encounter)announce(run.boss.name+' · Rapid fire',940);
   }
   updateUI();
 }
@@ -57,6 +58,7 @@ function conclude(win){
   run.phase=win?'win':'loss';run.time=0;
   run.fire=[];run.projectiles=[];run.lanes=[];
   if(win){
+    if(run.boss.sector===100)document.querySelector('main').classList.add('signoff');
     const reward=practice?0:250*state.sector+50*run.life;
     state.coins+=reward;run.reward=reward;
     if(!practice){state.xp+=120*state.sector;levelUp();state.sector++;soundtrack.drawSector()}
@@ -73,6 +75,7 @@ function conclude(win){
   updateUI();save();
 }
 function resetFlight(){
+  comms.clear();$('debrief').hidden=true;document.querySelector('main').classList.remove('finished','signoff');
   run=sortie();formations.reset();formations.update(0);specials.reset();pickups.reset();soundtrack.reset();rhythm.reset();keys.clear();pointer=null;desired=state.x=W/2;
   state.timer=0;
   hits=flash=0;gains=[];rings=[];sparks=[];
@@ -89,22 +92,37 @@ function finishScreen(){
   $('reset').hidden=true;
   text('resume',practice?'Fight Scorch again':(win?'Next sector':'Retry sector')+'  '+String(state.sector).padStart(2,'0'));
   const b=run.boss;
-  const result=win?bosses[b.kind]+' defeated! +'+fmt(run.reward)+' bonus coins.':
-    (b?bosses[b.kind]+' had '+Math.ceil(100*b.hp/b.max)+'% health left.':'Dodge the red shots as they fall.')+' Your upgrades and coins are safe.';
+  const result=win?b.name+' defeated! +'+fmt(run.reward)+' bonus coins.':
+    (b?b.name+' had '+Math.ceil(100*b.hp/b.max)+'% health left.':'Dodge the red shots as they fall.')+' Your upgrades and coins are safe.';
   text('saveStatus',practice?'Practice complete. Your campaign is unchanged.':result);
   rhythm.result();
-  $('dialog').showModal();
-  if(win&&!practice)cinema.open(true);
+  if(practice){$('dialog').showModal();return}
+  comms.clear();
+  const final=win&&b.sector===100;
+  text('outcome',final?'Earth saved  /  Campaign complete':win?b.name+' defeated':'Ship destroyed');
+  const stats=rhythm.stats;
+  text('flightStats',(win?'+'+fmt(run.reward)+' coins':b?Math.ceil(100*b.hp/b.max)+'% enemy hull':'Sector '+state.sector)
+    +'  ·  '+fmt(stats.points)+' pts  ·  '+stats.kills+' drones  ·  '+stats.shots+' volleys  ·  '+stats.pickups+' pickups');
+  $('flightDock').hidden=!win;
+  text('nextFlight',final?'Encore ›':win?'Sector '+state.sector+' ›':'Retry ›');
+  document.querySelector('main').classList.add('finished');
+  $('debrief').hidden=false;
+}
+function leaveFlight(home){
+  if($('debrief').hidden)return;
+  resetFlight();
+  if(home)titleMenu.show();
+  else{pause=false;launch()}
 }
 function healthHUD(){
   const b=run.boss;
   const remaining=b?Math.ceil(100*b.hp/b.max):Math.ceil(run.secs-run.time);
   const track=$('distance').parentElement;
   track.setAttribute('role','progressbar');
-  track.setAttribute('aria-label',b?bosses[b.kind]+' health':'Mining time remaining');
+  track.setAttribute('aria-label',b?b.name+' health':'Mining time remaining');
   track.setAttribute('aria-valuemax',b?b.max:run.secs);
   track.setAttribute('aria-valuenow',b?Math.ceil(b.hp):Math.max(0,remaining));
-  text('sector',b?bosses[b.kind]:'Sector '+String(state.sector).padStart(2,'0'));
+  text('sector',b?b.short:'Sector '+String(state.sector).padStart(2,'0'));
   text('remaining',Math.max(0,remaining)+(b?'%':'s'));
   $('sectorHUD').classList.toggle('inBattle',!!b);
   $('distance').style.setProperty('--remaining',clamp(b?b.hp/b.max:1-run.time/run.secs,0,1));
@@ -299,7 +317,7 @@ function stepCombat(dt){
   run.time+=dt;
   if(!active()){
     if(run.boss?.end)finale.step(run.boss.end,dt);
-    else if(run.time>.8&&!pause)finishScreen();
+    else if(run.time>(run.phase==='win'&&run.boss.sector===100?comms.endingTime+1.15:.8)&&!pause)finishScreen();
     return;
   }
   if(!run.boss){

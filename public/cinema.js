@@ -3,7 +3,7 @@ const cinema=(()=>{
  const screen=$('cinema'),canvas=$('movie'),g=canvas.getContext('2d');
  const ink='#0c0929',white='#fff8de',gold='#ffbe37',red='#ff496c',mint='#49ffde',blue='#519bff',violet='#9b61ee';
  const colors=['#313f98','#822974','#124b85','#723092','#005f81','#353571','#73385a','#225dae','#3d3184','#813949','#175871','#473284'];
- let number=1,frame=0,elapsedMs=0,lastTime=0,shot=-1,playing=false,story,chapter;
+ let number=1,frame=0,elapsedMs=0,lastTime=0,shot=-1,live=false,story,chapter;
  function box(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
  function disk(x,y,r,c){
    for(let i=-r;i<=r;i++){const w=Math.round(Math.sqrt(r*r-i*i));box(x-w,y+i,w*2+1,1,c)}
@@ -166,16 +166,6 @@ const cinema=(()=>{
    }
    const enter=reduceMotion?1:Math.min(1,u*3.6);
    const ease=1-(1-enter)**3;
-   if(!number&&shot===2){
-     // Let the two hemispheres drift away from the pole.
-     const split=reduceMotion?1:clamp((u-.25)*2,0,1);
-     for(const d of [-1,1]){
-       g.save();g.translate(120+d*split*48,62+split*9);
-       g.rotate(d*split*.55);g.scale(1.7,1.7);
-       g.beginPath();g.rect(0,-40,45*d,80);g.clip();actor('planet',t,u);g.restore();
-     }
-     for(let i=0;i<19;i++)box(120+split*(hash(i,2)-.5)*150,60+split*(hash(i,3)-.5)*120,3,3,i%2?gold:mint);
-   }
    if(!number&&shot===11){
      for(let i=0;i<4;i++)for(let j=0;j<8;j++){
        if(i<2&&t>1+i*.65&&(j===3||j===4))continue;
@@ -187,8 +177,8 @@ const cinema=(()=>{
    const zoom=1.23+.1*Math.sin(t*.85);
    g.scale(zoom,zoom);actor(story[shot].actor,t,reduceMotion ? .9 : u);g.restore();
    if(!number){
-     if(shot===1||shot===5)for(const d of [-1,1]){
-       g.save();g.translate(120+d*(65+t*3),85-t*9);g.scale(.62,.62);actor(shot===1?(d===1?'lux':'dj'):'ufo',t,u);g.restore();
+     if(shot===6||shot===9)for(const d of [-1,1]){
+       g.save();g.translate(120+d*(65+t*3),85-t*9);g.scale(.62,.62);actor(shot===9?(d===1?'venom':'siren'):'ufo',t,u);g.restore();
      }
      if(shot===9||shot===10)for(let i=0;i<24;i++){
        const h=3+Math.abs(Math.sin(t*5+i*.5))*13;
@@ -200,41 +190,43 @@ const cinema=(()=>{
    }
    if(!reduceMotion&&u<.09)box(0,0,240*(1-u/.09),144,'#080720');
  }
- const intro=[
-   ['planet','Eight hundred years ago, Planet Velvet sold out its last show.'],
-   ['vega','Vega Mortis and the Dead Hots took the stage.'],
-   ['pole','On the first spin, their dance pole cracked the planet in half.'],
-   ['disc','Everyone died. The record kept spinning.'],
-   ['lux','By the second chorus, the alien strippers were dancing again.'],
-   ['ufo','Eight centuries later, the zombies need a new home.'],
-   ['earth','Vega picked Earth. “Great night life. Very sturdy core.”'],
-   ['jar','Her plan? Steal every coin on Earth. Count each tip as a vote.'],
-   ['vega','“By sunrise, I’ll be queen. And the whole planet will spin for me.”'],
-   ['general','General Mayhem calls from Mission Control. “Pilot, please tell me you’re awake.”'],
-   ['note','Your mining ship can turn their music into ammunition.'],
-   ['ship','Drill through the blockade. Beat the bosses. Save Earth before sunrise.']
- ].map(([actor,caption])=>({actor,caption,duration:Math.max(3200,caption.length*75)}));
- function opening(){
-   playing=true;
-   $('filmNav').hidden=true;
-   $('fastForward').hidden=false;
-   text('leaveFilm','Skip intro');
-   text('filmTitle','Dead Air');
-   screen.showModal();seek(0);
+ // Campaign playback lives in the flight stage. The log is for manual replays.
+ function opening(auto=false){
+   live=auto===true;
+   if(live){
+     $('arrival').hidden=false;
+     $('signalArt').append(canvas);
+     document.querySelector('main').classList.add('receiving');
+   }else{
+     $('filmNav').hidden=true;$('fastForward').hidden=false;
+     text('leaveFilm','Close');screen.showModal();
+   }
+   seek(0);
  }
+ function launchFromIntro(){
+   if(!live)return;
+   cancelAnimationFrame(frame);live=false;
+   screen.insertBefore(canvas,screen.querySelector('.filmTrack'));
+   $('arrival').hidden=true;
+   document.querySelector('main').classList.remove('receiving');
+   training.afterIntro();
+ }
+ $('skipArrival').onclick=launchFromIntro;
  $('fastForward').onclick=()=>{
    elapsedMs=story.slice(0,shot+1).reduce((sum,s)=>sum+s.duration,0);
    lastTime=performance.now();
  };
  function advance(now){
-   if(!screen.open)return;
+   if(!live&&!screen.open)return;
    if(!document.hidden)elapsedMs+=Math.min(80,now-lastTime);
    lastTime=now;
    let index=0,local=elapsedMs;
    while(index<story.length-1&&local>=story[index].duration)local-=story[index++].duration;
    const u=local/story[index].duration;
    if(index!==shot){
-     shot=index;text('subtitle',story[shot].caption);
+     shot=index;
+     text(live?'speaker':'filmTitle',story[shot].speaker);
+     text(live?'lineText':'subtitle',story[shot].caption);
      if(!number){
        text('filmNo','Prologue  /  '+(shot+1)+' of '+story.length);
        text('fastForward',shot===story.length-1?'Continue ›':'Next ›');
@@ -243,9 +235,10 @@ const cinema=(()=>{
      tone(f*(shot?1.5:1),f*2,.22,.055,'triangle');
    }
    draw(Math.min(1,u));
-   $('reel').style.transform='scaleX('+Math.min(1,(shot+u)/story.length)+')';
+   $(live?'signalProgress':'reel').style.transform='scaleX('+Math.min(1,(shot+u)/story.length)+')';
    if(u>=1){
-     if(playing)screen.close();
+     if(live)launchFromIntro();
+     else if(!number)screen.close();
      else text('rewind','↻ Replay');
      return;
    }
@@ -254,41 +247,47 @@ const cinema=(()=>{
  function seek(n){
    cancelAnimationFrame(frame);
    number=n;chapter=Math.floor((n-1)/10);
-   const post=['vega','lux','dj','disc','pole','ufo'];
-   const next=post[(n-1-episodes.length)%post.length];
-   story=n===0?intro:episodes[n-1]||[
-    {actor:next,caption:'Tour stop '+(n-episodes.length)+'. The Dead Hots sell out again.'},
-    {actor:'ship',caption:'Next gig in Sector '+(n+1)+'. Bring your own gravity.'}
-   ];
-   if(n){
-   story.forEach(s=>s.duration=Math.max(3200,s.caption.length*76));
-   text('filmTitle',chapters[chapter]||'Back on tour');
-   text('filmNo','Flight log  /  '+String(n).padStart(3,'0'));
-   }
+   story=(n?comms.log(n):comms.opening).map(l=>({...l,duration:l.duration*1000}));
+   if(n)text('filmNo','Flight log  /  '+String(n).padStart(3,'0'));
    text('rewind','↻ Restart');
    $('prevFilm').disabled=n<=1;
    $('nextFilm').disabled=n>=state.sector-1;
    shot=-1;elapsedMs=0;lastTime=performance.now();
    advance(lastTime);
  }
- function open(auto=false){
+ function open(){
    if(screen.open||state.sector<2)return;
-   playing=auto;
-   $('filmHome').hidden=!auto;
-   $('filmNav').hidden=auto;
-   text('leaveFilm',auto?'Skip ›':'Close');
+   $('filmNav').hidden=false;
+   text('leaveFilm','Close');
    screen.showModal();seek(state.sector-1);
  }
- $('filmHome').onclick=()=>{
-   playing=false;screen.close();$('dialog').close('title');
- };
  $('leaveFilm').onclick=()=>screen.close();
  $('prevFilm').onclick=()=>seek(number-1);
  $('nextFilm').onclick=()=>seek(number+1);
  $('rewind').onclick=()=>seek(number);
  $('archive').onclick=$('replayFilm').onclick=()=>open();
- screen.onclose=()=>{cancelAnimationFrame(frame);$('filmHome').hidden=true;$('fastForward').hidden=true;
-   if(!number)training.afterIntro();
-   else if(playing&&run.phase==='win'&&!practice)dock.open()};
- return {open,opening};
+ screen.onclose=()=>{cancelAnimationFrame(frame);$('fastForward').hidden=true};
+ // Keep the final exchange on the live starfield. The broken signal
+ // clears to reveal Earth as Viper replies.
+ function signoff(t){
+   const age=t-.8;
+   if(age<0)return;
+   const earth=age>=comms.fadeAt,local=earth?age-comms.fadeAt:age;
+   const clock=reduceMotion?0:local;
+   const size=Math.min(W*.68,H*.39),x=W/2,y=H*.51;
+   g.clearRect(0,0,240,144);
+   g.save();g.translate(120,72);g.scale(1.55,1.55);
+   actor(earth?'earth':'vega',clock,.8);g.restore();
+   ctx.save();ctx.imageSmoothingEnabled=false;
+   ctx.globalAlpha=reduceMotion?1:Math.min(1,local*3);
+   halo(ctx,x,y,size*.68,earth?'#2889ff77':'#db42a244');
+   const breakup=earth||reduceMotion?0:clamp((age-comms.fadeAt+.8)/.8,0,1);
+   for(let i=0;i<144;i+=6){
+     const dx=(hash(i,4)-.5)*size*breakup;
+     ctx.globalAlpha=(1-breakup)*(reduceMotion?1:Math.min(1,local*3));
+     ctx.drawImage(canvas,48,i,144,6,x-size/2+dx,y-size/2+i*size/144,size,size/24+.5);
+   }
+   ctx.restore();
+ }
+ return {open,opening,signoff};
 })();

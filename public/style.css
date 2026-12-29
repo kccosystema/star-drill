@@ -533,12 +533,6 @@ body.booting main{visibility:hidden}
 #dockExit #undock{margin:0}
 #dockHome{flex:0 0 44%}
 #dockHome:not([hidden])+#undock:after{content:' ›';margin-left:.5em}
-#cinema .filmHead:has(#filmHome:not([hidden])){gap:.4em;padding:8px 10px}
-#cinema #filmHome{margin-left:auto;color:#b8ddff}
-@media(max-width:430px),(max-height:530px) and (orientation:landscape){
- #cinema .filmHead:has(#filmHome:not([hidden])) #filmNo{font-size:11px;letter-spacing:.06em}
- #cinema .filmHead:has(#filmHome:not([hidden])) button{padding:0 9px;font-size:13px;white-space:nowrap}
-}
 
 #djBooth{display:flex;align-items:center;gap:12px;padding:9px 10px;border:1px solid #574281;border-radius:13px;background:linear-gradient(115deg,#39205a,#15142f);min-height:86px}
 #djFace{width:62px;height:62px;image-rendering:pixelated}
@@ -560,3 +554,62 @@ body.booting main{visibility:hidden}
 #launchTrack{display:block;color:var(--cyan);font:700 1.1em Space;letter-spacing:.04em;margin-top:.4em;text-align:center;max-width:65vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .titleStatus{margin-bottom:1.5em}
 .choose{padding:0 7px;font-size:12px;min-height:40px}
+
+/* The live feed and captions share the stage with the ship. */
+.receiving :is(header,.stats,#sectorHUD,#equipment,#openArsenal,#hint,#actions,#hangar),
+.finished :is(header,.stats,#sectorHUD,#equipment,#actions,#hangar){visibility:hidden}
+#arrival{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;justify-content:center;
+ background:linear-gradient(#070722bc,#110b37a8 38%,#080820 85%),url(sky.png) center/cover;isolation:isolate}
+.signalHead,.signalText{width:min(100%,600px);align-self:center;padding-inline:6%}
+.signalHead{display:flex;align-items:center;justify-content:space-between;color:var(--cyan);font:700 clamp(11px,3.4vw,15px) Oxanium;letter-spacing:.12em;padding-block:10px}
+#skipArrival{min-height:44px;font:700 14px Space;letter-spacing:0;color:#fff}
+#signalArt{width:min(100%,740px);align-self:center;position:relative}
+#signalArt:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(#0b08231c 0 1px,transparent 1px 4px);pointer-events:none}
+#arrival #movie{width:100%;mask-image:linear-gradient(transparent,#000 14% 84%,transparent)}
+.signalText{padding-top:1.2em;min-height:11em;font:700 clamp(16px,4.8vw,22px)/1.4 Space}
+#speaker,#callSign{display:block;font:700 .8em Oxanium;color:#ff97cf;text-transform:uppercase;letter-spacing:.12em;margin-bottom:.36em}
+#speaker:before,#callSign:before{content:'▂▅▇▃ ';font-size:.88em}
+#signalProgress{width:88%;align-self:center;height:3px;background:var(--cyan);transform-origin:left;box-shadow:0 0 12px #39e8ff}
+#transmission{position:absolute;top:54px;left:50%;transform:translateX(-50%);width:min(92%,430px);padding:8px 14px;z-index:2;
+ pointer-events:none;text-align:center;font:700 clamp(14px,3.9vw,17px)/1.28 Space;letter-spacing:.005em;color:white;
+ background:linear-gradient(90deg,transparent,#080720ec 9% 91%,transparent);text-shadow:0 1px 3px #000}
+#callSign{margin-bottom:2px}
+#transmission[data-channel=pilot] #callSign{color:var(--cyan)}
+#transmission[data-channel=base] #callSign{color:var(--gold)}
+.stage:has(#transmission:not([hidden])) #notice{top:40%;font-size:13px}
+#debrief{position:absolute;bottom:0;left:0;right:0;z-index:5;display:grid;text-align:center;gap:10px;
+ padding:65px 12px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#08091ef7 32%);color:#d3dafa;font:700 14px/1.45 Oxanium}
+#outcome{color:var(--gold);font:clamp(18px,5vw,25px) Russo}
+#debrief div{display:flex;gap:7px;justify-content:center}
+#debrief button{padding:0 12px;min-height:46px;border-radius:11px;background:#25254e;color:white;border:1px solid #636391;font:700 clamp(12px,3.6vw,16px) Space}
+#debrief #nextFlight{background:var(--mint);color:#091629;border-color:white}
+@media(max-width:790px),(max-height:560px) and (max-width:1100px),(pointer:coarse) and (max-width:1100px){
+ #transmission{top:calc(var(--top) + 51px);left:calc(50% + 15px);width:min(100% - 70px,460px)}
+ #sectorHUD.inBattle+.stage #transmission{top:calc(var(--top) + 91px);left:50%;width:min(96%,460px)}
+ #debrief{padding-bottom:calc(32px + var(--bottom))}
+}
+@media(max-height:580px) and (orientation:landscape){
+ #arrival{display:grid;grid-template-columns:48% 52%;grid-template-rows:1fr 2fr 1fr;align-items:center}
+ #signalArt{grid-column:1;grid-row:1/4}
+ .signalText{min-height:0;align-self:start;padding-top:.5em;font-size:16px}
+ #signalProgress{margin:auto}
+ #sectorHUD.inBattle+.stage #transmission,#transmission{top:calc(var(--top) + 42px);font-size:13px}
+}
+@media(max-height:525px) and (orientation:portrait){
+ .signalText{min-height:8em;font-size:15px}
+ #signalArt{width:54vw}
+}
+@media(prefers-reduced-motion:no-preference){
+ #arrival,#debrief,#transmission{animation:onAir .28s ease-out}
+ @keyframes onAir{from{opacity:0}to{opacity:1}}
+}
+
+main.signoff :is(header,.stats,#sectorHUD,#equipment,#actions,#notice){visibility:hidden}
+main.signoff #sectorHUD+.stage #transmission{top:15%;left:50%;width:min(95%,460px);font-size:clamp(16px,4.7vw,21px)}
+@media(max-height:480px){
+ main.signoff #sectorHUD+.stage #transmission{top:2%;font-size:15px}
+}
+@media(min-width:1101px) and (max-height:800px){
+ #arrival .signalText{font-size:15px;min-height:8em}
+ #signalArt{width:78%}
+}

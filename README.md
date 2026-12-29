@@ -1,18 +1,20 @@
 # Star Drill
 
-A mobile rhythm shooter. Select a ship and song from The Dead Beat on the title screen, then tap Start Game. First-time pilots see the opening and flight school. Returning pilots launch into their saved sector. Drag to fly and dodge incoming fire. During mining, every beat fires one volley. The wall descends every eight beats, then six, then four. Catch a falling weapon to equip it for 11 seconds. Survive 40 beats to recover one heart.
+A mobile rhythm shooter. Select a ship and song from The Dead Beat on the title screen, then tap Start Game. First-time pilots see the opening and launch straight into flight. Flight school and opening replay are available from Pause. Returning pilots launch into their saved sector. Drag to fly and dodge incoming fire. During mining, every beat fires one volley. The wall descends every eight beats, then six, then four. Catch a falling weapon to equip it for 11 seconds. Survive 40 beats to recover one heart.
 
 On desktop, steer with A/D or the arrow keys, press Space for Overdrive, and press P to pause. DJ Decomposition’s shop offers 17 sector songs and three cosmetic ship choices. Equip a song or buy it with coins and upgrade to double or triple time without altering playback. Each sector starts with 45 seconds of mining. Boss fights end when the boss or pilot runs out of health. Scorch opens with Scorched Earth (All That Remains, Six). Starting in sector 2, bosses cycle through Venom Spit (Slipknot, Spit It Out), Hull Breach (Slipknot, Surfacing) and Last Call. These four recordings are exclusive to boss fights and their previews. All boss music loops. Open /?practice=scorch to test sector 1’s boss without changing campaign progress. The arsenal shows base shot counts for the mining phase. Custom audio stays on the player's device.
 
 Every new sector draws a free track from the entire sector catalog, excluding the last draw and the last equipped song. Retries and reloads keep the selection. The free draw grants no ownership. Buy a track once to equip it whenever you like through The Dead Beat. **Use free** restores that sector’s original draw. The next sector starts a new draw even if you selected a track manually.
 
-Choose **Title Screen** during a sector’s closing scene, in the post-boss Hangar, or on the results screen. Wins save the next sector and rewards immediately. Defeats keep the current sector. Leaving practice returns to the campaign title.
+## Campaign dialogue
 
-General Mayhem handles mission control and Dr. Rigormortis runs the weapons lab. Lady Venom, Siren and The Widow appear in the closing scenes for sectors 2–4.
+The script contains explicit adult comedy. The in-flight radio carries Viper-69’s chatter and exchanges with the opposing commanders every sixth sector through 96, plus the finale at 100. Existing ship designs and attack patterns are reused. The last sector ends with Queen Zombella’s final transmission and the option to continue in encore sectors. Use `/#intro` to replay the opening before launching your saved sector. Pause → Flight log replays completed sectors.
+
+Wins save the next sector and rewards immediately. Defeats keep the current sector. Choose **Title Screen** from the flight results or the Hangar. Leaving practice returns to the campaign title.
 
 ## Hangar
 
-Fook Mei opens the Hangar after each campaign boss and its story scene. Tap a part to buy a permanent upgrade with coins, or continue without spending. Reopen it from Pause before launching the next sector. The Systems tab shares the four original upgrade levels. All three ships share the new equipment.
+Select **Hangar** after a win to buy permanent upgrades from Fook Mei. The Systems tab shares the original upgrade levels. All three ships share equipment.
 
 - Hull plating adds up to two hearts and visible wing plates. Launch shields absorb up to two hits per sector.
 - Each capacitor level adds two seconds to weapon pickups, up to 19 seconds.

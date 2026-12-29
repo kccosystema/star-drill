@@ -108,13 +108,7 @@ const training=(()=>{
  }
  action.onclick=()=>step<4?begin(step+1):school.close();
  $('skipSchool').onclick=()=>school.close();
- school.onclose=()=>{
-   cancelAnimationFrame(frame);
-   if(first){
-     try{localStorage.setItem(flag,'1')}catch{}
-     first=false;pause=false;launch();
-   }
- };
+ school.onclose=()=>cancelAnimationFrame(frame);
  $('watchIntro').onclick=cinema.opening;
  $('train').onclick=open;
  function start(){
@@ -123,8 +117,12 @@ const training=(()=>{
    try{seen=localStorage.getItem(flag)==='1'}catch{}
    if(!seen||location.hash==='#intro'){
      if(location.hash==='#intro'&&location.protocol!=='file:')history.replaceState(null,'',location.pathname+location.search);
-     first=true;pause=true;cinema.opening();
+     first=true;pause=true;cinema.opening(true);
    }
  }
- return {start,afterIntro(){if(first)open()}};
+ return {start,afterIntro(){
+   if(!first)return;
+   try{localStorage.setItem(flag,'1')}catch{}
+   first=false;pause=false;launch();
+ }};
 })();

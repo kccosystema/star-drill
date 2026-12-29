@@ -74,6 +74,19 @@
         </div>
         <div id="loadingSong" hidden>Tuning in…</div>
         <div id="rhythmHUD" hidden><span id="combo">0×</span><span id="points">0</span><span id="rating"></span></div>
+        <div id="transmission" hidden aria-live="polite" aria-atomic="true">
+          <span id="callSign"></span><span id="speech"></span>
+        </div>
+        <section id="arrival" hidden aria-label="Opening transmission">
+          <div class="signalHead">ZOMBIRA &nbsp; / &nbsp; INTERCEPT <button id="skipArrival">Skip intro ›</button></div>
+          <div id="signalArt"></div>
+          <div class="signalText"><b id="speaker"></b><span id="lineText" aria-live="polite"></span></div>
+          <div id="signalProgress"></div>
+        </section>
+        <section id="debrief" hidden aria-label="Flight results">
+          <b id="outcome"></b><span id="flightStats"></span>
+          <div><button id="flightHome">Title Screen</button><button id="flightDock">Hangar</button><button id="nextFlight"></button></div>
+        </section>
         <div id="notice" role="status"></div>
       </div>
     </div>
@@ -116,7 +129,7 @@
     <button id="repairTrack" hidden><span>No music?</span><strong>Retry &amp; resume</strong></button>
     <button id="sfx"><span>Game sounds</span><strong>On</strong></button>
     <button id="full" hidden><span>Full screen</span><strong>Enter</strong></button>
-    <button id="watchIntro">Opening <strong>Dead Air</strong></button>
+    <button id="watchIntro">Opening <strong>Zombira</strong></button>
     <button id="train">Flight school <strong>Play tutorial</strong></button>
     <button id="archive" hidden>Flight log <strong>Replay story</strong></button>
     <button id="serviceDock" hidden>Hangar <strong>Ship &amp; weapons</strong></button>
@@ -191,7 +204,7 @@
   </div>
 </dialog>
 <dialog id="cinema" aria-labelledby="filmTitle">
-  <div class="filmHead"><span id="filmNo"></span><button id="filmHome" hidden>Title Screen</button><button id="leaveFilm">Skip ›</button></div>
+  <div class="filmHead"><span id="filmNo"></span><button id="leaveFilm">Skip ›</button></div>
   <h2 id="filmTitle"></h2>
   <canvas id="movie" width="240" height="144" aria-hidden="true"></canvas>
   <div class="filmTrack"><div id="reel"></div></div>

@@ -90,7 +90,7 @@ function enableSound(force=false){
   if(audio.state!=='running')audio.resume().catch(()=>{});
 }
 function tone(freq,end,duration,volume,type='sine',delay=0){
-  if(!audio || !state.sound || (pause&&!$('shopDialog').open&&!$('dock').open&&!$('cinema').open&&!$('school').open))return;
+  if(!audio || !state.sound || (pause&&!$('shopDialog').open&&!$('dock').open&&!$('cinema').open&&$('arrival').hidden&&!$('school').open))return;
   if(soundtrack.playing)volume*=.46;
   const osc=audio.createOscillator(), gain=audio.createGain(), time=audio.currentTime+delay;
   osc.type=type;
@@ -252,6 +252,9 @@ function modal(help){
   if(!$('dialog').open)$('dialog').showModal();
   $('dialog').scrollTop=0;
 }
+$('flightHome').onclick=()=>leaveFlight(true);
+$('nextFlight').onclick=()=>leaveFlight(false);
+$('flightDock').onclick=()=>dock.open();
 $('pause').onclick=()=>modal(false);
 $('help').onclick=()=>modal(true);
 $('resume').onclick=()=>$('dialog').dataset.mode==='guide'?modal(false):$('dialog').close();
@@ -481,6 +484,7 @@ function tick(dt){
   state.x+=clamp(desired-state.x,-dt*W*2.3,dt*W*2.3);
   if(run.phase==='ready')formations.update(dt);
   stepCombat(dt);
+  if(!pause)comms.update();
   const distance=Math.max(...state.front)-Math.min(5,H*.18/cell);
   if(!soundtrack.playing||!$('syncTrack').checked||!soundtrack.normal().bpm)state.scroll+=(Math.max(0,distance)-state.scroll)*(1-Math.exp(-dt*3.6));
   // Keep deep, boosted tunnels visible until the next descending row.
@@ -607,7 +611,7 @@ function render(){
       phase:t*1.5,kick:0,snare:0,hit:0,flash:0,waves:[]});
   }else if(!b){if(formations.moving)formations.draw(t);else wall(t)}
   else if(b.end)finale.draw(b);
-  else if(run.phase==='win')bossStage.nova(b);
+  else if(run.phase==='win'){bossStage.nova(b);if(b.sector===100)cinema.signoff(run.time)}
   else bossStage.stage(b);
   const shipSize=Math.min(86+tier()*10,H*.14);
   const sx=clamp(state.x,shipSize*.5,W-shipSize*.5),

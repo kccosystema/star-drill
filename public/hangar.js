@@ -7,7 +7,7 @@ const dock=(()=>{
     ['Capacitor',4,280,icons.bolt,n=>11+n*2+'s','Two extra seconds. Make that last burst count.'],
     ...weapons.map((w,i)=>[w.name,5,[300,350,400,450][i],arsenalArt[w.type],n=>100+15*n+'%',[
       'I focused your laser. Put it right through the next core.',
-      'New warheads. I signed one for Vega.',
+      'New warheads. I signed one for Zombella.',
       'Hotter plasma. Keep it away from my tool cart.',
       'That arc just reset every clock in the bay. Perfect.'
     ][i]]),
@@ -18,41 +18,11 @@ const dock=(()=>{
       'I adjusted the sorter. Every block pays an extra coin now.'
     ][i]])
   ];
-  const reports=[
-    'Scorch is scrap. I’m Fook Mei. That coffin over Vegas just requested landing clearance.',
-    'Vega wants my hangar for a dressing room? She can take a number.',
-    'Found the star on bay six. It’s broadcasting our coordinates.',
-    'I patched the fuel gauge. Lux owes me a left boot.',
-    'Control said to stop the show. I say we start with the speakers.',
-    'Pink streetlights, pink runway lights. I’m landing ships by ear.',
-    'Rigormortis sent me the plans. His bass cannon’s a subwoofer with a fuse.',
-    'Vega ate a volley? Let’s give her something harder to chew.',
-    'Lux slipped a frequency into that warning. I’m listening.',
-    'They drilled through the North Pole. My compass is pointing up.',
-    'The knob at the South Pole has a serial number. It’s one of ours.',
-    'Nine seconds to midnight. Again. I’ve already had six coffees.',
-    'Just towed a cruise ship out of bay three. No tip.',
-    'Houston’s offline. You’ve got me on comms.',
-    'A red screw? I’ve got a whole drawer of those.',
-    'Earth’s slowing down. Keep your landing gear up until it stops.',
-    'Vega’s arm came back on its own. Wish my tools did that.',
-    'That brass key was inside a screw? Let me scan it.',
-    'Lux vanished below the stage. The key just got warm.',
-    'Bolt your wallet down. The coins are floating.'
-  ];
-  const radio={
-    vega:'Vega’s back on the scanner. I’ve got a lock on her mic.',
-    lux:'Lux left a message in the bass track. I’m cleaning it up.',
-    earth:'Earth’s still on my radar. Let’s keep it that way.',
-    jar:'That jar is pulling at my spare parts. Spend those coins while you can.',
-    ship:'I pulled glitter out of your intake again. It’s starting to sing.',
-    pole:'I can feel that pole vibrating through the landing struts.',
-    dj:'The DJ’s using our distress channel. I’ll patch you through.',
-    radio:'I recorded the transmission. There’s a second voice underneath it.'
-  };
   function briefing(n){
-    const actor=episodes[n-1]?.at(-1)?.actor;
-    return reports[n-1]||radio[actor]||[
+    if(n===1)return 'Scorch is scrap. I’m Fook Mei. Let’s get you ready for the next wave.';
+    if(n===100)return 'Earth just called. The whole planet wants to buy you a drink.';
+    if(comms.fights[n])return comms.fights[n][1]+' left a dent in my runway. You get first pick of the salvage.';
+    return [
       'Your flight recorder just asked for an encore. I pulled its battery.',
       'There’s a heartbeat in the wreckage. I’m sealing the salvage bay.',
       'I traced the signal to the next sector. Take a look at your loadout.',
@@ -87,8 +57,8 @@ const dock=(()=>{
     post=run.phase==='win';
     $('dockHome').hidden=!post;
     pause=true;keys.clear();pointer=null;tab=0;
-    text('dockLog',dockDemo?'Practice • Test coins':post?bosses[run.boss.kind]+' defeated  +'+fmt(run.reward):'Sector '+state.sector);
-    text('undock',dockDemo?'Test against Scorch':post?'Sector '+String(state.sector).padStart(2,'0'):'Return to ship');
+    text('dockLog',dockDemo?'Practice • Test coins':post?run.boss.name+' defeated  +'+fmt(run.reward):'Sector '+state.sector);
+    text('undock',dockDemo?'Test against Scorch':post?(state.sector===101?'Encore':'Sector '+String(state.sector).padStart(2,'0')):'Return to ship');
     say(briefing(dockDemo?1:state.sector-1));
     fleet();paint();panel.showModal();panel.scrollTop=0;
   }
@@ -121,9 +91,8 @@ const dock=(()=>{
   panel.oncancel=()=>{panel.returnValue='back'};
   panel.onclose=()=>{
     if(post){
-      if(panel.returnValue==='title')$('dialog').close('title');
-      else if(panel.returnValue==='continue')$('dialog').close();
-      else $('visitDock').focus();
+      if(panel.returnValue==='back')$('flightDock').focus();
+      else leaveFlight(panel.returnValue==='title');
     }else{
       run.life=maxLife();run.shield=state.mods[1];updateUI();render();
       pause=$('dialog').open;

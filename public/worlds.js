@@ -1,6 +1,7 @@
 'use strict';
 const campaign={
   total:666,
+  moon:n=>n%6===5,
   major:n=>n%6===0,
   // Keep most of the climb smooth, with a permanent step after each system.
   difficulty:n=>.78*(n-1)/665+.22*Math.floor(n/60)/11,

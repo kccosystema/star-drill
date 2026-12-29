@@ -125,7 +125,7 @@ const soundtrack=(()=>{
     return loading;
   }
   function prime(){
-    const song=practice?bossSong():normal();
+    const song=practice||testBoss?bossSong():normal();
     for(const cached of cache.keys())if(cached!==song&&cached!==bossSong())cache.delete(cached);
     decoded(song).catch(()=>{});
   }
@@ -225,7 +225,7 @@ const soundtrack=(()=>{
     if(session&&(active()||run.carryMusic)&&!voice&&!waiting)start(session,false);
   }
   function labels(){
-    const song=practice?bossSong():normal();
+    const song=practice||testBoss?bossSong():normal();
     text('songLabel',song.name+(song.bpm?'  ·  '+Math.round(song.bpm)+' BPM':''));
     text('currentTrack',run.boss&&session?.boss?session.song.name:song.name);
     $('music').classList.add('hasSong');

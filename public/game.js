@@ -13,6 +13,15 @@ const initialFront=[0,0,1,1,0,0,0,1,1,2,2,3,4,4,3,3,2,1,1,0,0,1,1,1,0,0,1];
 // Practice is a separate, non-persistent flight, even on a returning player's device.
 const dockDemo=new URLSearchParams(location.search).get('practice')==='hangar';
 const practice=dockDemo||new URLSearchParams(location.search).get('practice')==='scorch';
+// Guide tests use real campaign rules, including the selected sector's music.
+const testParams=new URLSearchParams(location.search);
+const requested=testParams.get('test')||'';
+const testSector=!practice&&/^[1-9]\d{0,2}$/.test(requested)&&Number(requested)<=campaign.total?Number(requested):0;
+const testBoss=!!testSector&&testParams.get('fight')==='boss';
+function returnToGuide(){
+  soundtrack.stop();
+  location.replace('guide.html#s'+testSector);
+}
 const saveKey='stardrill-save-1';
 const startingState={
   mods:[0,0,0,0,0,0,0], coins:125, level:1, xp:0, mined:0, parts:upgrades.map(v=>v.initial),
@@ -23,6 +32,11 @@ try {
   const saved=!practice&&JSON.parse(localStorage.getItem(saveKey));
   if(saved?.front?.length===N && saved.parts?.length===upgrades.length) Object.assign(state,saved);
 } catch {storage=false}
+if(testSector){
+  state.sector=testSector;state.completed=false;
+  state.front=initialFront.slice();state.scroll=0;
+  state.draw=state.song=null;
+}
 if(dockDemo)state.coins=250000;
 if(state.sector>campaign.total){state.sector=campaign.total;state.completed=true}
 const maxLife=()=>4+state.mods[0];
@@ -36,7 +50,7 @@ if(!sectorSongs.includes(state.draw)){
 state.x=W/2;
 state.timer=0;
 function save(){
-  if(practice)return;
+  if(practice||testSector)return;
   try {localStorage.setItem(saveKey,JSON.stringify(state)); storage=true}
   catch {storage=false}
 }
@@ -118,6 +132,7 @@ function text(id,s){
 }
 function updateUI(){
   healthHUD();
+  document.querySelector('main').classList.toggle('defense',!!run.moon);
   document.querySelector('main').classList.toggle('playing',run.phase!=='ready');
   text('funds',fmt(state.coins));
   const available=upgrades.filter((u,i)=>state.parts[i]<u.max&&cost(i)<=state.coins).length;
@@ -245,16 +260,18 @@ function modal(help){
   pause=true; keys.clear();pointer=null;save();
   text('dialogTitle',help?'How to play':'Paused');
   $('instructions').hidden=!help;
-  $('reset').hidden=help||practice;
+  $('reset').hidden=help||practice||!!testSector;
   text('reset','Start over');
   text('resume','Resume');
-  text('saveStatus',practice?'Practice does not change your campaign.':storage?'Coins, upgrades and your current sector save on this device. Reloading restarts the sector.':'Saving unavailable in this browser.');
+  text('saveStatus',testSector?'Testing sector '+testSector+' · Campaign unchanged':practice?'Practice does not change your campaign.':storage?'Coins, upgrades and your current sector save on this device. Reloading restarts the sector.':'Saving unavailable in this browser.');
   if(!$('dialog').open)$('dialog').showModal();
   $('dialog').scrollTop=0;
 }
-$('flightHome').onclick=()=>leaveFlight('title');
+$('testGuide').hidden=!testSector;
+$('testGuide').onclick=returnToGuide;
+$('flightHome').onclick=()=>testSector?returnToGuide():leaveFlight('title');
 $('flightMap').onclick=()=>leaveFlight('map');
-$('nextFlight').onclick=()=>leaveFlight(run.phase==='win'&&run.boss.sector===campaign.total?'map':'launch');
+$('nextFlight').onclick=()=>testSector?location.reload():leaveFlight(run.phase==='win'&&run.boss.sector===campaign.total?'map':'launch');
 $('flightDock').onclick=()=>dock.open();
 $('pause').onclick=()=>modal(false);
 $('help').onclick=()=>modal(true);
@@ -297,6 +314,7 @@ function drag(e){
   steer((e.clientX-box.left)*W/box.width);
 }
 field.onpointerdown=e=>{
+  if(run.moon){if(!e.button)moon.tap(e);return}
   if(pointer!==null||e.button!==0)return;
   pointer=e.pointerId;
   field.setPointerCapture(pointer);drag(e);
@@ -309,7 +327,7 @@ document.addEventListener('keydown',e=>{
     if($('shopDialog').open)$('shopDialog').close();else if(pause)$('dialog').close();else modal(false);
     return;
   }
-  if(pause)return;
+  if(pause||run.moon)return;
   enableSound();
   if(['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(e.code)){
     e.preventDefault();keys.add(e.code);launch();
@@ -673,6 +691,7 @@ function render(){
   }
   const t=reduceMotion?0:elapsed;
   const b=run.boss;
+  if(run.moon){moon.draw(t);return}
   worlds.draw(b?.sector||state.sector,t);
   if(b?.scene){reboot.draw(b);return}
   const showcase=practice&&(!b||(run.phase==='boss'&&run.time===0));

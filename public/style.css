@@ -606,3 +606,6 @@ body.booting main{visibility:hidden}
 #biome{display:block;color:#c1d5ff;font:700 13px Oxanium;margin-top:2px}
 #worldName{font-size:clamp(17px,5vw,23px)}
 @media(max-height:400px) and (orientation:landscape){#biome{font-size:11px}.mapDock{gap:3px}}
+
+main.defense :is(#equipment,#actions,#rhythmHUD,#hint){visibility:hidden}
+main.defense #space{cursor:crosshair;touch-action:none}

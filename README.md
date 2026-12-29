@@ -12,6 +12,12 @@ Start at Earth. Scroll up to see future planets and down to see cleared sectors.
 
 After a win, the ship flies through hyperspace and the current track continues until you choose Next Sector, Star Map, Hangar or Title Screen. Next Sector launches the saved destination immediately. After sector 666, Star Map replaces Next Sector. Wins save the next planet and rewards immediately. A retry keeps the same sector and song. Leaving practice returns to the campaign title.
 
+## Playtesting and Moon Base Defense
+
+Open `/guide.html` and expand a sector to test its full run or just the fight. Direct links use `/?test=665` or `/?test=666&fight=boss`. Test sessions load a copy of local equipment and never write to the campaign save. Use Pause or the results screen to return to the guide.
+
+Sectors 5, 11, 17 and every sixth sector thereafter through 665 defend a lunar colony. Tap incoming bombs and missiles before they land. Each impact costs one shield or heart. After 45 seconds the sector mini-boss appears. Each successful intercept returns fire until the boss is defeated.
+
 ## Enemy progression
 
 Wasp, Manta, Hornet, Fork, Rail and Skater unlock at sectors 1, 3, 7, 13, 19 and 25 respectively. Red brackets mark armed ships. Each has one cyan hologram drawn outside the collision, targeting and reward systems. At peak energy from sector 30 onward, some flights contain five armed ships and five holograms.

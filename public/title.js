@@ -88,7 +88,17 @@ const titleMenu=(()=>{
     }
     frame=requestAnimationFrame(loop);
   }
+  if(testSector){
+    text('startGame',testBoss?'FIGHT BOSS':campaign.moon(testSector)?'DEFEND BASE':'PLAY SECTOR');
+    text('titleMusic','‹ Sector guide');
+  }
   function select(){
+    if(testSector){
+      text('launchSector','TEST '+testSector+' · NO SAVE');
+      text('launchTrack','♫  '+(testBoss?soundtrack.bossSong():soundtrack.normal()).name);
+      if(reduceMotion)paint(0);
+      return;
+    }
     text('launchSector','SECTOR '+String(state.sector).padStart(2,'0')+'  /  '+tiers[state.hull].toUpperCase());
     text('launchTrack','♫  '+soundtrack.normal().name);
     if(reduceMotion)paint(0);
@@ -99,10 +109,10 @@ const titleMenu=(()=>{
     cancelAnimationFrame(frame);window.removeEventListener('resize',resizeTitle);
     screen.hidden=true;main.inert=false;pause=false;
     canvas.width=canvas.height=1;
-    starMap.open();
+    if(testSector)launch();else starMap.open();
   }
   $('startGame').onclick=begin;
-  $('titleMusic').onclick=()=>armory.open();
+  $('titleMusic').onclick=()=>testSector?returnToGuide():armory.open();
   $('arsenal').addEventListener('close',()=>{if(!screen.hidden)select()});
   document.addEventListener('keydown',e=>{
     if(screen.hidden||$('arsenal').open||e.target.closest('button'))return;

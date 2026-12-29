@@ -66,7 +66,7 @@ const starMap=(()=>{
     const current=n===state.sector;
     text('worldSector',n===0?'HOME WORLD':'SECTOR '+num(n)+'  /  '+(current?(state.completed?'CLEARED':'NEXT'):n<state.sector?'CLEARED':'LOCKED'));
     text('worldName',name(n));
-    text('biome',n?worlds.info(n).name+' · '+(campaign.surge(n)?'Overdrive boss':campaign.major(n)?'Boss':'Mini-boss'):'Launch base');
+    text('biome',n?worlds.info(n).name+' · '+(campaign.moon(n)?'Moon defense':campaign.surge(n)?'Overdrive boss':campaign.major(n)?'Boss':'Mini-boss'):'Launch base');
     text('travel',current?(state.completed?'Replay ›':'Travel  ›'):'Locate  ◎');
     text('mapTrack','♫  '+soundtrack.normal().name);
   }
@@ -118,7 +118,9 @@ const starMap=(()=>{
     g.fillText(!n?'ORIGIN':(active||locked?'':'✓ ')+'SECTOR '+num(n),0,0);
     g.font=(active?'19':'16')+'px Russo';g.fillStyle=locked?'#ced0ed':'white';
     g.fillText(name(n),0,22,Math.min(w*.4,170));
-    if(n&&campaign.major(n)){
+    if(n&&campaign.moon(n)){
+      g.fillStyle='#77f9ff';g.font='700 11px Oxanium';g.fillText('☾ DEFENSE',0,36);
+    }else if(n&&campaign.major(n)){
       g.fillStyle='#ffd774';g.font='700 11px Oxanium';g.fillText(campaign.surge(n)?'★ OVERDRIVE':'★ BOSS',0,36);
     }
     if(locked){

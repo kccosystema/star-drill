@@ -16,10 +16,14 @@ let run=sortie();
 function active(){return run.phase==='mine'||run.phase==='boss'}
 function launch(){
   if(run.phase!=='ready'||pause)return;
-  if(practice){enterBoss();return}
+  if(practice||testBoss){
+    run.danger=practice?0:campaign.difficulty(state.sector);
+    enterBoss();return;
+  }
   run.phase='mine';run.danger=practice?0:campaign.difficulty(state.sector);
   soundtrack.begin(false);
-  if(formations.moving)announce(formations.label,1500);
+  if(campaign.moon(state.sector))moon.start();
+  else if(formations.moving)announce(formations.label,1500);
   else if($('syncTrack').checked)announce(state.fireMode==='grid'?'Each beat fires your weapon':'Drum hits add extra shots',2100);
   hits=.85;
   updateUI();
@@ -47,7 +51,12 @@ function enterBoss(){
   pickups.boss();
   soundtrack.begin(true);
   hits=0;flash=0;
-  if(!practice){
+  if(!practice&&campaign.moon(sector)){
+    if(!run.moon)moon.start();
+    run.moon.incoming=[];run.moon.cooldown=.85;
+    run.boss.y=.218;run.boss.width=Math.min(H*.148,166);
+    rhythm.clear();announce('Intercept to counterattack!',1600);
+  }else if(!practice){
     tone(340,70,.72,.12,'triangle');
     announce((surge?'Overdrive boss · ':major?'Boss · ':'Mini-boss · ')+name,1400);
   }
@@ -63,9 +72,9 @@ function conclude(win){
   run.fire=[];run.projectiles=[];run.lanes=[];
   if(win){
     run.carryMusic=soundtrack.playing;
-    const reward=practice?0:250*state.sector+50*run.life;
+    const reward=practice||testSector?0:250*state.sector+50*run.life;
     state.coins+=reward;run.reward=reward;
-    if(!practice){state.xp+=120*state.sector;levelUp();if(state.sector===campaign.total)state.completed=true;else{state.sector++;soundtrack.drawSector()}}
+    if(!practice&&!testSector){state.xp+=120*state.sector;levelUp();if(state.sector===campaign.total)state.completed=true;else{state.sector++;soundtrack.drawSector()}}
     if(!encore){
       particles(run.boss.x,run.boss.y*H,'#ffac21',140);
       chime(true);
@@ -103,14 +112,15 @@ function finishScreen(){
   if(practice){run.carryMusic=false;soundtrack.stop();$('dialog').showModal();return}
   if(win)run.warp=0;
 
-  const final=win&&b.sector===campaign.total;
-  text('outcome',final?'All 666 sectors cleared':win?b.name+' defeated':'Ship destroyed');
+  const final=!testSector&&win&&b.sector===campaign.total;
+  text('outcome',final?'All 666 sectors cleared':win?b.name+' defeated':run.moon?'Base destroyed':'Ship destroyed');
   const stats=rhythm.stats;
-  text('flightStats',(win?'+'+fmt(run.reward)+' coins':b?Math.ceil(100*b.hp/b.max)+'% enemy hull':'Sector '+state.sector)
-    +'  ·  '+fmt(stats.points)+' pts  ·  '+stats.kills+' drones  ·  '+stats.shots+' volleys  ·  '+stats.pickups+' pickups');
-  $('flightDock').hidden=!win;
-  $('flightMap').hidden=!win||final;
-  text('nextFlight',final?'Star Map ›':win?'Next Sector ›':'Retry ›');
+  text('flightStats',(testSector?'Test · Sector '+testSector:win?'+'+fmt(run.reward)+' coins':b?Math.ceil(100*b.hp/b.max)+'% enemy hull':'Sector '+state.sector)
+    +'  ·  '+fmt(stats.points)+' pts  ·  '+(run.moon?run.moon.hits+' intercepted':stats.kills+' drones  ·  '+stats.shots+' volleys  ·  '+stats.pickups+' pickups'));
+  $('flightDock').hidden=!win||!!testSector;
+  $('flightMap').hidden=!win||final||!!testSector;
+  if(testSector)text('flightHome','Sector Guide');
+  text('nextFlight',testSector?'Retry Test ›':final?'Star Map ›':win?'Next Sector ›':'Retry ›');
   document.querySelector('main').classList.add('finished');
   $('debrief').hidden=false;
 }
@@ -126,7 +136,7 @@ function healthHUD(){
   const remaining=b?Math.ceil(100*b.hp/b.max):Math.ceil(run.secs-run.time);
   const track=$('distance').parentElement;
   track.setAttribute('role','progressbar');
-  track.setAttribute('aria-label',b?b.name+' health':'Mining time remaining');
+  track.setAttribute('aria-label',b?b.name+' health':run.moon?'Defense time remaining':'Mining time remaining');
   track.setAttribute('aria-valuemax',b?b.max:run.secs);
   track.setAttribute('aria-valuenow',b?Math.ceil(b.hp):Math.max(0,remaining));
   text('sector',b?b.short:'Sector '+String(state.sector).padStart(2,'0'));
@@ -380,6 +390,7 @@ function stepCombat(dt){
   run.danger=practice?0:campaign.difficulty(state.sector);
   run.motion+=dt*(.66+run.energy*.68+.20*soundtrack.pulse);
   const b=run.boss;
+  if(run.moon){moon.step(dt,grid);return}
   if(b)bossStage.step(b,dt,grid);
   run.drop=Math.max(0,run.drop-dt*2.3);run.blast=Math.max(0,run.blast-dt);
   rhythm.step(grid);

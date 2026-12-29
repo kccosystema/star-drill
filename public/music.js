@@ -414,13 +414,14 @@ const soundtrack=(()=>{
         (beat*7)%10<state.parts[1]-1)shots++;
     }
     let kick=false,snare=false;
-    if(run.boss){
+    if(run.boss||run.moon){
       const now=t*1000;
       const before=session.lastMs??session.start*1000-1;
       const from=now<before?now-30:Math.max(before,now-120);
       const struck=times=>times&&percussion.upper(times,now)>percussion.upper(times,from);
       kick=!!struck(song.drums?.[0]);snare=!!struck(song.drums?.[1]);
       session.lastMs=now;
+      if(run.moon&&(kick||snare))session.accent=now;
       shots=0;
     }else shots=percussion.fire(session,state.fireMode,state.weapon,t,shots);
     session.beat=Math.max(session.beat,beat);

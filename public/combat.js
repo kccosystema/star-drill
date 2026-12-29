@@ -54,6 +54,7 @@ function enterBoss(){
   if(!practice&&campaign.moon(sector)){
     if(!run.moon)moon.start();
     run.moon.incoming=[];run.moon.cooldown=.85;
+    run.moon.nextDrop=Math.min(run.moon.nextDrop,run.moon.elapsed+3);
     run.boss.y=.218;run.boss.width=Math.min(H*.148,166);
     rhythm.clear();announce('Intercept to counterattack!',1600);
   }else if(!practice){

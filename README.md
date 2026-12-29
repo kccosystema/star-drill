@@ -16,7 +16,7 @@ After a win, the ship flies through hyperspace and the current track continues u
 
 Open `/guide.html` and expand a sector to test its full run or just the fight. Direct links use `/?test=665` or `/?test=666&fight=boss`. Test sessions load a copy of local equipment and never write to the campaign save. Use Pause or the results screen to return to the guide.
 
-Sectors 5, 11, 17 and every sixth sector thereafter through 665 defend a lunar colony. Tap incoming bombs and missiles before they land. Each impact costs one shield or heart. After 45 seconds the sector mini-boss appears. Each successful intercept returns fire until the boss is defeated.
+Sectors 5, 11, 17 and every sixth sector thereafter through 665 defend a lunar colony. Tap incoming bombs and missiles before they land. Each impact costs one shield or heart. After 45 seconds the sector mini-boss appears. Each successful intercept returns fire until the boss is defeated. Kicks trigger bombs and snares trigger missiles, with a steady beat as backup during gaps. Tap green Repair for one heart or a shield at full health. Purple Blast intercepts every incoming weapon at once, returning fire for each during the mini-boss fight.
 
 ## Enemy progression
 

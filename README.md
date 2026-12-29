@@ -53,3 +53,7 @@ Use the repository root as the Vercel project root. The static output directory 
 ## Soundtrack and assets
 
 The audio files in `public/tracks/` match the beat maps in `public/charts.js`. Update both together when replacing a recording. Update the asset list and cache version in `public/offline.js` when adding or changing assets. Bundled media is served to players as part of the game. The font licenses are in `public/fonts/`.
+
+## Campaign reference
+
+[Interactive sector guide](https://star-drill.vercel.app/guide.html) · [Difficulty chart](public/Star-Drill-difficulty.png) · [All 666 sectors (CSV)](public/Star-Drill-sectors.csv)

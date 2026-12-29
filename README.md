@@ -12,6 +12,12 @@ Start at Earth. Scroll up to see future planets and down to see cleared sectors.
 
 After a win, the ship flies through hyperspace and the current track continues until you choose Next Sector, Star Map, Hangar or Title Screen. Next Sector launches the saved destination immediately. After sector 666, Star Map replaces Next Sector. Wins save the next planet and rewards immediately. A retry keeps the same sector and song. Leaving practice returns to the campaign title.
 
+## Enemy progression
+
+Wasp, Manta, Hornet, Fork, Rail and Skater unlock at sectors 1, 3, 7, 13, 19 and 25 respectively. Red brackets mark armed ships. Each has one cyan hologram drawn outside the collision, targeting and reward systems. At peak energy from sector 30 onward, some flights contain five armed ships and five holograms.
+
+Every 30 sectors the first lane attack introduces a new pattern. Later attacks alternate that pattern with earlier ones. Every 60th sector and the final fight feature an Overdrive boss with 20% extra health, two more flares per burst and a shorter interval between homing missiles.
+
 ## Hangar
 
 Select **Hangar** after a win to buy permanent upgrades. The Systems tab shares the original upgrade levels. All three ships share equipment.

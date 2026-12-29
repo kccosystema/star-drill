@@ -48,7 +48,7 @@ const barrage=(()=>{
   }
   function fire(b,type,index,age,side){
     const at=b.seconds-age,hard=b.hp<=b.max/2;
-    const count=[hard?6:4,hard?9:7,hard?12:10][type]+Math.floor(run.danger*2);
+    const count=[hard?6:4,hard?9:7,hard?12:10][type]+Math.floor(run.danger*2)+(b.surge?2:0);
     const travel=[1.08,1.34,1.53][type]-(hard ? .09 : 0)-.11*run.danger;
     const turn=at*(2.55+b.kind*.23);
     const gap=W*.5+Math.sin((at+travel)*1.72)*211;
@@ -83,7 +83,7 @@ const barrage=(()=>{
     // One hunter replaces a decoy on a musical accent, never on a free-running timer.
     const hunter=at>=b.nextHunter;
     if(hunter){
-      b.nextHunter=at+(hard?1.62:2.12)-.49*run.danger;
+      b.nextHunter=at+(hard?1.62:2.12)-.49*run.danger-(b.surge ? .22:0);
       tone(660,880,.17,.14,'triangle');tone(880,1220,.2,.14,'triangle',.17);
     }
     const count=[3,5,7][type];

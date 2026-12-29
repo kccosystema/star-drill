@@ -2,8 +2,10 @@
 const campaign={
   total:666,
   major:n=>n%6===0,
-  // A quick early ramp, followed by a gentler climb through the outer systems.
-  difficulty:n=>Math.log1p((n-1)/18)/Math.log1p(665/18),
+  // Keep most of the climb smooth, with a permanent step after each system.
+  difficulty:n=>.78*(n-1)/665+.22*Math.floor(n/60)/11,
+  surge:n=>n%60===0||n===666,
+  roster:n=>[1,3,7,13,19,25].filter(start=>start<=n).length,
   encounter:n=>Math.floor(n/6)-1
 };
 const worlds=(()=>{

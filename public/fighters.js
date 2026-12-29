@@ -1,15 +1,18 @@
 'use strict';
 function spawnFlight(count,aim,grid){
+  const unlocked=campaign.roster(state.sector);
   const warmup=.98-.49*run.energy;
   const charge=grid?grid.untilBeat(warmup,.34):warmup;
   for(let i=0;i<count;i++){
-    const slot=clamp((aim+i*W/count)%W,53,W-53);
+    const spacing=W/count;
+    const slot=clamp((aim+i*spacing)%W,53,W-53);
+    const echoX=clamp((aim+(i+.5)*spacing)%W,48,W-48);
     // Introduce one specialist at a time and keep the rest of the wave readable.
-    const special=i===0&&run.volley%2===0;
-    const kind=special?3+((Math.floor(run.volley/2)-1+state.sector-1)%3):(run.volley+i+state.sector)%3;
+    const special=unlocked>3&&i===0&&run.volley%2===0;
+    const kind=special?3+((Math.floor(run.volley/2)-1+state.sector-1)%(unlocked-3)):(run.volley+i+state.sector)%Math.min(3,unlocked);
     const sign=(i+run.volley)%2?1:-1;
     const start=clamp(slot+sign*96,42,W-42);
-    run.drones.push({x:start,y:.39,slot,kind,start,sign,age:0,hit:0,charge:kind===4?charge+.56:charge,
+    run.drones.push({x:start,y:.39,slot,echoX,kind,start,sign,age:0,hit:0,charge:kind===4?charge+.56:charge,
       hp:12+Math.round(23*run.danger)+[0,2,4,2,4,0][kind],phase:i*1.7,shot:false});
   }
 }
@@ -54,14 +57,47 @@ function updateDrones(dt,grid){
   }
   run.drones=run.drones.filter(d=>d.y>-.06&&d.hp>0&&d.age<4);
 }
+// Pair each live fighter with a hologram. Its trail and shot are painted only,
+// so it cannot damage the pilot, block a shot, attract rockets or pay coins.
+function drawEcho(d,t){
+  const w=Math.min(59,H*.105),side=d.sign;
+  const x=d.echoX+16*Math.sin(t*3+d.slot);
+  const y=(d.y-.105)*H+w*.16*Math.cos(t*4+d.slot);
+  ctx.save();ctx.translate(x,y);
+  ctx.fillStyle='#041331d9';ctx.beginPath();ctx.arc(0,0,w*.58,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=.92;
+  if(!fleet.hull(ctx,0,0,w,d.kind,state.sector,1))drawDrone(ctx,0,0,w,d.kind,t,0);
+  ctx.fillStyle='#30ecff66';
+  for(let j=-.43*w;j<w*.46;j+=6)ctx.fillRect(-w*.45,j,w*.9,2);
+  ctx.globalAlpha=1;ctx.strokeStyle='#61edff';ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(0,0,w*.57,0,Math.PI*2);ctx.stroke();
+  if(!reduceMotion){
+    const travel=(d.age-d.charge+.13)/.91;
+    if(travel>0&&travel<1){
+      ctx.globalAlpha=1-travel*travel;
+      ctx.translate(side*travel*60,travel*H*.47+w/2);
+      ctx.strokeStyle='#60faff';ctx.lineWidth=3;
+      ctx.beginPath();ctx.ellipse(0,0,7,13,0,0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle='#43eeff77';ctx.fillRect(-2,-45,4,31);
+    }
+  }
+  ctx.restore();
+}
 function drawFlight(t){
+  for(const d of run.drones)if(d.hp>0)drawEcho(d,t);
   for(const d of run.drones){
     if(d.hp<=0)continue;
     const y=d.y*H,w=Math.min(H*.128,72);
     halo(ctx,d.x,y,w*.95,'#0c041efe');
     ctx.save();
     ctx.fillStyle='#0d0928c9';ctx.beginPath();ctx.ellipse(d.x,y,w*.58,w*.45,0,0,Math.PI*2);ctx.fill();
-    if(!fleet.hull(ctx,d.x,y,w,d.kind,state.sector,Math.max(d.hit/.14,soundtrack.pulse)))drawDrone(ctx,d.x,y,w,d.kind,t,d.hit/.14);
+    if(!fleet.hull(ctx,d.x,y,w,d.kind,state.sector,Math.max(.5,d.hit/.14,soundtrack.pulse)))drawDrone(ctx,d.x,y,w,d.kind,t,d.hit/.14);
+    // Red brackets stay visible while the armed fighter is alive.
+    ctx.strokeStyle='#ff4164';ctx.lineWidth=4;
+    for(const side of [-1,1]){
+      ctx.beginPath();ctx.moveTo(d.x+side*w*.36,y-w*.41);
+      ctx.lineTo(d.x+side*w*.56,y-w*.22);ctx.lineTo(d.x+side*w*.56,y+w*.18);ctx.stroke();
+    }
     if(!d.shot){
       ctx.fillStyle='#ff2152';
       const a=w*.23;

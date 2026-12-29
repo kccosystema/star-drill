@@ -28,15 +28,16 @@ function enterBoss(){
   const sector=state.sector,major=practice||campaign.major(sector);
   const rank=practice?0:campaign.encounter(sector);
   const kind=major?rank%3:(sector-1)%3;
-  const model=(sector-1+Math.floor(sector/6))%6;
+  const model=(sector-1+Math.floor(sector/6))%campaign.roster(sector);
   const leader=rank===0?'Scorch':sector===campaign.total?'Nemesis':bosses[(rank-1)%4];
   const name=major?leader:['Wasp','Manta','Hornet','Fork','Rail','Skater'][model];
   const difficulty=practice?0:campaign.difficulty(sector);
-  const hp=major?2520+Math.round(3800*Math.log1p(rank)/Math.log(111)):540+Math.round(1280*difficulty);
+  const surge=major&&!practice&&campaign.surge(sector);
+  const hp=major?Math.round((2520+3800*rank/110)*(surge?1.2:1)):540+Math.round(1280*difficulty);
   run.phase='boss';run.time=0;run.motion=0;run.drones=[];run.attack=1.55;run.volley=0;
   run.lanes=[];run.projectiles=[];run.fire=[];
   gains=[];sparks=[];rings=[];
-  run.boss={sector,fleetModel:major?(rank===0?null:6+(rank-1)%4):model,name,short:name,kind,model,hp,max:hp,metal:major,track:soundtrack.bossSong(),damageTicks:0,phase:0,kick:0,snare:0,flash:0,waves:[],nextAttack:1,x:W/2,y:-.16,width:[240,252,276][kind],hit:0};
+  run.boss={sector,surge,fleetModel:major?(rank===0?null:6+(rank-1)%4):model,name,short:name,kind,model,hp,max:hp,metal:major,track:soundtrack.bossSong(),damageTicks:0,phase:0,kick:0,snare:0,flash:0,waves:[],nextAttack:1,x:W/2,y:-.16,width:[240,252,276][kind],hit:0};
   if(run.boss.metal){
     enableSound(true);
     const phase=practice&&new URLSearchParams(location.search).get('phase');
@@ -48,7 +49,7 @@ function enterBoss(){
   hits=0;flash=0;
   if(!practice){
     tone(340,70,.72,.12,'triangle');
-    announce((major?'Boss · ':'Mini-boss · ')+name,1400);
+    announce((surge?'Overdrive boss · ':major?'Boss · ':'Mini-boss · ')+name,1400);
   }
   updateUI();
 }
@@ -144,6 +145,49 @@ function healthHUD(){
 function releaseOrb(x,y,targetX,duration,delay=0){
   run.projectiles.push({x,y,vx:(targetX-x)/duration,vy:(shipY/H-y)/duration,delay,age:0,alive:true});
 }
+// Six columns, one string per pulse. New patterns debut on the first lane
+// wave every 30 sectors and previous patterns rotate between repeats.
+const lanePatterns=[
+  ['Sweep right','1','2','3'],
+  ['Sweep left','6','5','4'],
+  ['Pincer','16','25','34'],
+  ['Shockwave','34','25','16'],
+  ['Switchback','2','4','2'],
+  ['Leapfrog','5','3','1'],
+  ['Odd and even','135','246'],
+  ['Crossfire','15','26','34'],
+  ['Gates','12','56','12'],
+  ['Split step','34','16','34'],
+  ['Scissors','14','25','36'],
+  ['Backspin','36','25','14'],
+  ['Flank rush','126','156','25'],
+  ['Squeeze','16','1256','34'],
+  ['Double helix','15','24','35','26'],
+  ['Ricochet','1','3','5','3'],
+  ['Alternator','13','46','24','35'],
+  ['Broken shield','124','356','235'],
+  ['Carousel','14','25','36','14'],
+  ['Undertow','56','45','34','23'],
+  ['Trapdoor','25','1346','25'],
+  ['Last stand','16','25','34','16']
+];
+function laneVolley(num,grid,aim,lane){
+  const tier=Math.min(lanePatterns.length,Math.floor(state.sector/30));
+  if(!tier){
+    lane(aim,106);
+    if(state.sector>=3&&run.energy>.6)lane((aim+310)%W,96);
+    return;
+  }
+  const wave=Math.floor(num/5);
+  const index=wave%2===0?tier-1:(state.sector+Math.floor(wave/2))%tier;
+  const [name,...steps]=lanePatterns[index];
+  const pulse=clamp(grid?.period||.5,.38,.7);
+  if(!wave)announce(name,950);
+  steps.forEach((columns,j)=>{
+    for(const column of columns)lane((Number(column)-.5)*W/6,84,j*pulse);
+  });
+  return (steps.length-1)*pulse+1.05;
+}
 function attackWave(grid){
   const b=run.boss, num=run.volley++, hard=b&&b.hp<=b.max/2;
   const difficulty=campaign.difficulty(state.sector);
@@ -159,10 +203,10 @@ function attackWave(grid){
   }
   const aim=clamp(state.x,36,W-36);
   if(!b){
-    const count=1+Number(run.energy>.43)+Number(run.energy>.83)+Number(state.sector>=4)+Number(difficulty>.62&&num%3===1);
+    const count=1+Number(run.energy>.43)+Number(run.energy>.83)+Number(state.sector>=4)+Number(state.sector>=30&&num%3===1);
     if(num%5===4){
-      lane(aim,106);
-      if(state.sector>=3&&run.energy>.6)lane((aim+310)%W,96);
+      const recovery=laneVolley(num,grid,aim,lane);
+      if(recovery)return recovery;
     }else spawnFlight(count,aim,grid);
     return Math.max(1.06,3.12-1.49*run.energy-.63*difficulty);
   }

@@ -108,17 +108,17 @@ function finishScreen(){
   text('flightStats',(win?'+'+fmt(run.reward)+' coins':b?Math.ceil(100*b.hp/b.max)+'% enemy hull':'Sector '+state.sector)
     +'  ·  '+fmt(stats.points)+' pts  ·  '+stats.kills+' drones  ·  '+stats.shots+' volleys  ·  '+stats.pickups+' pickups');
   $('flightDock').hidden=!win;
-  text('nextFlight',win?'Star Map ›':'Retry ›');
+  $('flightMap').hidden=!win||final;
+  text('nextFlight',final?'Star Map ›':win?'Next Sector ›':'Retry ›');
   document.querySelector('main').classList.add('finished');
   $('debrief').hidden=false;
 }
-function leaveFlight(home){
+function leaveFlight(destination){
   if($('debrief').hidden)return;
-  const won=run.phase==='win';
   resetFlight();
-  if(home)titleMenu.show();
-  else if(won)starMap.open();
-  else{pause=false;launch()}
+  if(destination==='title')titleMenu.show();
+  else if(destination==='map')starMap.open();
+  else{enableSound(true);pause=false;launch()}
 }
 function healthHUD(){
   const b=run.boss;

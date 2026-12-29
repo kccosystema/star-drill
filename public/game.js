@@ -1,9 +1,9 @@
 'use strict';
 const upgrades = [
-  {key:'power', name:'Power', initial:1, max:8, cost:50, effect:'Increase damage and shatter nearby blocks.'},
-  {key:'speed', name:'Echo', initial:1, max:10, cost:75, effect:'Add an extra shot between beats more often.'},
-  {key:'split', name:'Split Beam', initial:0, max:4, cost:250, effect:'Add two mining beams and boost boss damage.'},
-  {key:'stack', name:'Coin Value', initial:1, max:10, cost:150, effect:'Earn 1 more coin per block.'}
+  {key:'power', name:'Power', initial:1, max:8, cost:5000, effect:'Increase damage and shatter nearby blocks.'},
+  {key:'speed', name:'Echo', initial:1, max:10, cost:7500, effect:'Add an extra shot between beats more often.'},
+  {key:'split', name:'Split Beam', initial:0, max:4, cost:25000, effect:'Add two mining beams and boost boss damage.'},
+  {key:'stack', name:'Coin Value', initial:1, max:10, cost:15000, effect:'Earn 1 more coin per block.'}
 ];
 const field=$('space'), ctx=field.getContext('2d'), portrait=$('portrait').getContext('2d');
 const mobileView=matchMedia('(max-width:790px), (max-height:560px) and (max-width:1100px), (pointer:coarse) and (max-width:1100px)');
@@ -23,7 +23,7 @@ try {
   const saved=!practice&&JSON.parse(localStorage.getItem(saveKey));
   if(saved?.front?.length===N && saved.parts?.length===upgrades.length) Object.assign(state,saved);
 } catch {storage=false}
-if(dockDemo)state.coins=2500;
+if(dockDemo)state.coins=250000;
 if(state.sector>campaign.total){state.sector=campaign.total;state.completed=true}
 const maxLife=()=>4+state.mods[0];
 const weaponBonus=i=>1+.15*state.mods[i+3];
@@ -51,7 +51,7 @@ const speed=()=> (2+.2*(state.parts[1]-1))*(boosted()?2:1);
 const value=()=>3+state.parts[3];
 const goal=()=>25*state.level*(state.level+3);
 function cost(i){
-  const raw=upgrades[i].cost*Math.pow([3.2,2.85,7,2.85][i],state.parts[i]-upgrades[i].initial);
+  const raw=upgrades[i].cost*Math.pow([3,2.25,6,2.25][i],state.parts[i]-upgrades[i].initial);
   const unit=raw<1000?5:raw<10000?100:1000;
   return Math.round(raw/unit)*unit;
 }
@@ -252,8 +252,9 @@ function modal(help){
   if(!$('dialog').open)$('dialog').showModal();
   $('dialog').scrollTop=0;
 }
-$('flightHome').onclick=()=>leaveFlight(true);
-$('nextFlight').onclick=()=>leaveFlight(false);
+$('flightHome').onclick=()=>leaveFlight('title');
+$('flightMap').onclick=()=>leaveFlight('map');
+$('nextFlight').onclick=()=>leaveFlight(run.phase==='win'&&run.boss.sector===campaign.total?'map':'launch');
 $('flightDock').onclick=()=>dock.open();
 $('pause').onclick=()=>modal(false);
 $('help').onclick=()=>modal(true);
@@ -648,7 +649,8 @@ function hyperspeed(){
   ctx.translate(-x,-y);
   const size=Math.min(119+tier()*9,H*.176);
   const sx=state.x+(W/2-state.x)*lift+span*.049*Math.sin(t*1.57);
-  const sy=shipY+(H*(.555-.175*wide)-shipY)*lift+span*.012*Math.sin(t*2.3);
+  const cruise=Math.min(.555-.175*wide, .49+clamp((innerHeight-620)/300,0,1)*.065);
+  const sy=shipY+(H*cruise-shipY)*lift+span*.012*Math.sin(t*2.3);
   ctx.translate(sx,sy);ctx.rotate(.06*Math.sin(t*1.57));
   halo(ctx,0,0,size*1.14,'#108cffb0');
   for(const side of (state.hull?[0,-1,1]:[0])){

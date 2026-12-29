@@ -5,7 +5,7 @@ const armory=(()=>{
   const costs=[5200,6800,null,950,11000,300,8800,2150,4000,600,0,1450,3000,3800,4400,1750,2350,9500];
   let preview=-1,wasPaused;
   const price=i=>costs[i];
-  const upgrade=i=>Math.round((price(i)*.45+700)*state.library[i]/50)*50;
+  const upgrade=i=>Math.round((price(i)*.45+700)*(state.library[i]===1?20:120)/500)*500;
   function cover(s,i){
     const hue=[187,273,323,34,147,213][i%6];
     const bars=Array.from({length:13},(_,j)=>{

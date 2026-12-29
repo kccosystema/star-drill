@@ -540,6 +540,14 @@ body.booting main{visibility:hidden}
 #outcome{color:var(--gold);font:clamp(18px,5vw,25px) Russo}
 #debrief div{display:flex;gap:7px;justify-content:center}
 #debrief button{padding:0 12px;min-height:46px;border-radius:11px;background:#25254e;color:white;border:1px solid #636391;font:700 clamp(12px,3.6vw,16px) Space}
+@media(max-width:520px) and (orientation:portrait){
+ #debrief div{display:grid;grid-template-columns:1.2fr 1fr 1fr;width:min(100%,400px);margin:auto}
+ #debrief button{padding:0 4px}
+ #debrief #nextFlight{grid-column:1/-1;font-size:16px}
+ #debrief #flightMap[hidden] ~ #nextFlight{grid-column:auto;font-size:inherit}
+ #debrief div:has(#flightMap[hidden]){display:flex}
+ #debrief div:has(#flightMap[hidden]) button{flex:1}
+}
 #debrief #nextFlight{background:var(--mint);color:#091629;border-color:white}
 @media(max-width:790px),(max-height:560px) and (max-width:1100px),(pointer:coarse) and (max-width:1100px){
  #debrief{padding-bottom:calc(32px + var(--bottom))}
@@ -553,7 +561,7 @@ body.booting main{visibility:hidden}
  .finished #debrief{gap:5px;padding:30px 12px calc(10px + env(safe-area-inset-bottom))}
  .finished #outcome{font-size:19px}
  .finished #flightStats{font-size:13px}
- .finished #debrief button{min-height:42px;font-size:14px}
+ .finished #debrief button{min-height:42px;font-size:14px;padding:0 7px}
 }
 
 #starMap{position:fixed;inset:0;z-index:22;isolation:isolate;background:radial-gradient(ellipse at 85% 37%,#54226885,transparent 58%),radial-gradient(ellipse at 5% 67%,#084c7cb0,transparent 55%),linear-gradient(#090725aa,#060922dd),url(sky.png) center/cover;font:700 15px Space;color:#fff}

@@ -10,7 +10,7 @@ Every new sector draws a free track from the entire sector catalog, excluding th
 
 Start at Earth. Scroll up to see future planets and down to see cleared sectors. Tap a world to inspect it. Only the highlighted destination can launch a sector. Use the target button to recenter the map. The campaign ends at Terminus in sector 666. Eight biomes shape the terrain, weather and block textures. Each planet rotates on the map. The five regular sectors in each group end with a single-phase mini-boss on the current song. Every sixth sector ends with a full boss, for 111 full encounters. Enemy health, shot speed and attack density scale with progress. Clearing Terminus unlocks a replay of the final sector. Reduced motion skips the flight animation.
 
-After a win, the ship flies through hyperspace and the current track continues until you choose Star Map, Hangar or Title Screen. Wins save the next planet and rewards immediately. A retry keeps the same sector and song. Leaving practice returns to the campaign title.
+After a win, the ship flies through hyperspace and the current track continues until you choose Next Sector, Star Map, Hangar or Title Screen. Next Sector launches the saved destination immediately. After sector 666, Star Map replaces Next Sector. Wins save the next planet and rewards immediately. A retry keeps the same sector and song. Leaving practice returns to the campaign title.
 
 ## Hangar
 
@@ -20,7 +20,7 @@ Select **Hangar** after a win to buy permanent upgrades. The Systems tab shares 
 - Each capacitor level adds two seconds to weapon pickups, up to 19 seconds.
 - Laser, Rockets, Plasma and Arc each gain 15% of base damage per level against drones and bosses, up to five levels each.
 
-Open `?practice=hangar` to test purchases with 2,500 temporary coins and fight Scorch without touching the campaign save.
+Open `?practice=hangar` to test purchases with 250,000 temporary coins and fight Scorch without touching the campaign save.
 
 ## Mobile boss preview
 

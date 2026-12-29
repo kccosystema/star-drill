@@ -14,19 +14,21 @@ const starMap=(()=>{
     'Pulse Onyx Thorne Titan Falcon Hydra Aether Aurora Zircon Aldebaran '+
     'Draco Peri Reef Astra Lotus Crux Radiant Boreas Cirrus Capella '+
     'Umbriel Solstice Lyra Eclipse Aquila Opus Charon Horizon Prism Infinity').split(' ');
-  const name=n=>!n?'Earth':names[n-1]||'Frontier '+(n-100);
+  const roots='Aero Borea Caeli Drax Eos Fero Gali Heli Iska Juno Kori Lira Mero Nyra Oru Pyra Quill Rhea Solen Tora Ursa Vela Wren Xeno Yara Zeta'.split(' ');
+  const tails='nus ria des lon xis vor na tos li dra mar ius tha phi mon tis ra el ka on va os'.split(' ');
+  const name=n=>!n?'Earth':n===campaign.total?'Terminus':names[n-1]||roots[(n-101)%roots.length]+tails[Math.floor((n-101)/roots.length)];
   const num=n=>String(n).padStart(2,'0');
-  const colors=['162357 15589d 10bcdb 5ff2ff cbfff1','511441 af313f ff6532 ffb83b fff5a3',
-    '2c155d 6630b2 a768f6 f3a4ff fff4ff','18225c 26538e 66baff 98f4ff e4ffff',
-    '07384b 057f78 33c67e b3e355 f9ffac','422450 944767 e57b6e f7c690 fff6c8',
-    '412269 8337ae dc469d ff8aba fff2da'].map(s=>s.split(' ').map(v=>'#'+v));
   const images=new Map();
   let w,h,step,top,last,frame,depart=null,focus=0,inspect=0,wide,mid;
-  // Render small pixel globes once, with projected bands, terrain and limb lighting.
-  function planet(n){
-    if(images.has(n))return images.get(n);
-    const img=document.createElement('canvas');img.width=img.height=80;
-    const c=img.getContext('2d'),pal=colors[n%colors.length],ring=n%4===2||n%10===0&&n>0;
+  // Render small pixel globes at six frames per second, with projected bands, terrain and limb lighting.
+  function planet(n,t){
+    const frame=Math.floor(t*6)%144;
+    const cached=images.get(n);
+    if(cached?.frame===frame)return cached.img;
+    const img=cached?.img||document.createElement('canvas');
+    if(!cached)img.width=img.height=80;
+    else img.getContext('2d').clearRect(0,0,80,80);
+    const c=img.getContext('2d'),pal=worlds.info(n||6).colors,ring=n%4===2||n%10===0&&n>0;
     function rings(front){
       c.save();c.translate(40,40);c.rotate(-.32);
       for(let r=33;r<40;r++){
@@ -39,7 +41,7 @@ const starMap=(()=>{
     for(let j=-23;j<=23;j++)for(let i=-23;i<=23;i++){
       const x=i/23,y=j/23,z2=1-x*x-y*y;
       if(z2<0)continue;
-      const z=Math.sqrt(z2),u=Math.atan2(x,z),v=Math.asin(y);
+      const z=Math.sqrt(z2),u=Math.atan2(x,z)+frame*Math.PI/72,v=Math.asin(y);
       const band=j+2.5*z+Math.sin(u*4+n)*1.5;
       const noise=Math.sin(6*u+n+Math.sin(v*7))+Math.cos(v*11+n+u*2)+Math.sin(14*u+v*17+n)*.55;
       let light=2.3*z-1.42*x-1.72*y;
@@ -52,7 +54,7 @@ const starMap=(()=>{
     }
     if(ring)rings(true);
     if(images.size>20)images.delete(images.keys().next().value);
-    images.set(n,img);return img;
+    images.set(n,{img,frame});return img;
   }
   function x(n){return mid+Math.sin(n*1.61-.55)*Math.min((wide?w*.61:w)*.237,156)}
   function y(n){return top+(last-n)*step-scroll.scrollTop}
@@ -62,9 +64,10 @@ const starMap=(()=>{
   function details(n){
     inspect=n;
     const current=n===state.sector;
-    text('worldSector',n===0?'HOME WORLD':'SECTOR '+num(n)+'  /  '+(current?'NEXT':n<state.sector?'CLEARED':'LOCKED'));
+    text('worldSector',n===0?'HOME WORLD':'SECTOR '+num(n)+'  /  '+(current?(state.completed?'CLEARED':'NEXT'):n<state.sector?'CLEARED':'LOCKED'));
     text('worldName',name(n));
-    text('travel',current?'Travel  ›':'Locate  ◎');
+    text('biome',n?worlds.info(n).name+' · '+(campaign.major(n)?'Boss':'Mini-boss'):'Launch base');
+    text('travel',current?(state.completed?'Replay ›':'Travel  ›'):'Locate  ◎');
     text('mapTrack','♫  '+soundtrack.normal().name);
   }
   function layout(){
@@ -94,7 +97,7 @@ const starMap=(()=>{
     const radius=Math.min(step*.245,w*.079)*(active?1.28:1);
     const side=x(n)<mid?1:-1;
     g.save();g.translate(x(n),y(n));
-    const accent=active?'#52fff0':colors[n%colors.length][2];
+    const accent=active?'#52fff0':worlds.info(n||6).colors[2];
     halo(g,0,0,radius*2.25,accent+(active?'88':'4d'));
     if(active||inspect===n){
       g.strokeStyle=active?'#53fff1':'#bbbef2';g.lineWidth=1.6;
@@ -105,7 +108,7 @@ const starMap=(()=>{
     }
     g.globalAlpha=locked ? .69 : 1;
     const size=radius*80/23;
-    g.drawImage(planet(n),-size/2,-size/2,size,size);
+    g.drawImage(planet(n,t),-size/2,-size/2,size,size);
     g.globalAlpha=1;
     g.translate(side*(radius*1.58+13),-6);
     g.textAlign=side>0?'left':'right';
@@ -115,6 +118,9 @@ const starMap=(()=>{
     g.fillText(!n?'ORIGIN':(active||locked?'':'✓ ')+'SECTOR '+num(n),0,0);
     g.font=(active?'19':'16')+'px Russo';g.fillStyle=locked?'#ced0ed':'white';
     g.fillText(name(n),0,22,Math.min(w*.4,170));
+    if(n&&campaign.major(n)){
+      g.fillStyle='#ffd774';g.font='700 11px Oxanium';g.fillText('★ BOSS',0,36);
+    }
     if(locked){
       g.translate(side*(n>=100?93:80),-6);g.fillStyle='#b0b6da';g.fillRect(-4,0,8,6);
       g.strokeStyle='#b0b6da';g.lineWidth=1.4;g.beginPath();g.arc(0,0,2.5,Math.PI,Math.PI*2);g.stroke();
@@ -184,15 +190,15 @@ const starMap=(()=>{
   function open(){
     pause=true;main.inert=true;screen.hidden=false;
     const n=state.sector;
-    last=Math.ceil(n/100)*100;
-    const start=Math.floor((n-1)/100)*100;
-    text('chartCount',start?'FRONTIER  /  '+(n-1)+' CLEARED':(n-1)+' / 100 CLEARED');
-    $('routeFill').style.width=(n-start-1)+'%';
+    last=campaign.total;
+    const cleared=state.completed?last:n-1;
+    text('chartCount',cleared+' / '+last+' CLEARED');
+    $('routeFill').style.width=(cleared/last*100)+'%';
     route.replaceChildren();
     for(let i=last;i>=0;i--){
       const btn=document.createElement('button');
       btn.dataset.world=i;
-      btn.setAttribute('aria-label',name(i)+' · '+(i===n?'Travel to sector '+i:i<n?'Cleared':'Locked'));
+      btn.setAttribute('aria-label',name(i)+(i&&campaign.major(i)?' · Boss':'')+' · '+(i===n?'Travel to sector '+i:i<n?'Cleared':'Locked'));
       if(i===n)btn.setAttribute('aria-current','step');
       route.append(btn);
     }

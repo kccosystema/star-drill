@@ -1,5 +1,5 @@
 'use strict';
-// Scorch's guns use the recording's onset timestamps. The beat grid controls
+// Boss guns use the recording's onset timestamps. The beat grid controls
 // movement and phrasing, never a cooldown on the individual drum hits.
 const barrage=(()=>{
   const colors=['#ff5324','#ff2c92','#fa9626'];
@@ -28,7 +28,7 @@ const barrage=(()=>{
     b.impacts??=[];
     b.impacts=b.impacts.filter(v=>b.seconds-v.at<.32);
     for(const type of [0,1]){
-      const lane=firstBossTrack.drums[type];
+      const lane=b.track.drums[type];
       const start=percussion.upper(lane,1000*Math.max(now-.32,now<last?0:last));
       const end=percussion.upper(lane,now*1000);
       for(let i=start;i<end;i++){
@@ -48,9 +48,9 @@ const barrage=(()=>{
   }
   function fire(b,type,index,age,side){
     const at=b.seconds-age,hard=b.hp<=b.max/2;
-    const count=[hard?6:4,hard?9:7,hard?12:10][type];
-    const travel=[1.08,1.34,1.53][type]-(hard ? .09 : 0);
-    const turn=at*2.55;
+    const count=[hard?6:4,hard?9:7,hard?12:10][type]+Math.floor(run.danger*2);
+    const travel=[1.08,1.34,1.53][type]-(hard ? .09 : 0)-.11*run.danger;
+    const turn=at*(2.55+b.kind*.23);
     const gap=W*.5+Math.sin((at+travel)*1.72)*211;
     b.flash=1;b.lastVolley=at;run.volley++;
     if(b.missiles){launch(b,type,age,side);return}
@@ -83,7 +83,7 @@ const barrage=(()=>{
     // One hunter replaces a decoy on a musical accent, never on a free-running timer.
     const hunter=at>=b.nextHunter;
     if(hunter){
-      b.nextHunter=at+(hard?1.62:2.12);
+      b.nextHunter=at+(hard?1.62:2.12)-.49*run.danger;
       tone(660,880,.17,.14,'triangle');tone(880,1220,.2,.14,'triangle',.17);
     }
     const count=[3,5,7][type];
@@ -93,7 +93,7 @@ const barrage=(()=>{
       const x=b.x+wing*b.width*.38,y=b.y+.08*b.width/H;
       const target=red?state.x:W*(i+.5)/count+66*Math.sin(at*3+i);
       run.projectiles.push({metal:true,missile:true,hunter:red,type,at,age:0,delay:0,alive:true,
-        x,y,x0:x,y0:y,target,bend:wing*(red?55:96),travel:red?1.65:1.12+type*.12});
+        x,y,x0:x,y0:y,target,bend:wing*(red?55:96),travel:red?1.65-.22*run.danger:1.12+type*.12});
     }
   }
   const missiles=[];

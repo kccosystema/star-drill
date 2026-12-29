@@ -19,11 +19,11 @@ const bossStage=(()=>{
     b.flash=Math.max(0,(b.flash||0)-dt*5);
     b.hit=Math.max(0,b.hit-dt);
     const hard=b.hp<=b.max/2;
-    const phrase=b.phase*Math.PI/4;
+    const phrase=b.phase*Math.PI/4*(1+.18*run.danger);
     const thump=reduceMotion?0:Math.sin(Math.PI*u)*(1-u)**2;
     const sx=[Math.sin(phrase),Math.sin(phrase*1.5),Math.sin(phrase)*.82+Math.sin(phrase*3)*.18][b.kind];
     const sy=[Math.cos(phrase*2),Math.sin(phrase*3),-Math.cos(phrase)][b.kind];
-    b.width=Math.min([240,252,276][b.kind],H*.49);
+    b.width=Math.min(b.metal?[240,252,276][b.kind]:170,H*.49);
     b.x=W/2+sx*(hard?180:151);
     b.y=(H<475 ? .31 : .238)+.035*sy+.045*thump-.40*Math.max(0,1-run.time/.9)**2;
     if(beat&&run.time>.35&&!reduceMotion){
@@ -36,7 +36,7 @@ const bossStage=(()=>{
     if(!accent&&!(beat&&run.time>=b.nextAttack+.16))return;
     attackWave(grid);
     b.flash=1;
-    b.nextAttack=run.time+Math.max(.86,1.45-.28*run.energy-.11*run.danger-(hard ? .21 : 0));
+    b.nextAttack=run.time+Math.max(.86,1.45-.28*run.energy-.26*run.danger-(hard ? .21 : 0));
   }
   function stage(b){
     const hard=b.hp<=b.max/2;
@@ -83,7 +83,7 @@ const bossStage=(()=>{
       ctx.fillRect(-2,r*1.14,4,size);ctx.rotate(Math.PI/24);
     }
     ctx.restore();
-    drawBoss(ctx,x,y,b.width,b.kind,reduceMotion?0:t*.8,hard,reduceMotion?0:b.hit/.35);
+    fleet.commander(b,ctx,x,y,b.width,t*.8,hard,reduceMotion?0:b.hit/.15);
     if(b.metal)barrage.accents(b);
     else if(!reduceMotion&&b.flash>0){
       for(const d of [-1,1]){

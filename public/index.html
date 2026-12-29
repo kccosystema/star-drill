@@ -51,7 +51,7 @@
   </div>
   <div class="mapBottom">
     <div class="mapDock">
-      <div><small id="worldSector"></small><b id="worldName"></b></div>
+      <div><small id="worldSector"></small><b id="worldName"></b><span id="biome"></span></div>
       <button id="travel">Travel ›</button>
       <button id="mapTrack" aria-label="Choose music and ship"></button>
       <button id="mapHelp">Flight school</button>
@@ -150,11 +150,11 @@
     <p><b>Armored blocks</b> occupy four squares. Aim at either half to break one shell segment per volley, then hit the exposed core.</p>
     <p><b style="color:#58f2ff">Shield</b> absorbs two hits, even during a boss fight. <b style="color:#ff87bb">Heart</b> restores one life or awards 50 coins at full health. <b style="color:#ffdf5c">Bomb</b> blasts through nearby rock and pays out its coins.</p>
     <p><b>Catch a falling weapon</b> to equip it for 11 seconds or longer with a capacitor. Another pickup replaces it immediately. Your laser returns when the timer runs out.</p>
-    <p><b>Survive 45 seconds</b> of mining, then drain the boss’s health bar. The fight has no time limit. Your ship switches to rapid fire. Bosses move and attack to the music. Against the first boss, dodge the orange kick bursts and pink snare fans. Six hits cost one heart. Catch drops to replace your laser. The red bar shows boss health. Take out drones before they shoot. Track the boss’s glowing core for extra damage. Avoid striped attack lanes before they fire. Bosses become more aggressive at half health. In the Hangar after each victory, tap a part to buy a permanent upgrade. Hull plating increases your starting health from four hearts to six.</p>
-    <p><b>Watch the fighters.</b> Green Forks fire a split shot. Purple Rails mark a narrow laser lane. Blue Skaters sweep across the field and drop two shots.</p>
+    <p><b>Survive 45 seconds</b> of mining, then defeat a mini-boss or, every sixth sector, a full boss. The fight has no time limit. Your ship switches to rapid fire. Bosses move and attack to the music. Full bosses reboot at 10% health and switch to missiles. Dodge the red homing missiles. In phase one, dodge the orange kick bursts and pink snare fans. Six hits cost one heart. Catch drops to replace your laser. The red bar shows boss health. Take out drones before they shoot. Track the boss’s glowing core for extra damage. Avoid striped attack lanes before they fire. Bosses become more aggressive at half health. In the Hangar after each victory, tap a part to buy a permanent upgrade. Hull plating increases your starting health from four hearts to six.</p>
+    <p><b>Watch the fighters.</b> Forks fire a split shot. Rails mark a narrow laser lane. Skaters sweep across the field and drop two shots.</p>
     <div id="weaponsHelp"></div>
     <p><b>Overdrive</b> boosts damage and firing speed for 8s. Use upgrades to power up every weapon. Evolve at levels 5 and 10.</p>
-    <p><b>Music</b> &nbsp; Stronger drum hits bring faster, denser attacks. Each sector draws a free song. Buy tracks at The Dead Beat to select them on demand. A choice lasts through retries. Bosses have their own soundtrack.</p>
+    <p><b>Music</b> &nbsp; Stronger drum hits bring faster, denser attacks. Each sector draws a free song. Buy tracks at The Dead Beat to select them on demand. A choice lasts through retries. Mini-bosses continue your song. Full bosses have their own soundtrack.</p>
     <p><b>Keys</b> &nbsp; ← → or A/D to fly, Space for Overdrive, P to pause.</p>
   </div>
   <p id="saveStatus">Progress saves automatically on this device.</p>
@@ -281,6 +281,7 @@
 <script src="percussion.js"></script>
 <script src="drum-maps.js"></script>
 <script src="scorch.js"></script>
+<script src="worlds.js"></script>
 <script src="music.js"></script>
 <script src="rhythm.js"></script>
 <script src="drones.js"></script>

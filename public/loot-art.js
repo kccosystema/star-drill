@@ -71,7 +71,13 @@ const drawPickup = (() => {
       ctx.fillStyle = trail;
     }
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(sprite, -18, -18);
+    if(fleet.drops.naturalWidth){
+      ctx.drawImage(fleet.drops,96*i,0,96,96,-20,-20,40,40);
+      ctx.globalAlpha=.48+.52*soundtrack.pulse;
+      ctx.drawImage(fleet.drops,96*i,96,96,96,-20,-20,40,40);
+      ctx.globalAlpha=1;
+      ctx.drawImage(sprite,8,8,20,20,-10,-11,20,20);
+    }else ctx.drawImage(sprite,-18,-18);
     for (const side of [-1, 1]) {
       const sx = side * 17 - 1, sy = side * 12 - 1;
       const r = 1 + Math.round(1.6 * (side === 1 ? pulse : 1 - pulse));

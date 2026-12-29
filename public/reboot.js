@@ -1,5 +1,5 @@
 'use strict';
-// Scorch's one-shot interruption has its own clock. Combat and music stay frozen.
+// Each full boss reboot has its own clock. Combat and music stay frozen.
 const reboot=(()=>{
   function start(b){
     b.scene={time:0};b.hp=b.max*.1;b.hit=0;
@@ -47,7 +47,7 @@ const reboot=(()=>{
       }
       ctx.restore();
     }
-    drawBoss(ctx,(b.x-cx)*(1-zoom),(b.y*H-cy)*(1-zoom),b.width+(size-b.width)*zoom,0,reduceMotion?0:t*2,true,0);
+    fleet.commander(b,ctx,(b.x-cx)*(1-zoom),(b.y*H-cy)*(1-zoom),b.width+(size-b.width)*zoom,reduceMotion?0:t*2,true,0);
     const pulse=reduceMotion?0:Math.abs(Math.sin(t*14)*Math.cos(t*8));
     ctx.globalCompositeOperation='lighter';
     halo(ctx,0,0,size*(.12+pulse*.08+charge*.19),'#ff631beb');
@@ -56,7 +56,7 @@ const reboot=(()=>{
     ctx.fillStyle='#060417ef';ctx.fillRect(-290,-60,580,232);
     ctx.fillStyle='#ff3946';ctx.fillRect(-290,-60,580,4);
     ctx.textAlign='center';ctx.font='700 22px Oxanium';ctx.fillStyle='#ffb265';
-    ctx.fillText('S C O R C H   //   CORE REBOOT',0,-18);
+    ctx.fillText(b.name.toUpperCase()+'   //   CORE REBOOT',0,-18);
     ctx.font='47px Russo';ctx.fillStyle='#fff5e1';
       ctx.fillText('ARMOR  '+Math.ceil(100*b.hp/b.max)+'%',0,40);
       for(let i=0;i<32;i++){

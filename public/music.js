@@ -3,7 +3,7 @@
 const miningSeconds=45;
 // Keep the original numeric IDs stable for saved purchases.
 const sectorSongs=tracks.flatMap((track,id)=>track.bossOnly?[]:[id]);
-const bossPlaylist=[tracks[18],tracks[19],tracks[2]];
+const bossPlaylist=[firstBossTrack,tracks[18],tracks[19],tracks[2]];
 const soundtrack=(()=>{
   const dialog=$('musicDialog'), cache=new Map();
   const mod=(x,n)=>(x%n+n)%n;
@@ -87,7 +87,8 @@ const soundtrack=(()=>{
     if(token===generation)monitor(token,c);
   }
   const normal=()=>custom||tracks[state.song];
-  const bossSong=()=>state.sector===1?firstBossTrack:bossPlaylist[(state.sector-2)%bossPlaylist.length];
+  const bossSong=()=>practice?firstBossTrack:campaign.major(state.sector)?
+    bossPlaylist[campaign.encounter(state.sector)%bossPlaylist.length]:normal();
   function drawSector(){
     const pool=sectorSongs.filter(id=>id!==state.song&&id!==state.draw);
     state.draw=pool[Math.floor(Math.random()*pool.length)];
@@ -97,15 +98,7 @@ const soundtrack=(()=>{
   function cue(boss=false){
     const song=boss?bossSong():normal();
     let start=0,end;
-    if(boss&&song!==tracks[2]){
-      end=song.energy.length/20;
-    }else if(boss){
-      start=song.events[56+96*((state.sector-1)%4)][0]/1000;
-      end=song.events[384][0]/1000;
-    }
-    else if(song!==custom){
-      end=song.energy.length/20;
-    }
+    if(song!==custom)end=song.energy.length/20;
     return {song,start,end,boss,at:start,beat:-1};
   }
   function duration(){return miningSeconds}
@@ -199,9 +192,8 @@ const soundtrack=(()=>{
       const node=audio.createBufferSource(),fade=audio.createGain();
       const now=audio.currentTime;
       fade.gain.value=0;fade.gain.linearRampToValueAtTime(1,now+.075);
-      node.buffer=buffer;node.loop=!!(isPreview||c.boss||!c.end||buffer.duration<miningSeconds);node.connect(fade).connect(gain);
-      node.loopStart=c.boss?c.start:0;
-      node.loopEnd=c.boss&&c.song===tracks[2]?c.end:buffer.duration;
+      node.buffer=buffer;node.loop=true;node.connect(fade).connect(gain);
+      node.loopStart=0;node.loopEnd=buffer.duration;
       c.at=mod(c.at,buffer.duration);
       voice={cue:c,node,buffer,fade,started:now};
       node.start(0,c.at);
@@ -218,6 +210,9 @@ const soundtrack=(()=>{
     }
   }
   function begin(boss){
+    if(boss&&!run.boss.metal&&session&&session.song===normal()){
+      session.boss=true;rhythm.boss();labels();return;
+    }
     session=cue(boss);
     session.countIn=practice&&boss;
     if(!boss)run.secs=duration();
@@ -240,7 +235,7 @@ const soundtrack=(()=>{
     $('syncRow').hidden=!custom||active();
     $('clearSong').hidden=!custom||active();
     $('manual').hidden=!custom||active();
-    $('bossTrack').hidden=practice;
+    $('bossTrack').hidden=practice||!campaign.major(state.sector);
     $('bossTrack').disabled=!!run.boss;
     text('bossTrack',preview?.boss?'Preview sector song':'Preview '+bossSong().name);
     $('fileName').textContent=preview?.song.name||song.name;
@@ -249,7 +244,7 @@ const soundtrack=(()=>{
   function selectTrack(){
     preview=cue();
     labels();prime();healthHUD();
-    status((custom?'Local file':normal().name)+' · Boss track: '+bossSong().name);
+    status((custom?'Local file':normal().name)+(campaign.major(state.sector)?' · Boss track: '+bossSong().name:' · Continues into the mini-boss'));
   }
   function setTempo(bpm,at){
     if(!custom)return;
@@ -439,7 +434,7 @@ const soundtrack=(()=>{
     // warning time for dodging even at unusually slow or fast custom tempos.
     function untilBeat(seconds,minimum){
       let target=Math.max(beat+1,Math.round(phase+seconds/period));
-      while(song.events[target]){
+      while(song.events?.[target]){
         const delay=song.events[target][0]/1000-t;
         if(delay>=minimum)return delay;
         target++;
@@ -471,6 +466,6 @@ const soundtrack=(()=>{
     clearInterval(watch);waiting=false;
     $('loadingSong').hidden=true;
   }
-  return {finishLoading,warpPulse,equip,listen,normal,bind,begin,play,stop,reset,labels,duration,ammo,drawSector,clock,readTime,sectionTime,
+  return {bossSong,finishLoading,warpPulse,equip,listen,normal,bind,begin,play,stop,reset,labels,duration,ammo,drawSector,clock,readTime,sectionTime,
     get loopLength(){return voice?.media?media.duration:voice?.node.loopEnd},get pulse(){return pulse},get playing(){return !!voice&&running()},get waiting(){return waiting}};
 })();

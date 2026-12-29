@@ -10,7 +10,7 @@ function spawnFlight(count,aim,grid){
     const sign=(i+run.volley)%2?1:-1;
     const start=clamp(slot+sign*96,42,W-42);
     run.drones.push({x:start,y:.39,slot,kind,start,sign,age:0,hit:0,charge:kind===4?charge+.56:charge,
-      hp:10+Math.min(10,state.sector*2)+[0,2,4,2,4,0][kind],phase:i*1.7,shot:false});
+      hp:12+Math.round(23*run.danger)+[0,2,4,2,4,0][kind],phase:i*1.7,shot:false});
   }
 }
 function updateDrones(dt,grid){
@@ -32,7 +32,7 @@ function updateDrones(dt,grid){
     }
     if(!d.shot&&d.age>=d.charge-(grid?.down ? .06 : 0)){
       const target=clamp(d.slot*.78+state.x*.22,34,W-34);
-      const duration=1.32-.46*power-.15*danger;
+      const duration=1.32-.46*power-.22*danger;
       if(d.kind===3){
         for(const dir of [-1,1])releaseOrb(d.x,d.y,target+dir*82,duration);
       }else if(d.kind===4){
@@ -61,7 +61,7 @@ function drawFlight(t){
     halo(ctx,d.x,y,w*.95,'#0c041efe');
     ctx.save();
     ctx.fillStyle='#0d0928c9';ctx.beginPath();ctx.ellipse(d.x,y,w*.58,w*.45,0,0,Math.PI*2);ctx.fill();
-    drawDrone(ctx,d.x,y,w,d.kind,t,d.hit/.14);
+    if(!fleet.hull(ctx,d.x,y,w,d.kind,state.sector,Math.max(d.hit/.14,soundtrack.pulse)))drawDrone(ctx,d.x,y,w,d.kind,t,d.hit/.14);
     if(!d.shot){
       ctx.fillStyle='#ff2152';
       const a=w*.23;

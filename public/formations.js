@@ -39,7 +39,7 @@ const formations=(()=>{
   function update(dt){
     if(mode==='wall'||run.boss)return;
     if(run.phase==='ready'||run.phase==='mine'){
-      time+=dt*(run.phase==='ready' ? .55 : .76+run.energy*.54+.32*soundtrack.pulse)*(reduceMotion ? .55 : 1);
+      time+=dt*(1+.23*run.danger)*(run.phase==='ready' ? .55 : .76+run.energy*.54+.32*soundtrack.pulse)*(reduceMotion ? .55 : 1);
     }
     const drop=run.drop*Math.min(cell,H*.045);
     // Slide one row down on each musical drop. Recycle whole pairs so
@@ -107,7 +107,7 @@ const formations=(()=>{
       ctx.save();ctx.beginPath();ctx.rect(0,centerY,W,H);ctx.clip();
       for(let i=0;i<5;i++){
         ctx.beginPath();ctx.ellipse(W/2,centerY,300-61*i,(300-61*i)*stretch,0,0,Math.PI);
-        ctx.strokeStyle=palette[(i*2+3)%7][1]+'42';ctx.lineWidth=3;ctx.stroke();
+        ctx.strokeStyle=worlds.info(state.sector).colors[3]+'42';ctx.lineWidth=3;ctx.stroke();
       }
     }
     for(const b of visible){
@@ -116,7 +116,7 @@ const formations=(()=>{
       ctx.scale(1,b.scaleY);
       if(b.kind!==undefined){specials.drawBlock(ctx,b,0,0,t);ctx.restore();continue}
       if(b.rotation)ctx.rotate(b.rotation);
-      ctx.drawImage(tiles[b.id],-12,-12);
+      ctx.drawImage(worlds.tile(b.id,b.col+b.band),-12,-12);
       if(b.gem)ctx.drawImage(jewel,-12,-12);
       ctx.restore();
     }
@@ -138,7 +138,7 @@ const formations=(()=>{
       const count=core?4:1,amount=value()*(b.gem?5:count);
       total+=amount;rare||=b.gem;
       rhythm.stats.points+=amount;state.mined+=count;state.xp+=b.gem?3:count;
-      particles(x,y,palette[b.id][1],main?19:4);
+      particles(x,y,worlds.info(state.sector).colors[3],main?19:4);
       if(main&&!core)rings.push({x,y,life:.24});
       if(core)specials.reward(b,x,y,()=>{
         for(const other of visible){

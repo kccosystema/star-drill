@@ -594,3 +594,7 @@ body.booting main{visibility:hidden}
  #worldName{font-size:20px}
  .mapDock small{letter-spacing:0}
 }
+
+#biome{display:block;color:#c1d5ff;font:700 13px Oxanium;margin-top:2px}
+#worldName{font-size:clamp(17px,5vw,23px)}
+@media(max-height:400px) and (orientation:landscape){#biome{font-size:11px}.mapDock{gap:3px}}

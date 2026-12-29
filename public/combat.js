@@ -1,7 +1,7 @@
 'use strict';
 // Positions use a 648-unit horizontal axis and fractional vertical coordinates.
 // Attack timing and dodging distances stay consistent on tall and wide screens.
-const bosses=['Scorch','Specter','Titan'];
+const bosses=['Specter','Titan','Reaper','Fang'];
 const weapons=[
   {name:'Laser',color:'#57efff',type:'laser',rate:1,info:'Track the glowing core for high sustained damage.'},
   {name:'Rockets',color:'#ff9861',type:'rockets',rate:.78,info:'Homing missiles track the nearest fighter or boss.'},
@@ -17,7 +17,7 @@ function active(){return run.phase==='mine'||run.phase==='boss'}
 function launch(){
   if(run.phase!=='ready'||pause)return;
   if(practice){enterBoss();return}
-  run.phase='mine';
+  run.phase='mine';run.danger=practice?0:campaign.difficulty(state.sector);
   soundtrack.begin(false);
   if(formations.moving)announce(formations.label,1500);
   else if($('syncTrack').checked)announce(state.fireMode==='grid'?'Each beat fires your weapon':'Drum hits add extra shots',2100);
@@ -25,14 +25,18 @@ function launch(){
   updateUI();
 }
 function enterBoss(){
-  const kind=(state.sector-1)%3;
-  const round=Math.floor((state.sector-1)/3);
-  const baseHP=Math.min(2550,[840,920,990][kind]+round*100);
-  const hp=kind===0?baseHP*3:baseHP;
+  const sector=state.sector,major=practice||campaign.major(sector);
+  const rank=practice?0:campaign.encounter(sector);
+  const kind=major?rank%3:(sector-1)%3;
+  const model=(sector-1+Math.floor(sector/6))%6;
+  const leader=rank===0?'Scorch':sector===campaign.total?'Nemesis':bosses[(rank-1)%4];
+  const name=major?leader:['Wasp','Manta','Hornet','Fork','Rail','Skater'][model];
+  const difficulty=practice?0:campaign.difficulty(sector);
+  const hp=major?2520+Math.round(3800*Math.log1p(rank)/Math.log(111)):540+Math.round(1280*difficulty);
   run.phase='boss';run.time=0;run.motion=0;run.drones=[];run.attack=1.55;run.volley=0;
   run.lanes=[];run.projectiles=[];run.fire=[];
   gains=[];sparks=[];rings=[];
-  run.boss={sector:state.sector,name:bosses[kind],short:bosses[kind],kind,hp,max:hp,metal:state.sector===1,damageTicks:0,phase:0,kick:0,snare:0,flash:0,waves:[],nextAttack:1,x:W/2,y:-.16,width:[240,252,276][kind],hit:0};
+  run.boss={sector,fleetModel:major?(rank===0?null:6+(rank-1)%4):model,name,short:name,kind,model,hp,max:hp,metal:major,track:soundtrack.bossSong(),damageTicks:0,phase:0,kick:0,snare:0,flash:0,waves:[],nextAttack:1,x:W/2,y:-.16,width:[240,252,276][kind],hit:0};
   if(run.boss.metal){
     enableSound(true);
     const phase=practice&&new URLSearchParams(location.search).get('phase');
@@ -44,7 +48,7 @@ function enterBoss(){
   hits=0;flash=0;
   if(!practice){
     tone(340,70,.72,.12,'triangle');
-    announce(run.boss.name+' · Rapid fire',940);
+    announce((major?'Boss · ':'Mini-boss · ')+name,1400);
   }
   updateUI();
 }
@@ -60,7 +64,7 @@ function conclude(win){
     run.carryMusic=soundtrack.playing;
     const reward=practice?0:250*state.sector+50*run.life;
     state.coins+=reward;run.reward=reward;
-    if(!practice){state.xp+=120*state.sector;levelUp();state.sector++;soundtrack.drawSector()}
+    if(!practice){state.xp+=120*state.sector;levelUp();if(state.sector===campaign.total)state.completed=true;else{state.sector++;soundtrack.drawSector()}}
     if(!encore){
       particles(run.boss.x,run.boss.y*H,'#ffac21',140);
       chime(true);
@@ -98,8 +102,8 @@ function finishScreen(){
   if(practice){run.carryMusic=false;soundtrack.stop();$('dialog').showModal();return}
   if(win)run.warp=0;
 
-  const final=win&&b.sector===100;
-  text('outcome',final?'100 sectors cleared':win?b.name+' defeated':'Ship destroyed');
+  const final=win&&b.sector===campaign.total;
+  text('outcome',final?'All 666 sectors cleared':win?b.name+' defeated':'Ship destroyed');
   const stats=rhythm.stats;
   text('flightStats',(win?'+'+fmt(run.reward)+' coins':b?Math.ceil(100*b.hp/b.max)+'% enemy hull':'Sector '+state.sector)
     +'  ·  '+fmt(stats.points)+' pts  ·  '+stats.kills+' drones  ·  '+stats.shots+' volleys  ·  '+stats.pickups+' pickups');
@@ -142,7 +146,7 @@ function releaseOrb(x,y,targetX,duration,delay=0){
 }
 function attackWave(grid){
   const b=run.boss, num=run.volley++, hard=b&&b.hp<=b.max/2;
-  const difficulty=Math.min(1,(state.sector-1)*.13);
+  const difficulty=campaign.difficulty(state.sector);
   // Each orb's course intersects the player's flight line at targetX.
   function orb(x,y,targetX,delay=0,travel=1.05){
     const duration=Math.max(.61,travel*(1.29-.45*run.energy)*(1-.17*difficulty)*(hard ? .94 : 1));
@@ -155,12 +159,12 @@ function attackWave(grid){
   }
   const aim=clamp(state.x,36,W-36);
   if(!b){
-    const count=1+Number(run.energy>.43)+Number(run.energy>.83)+Number(state.sector>=4);
+    const count=1+Number(run.energy>.43)+Number(run.energy>.83)+Number(state.sector>=4)+Number(difficulty>.62&&num%3===1);
     if(num%5===4){
       lane(aim,106);
       if(state.sector>=3&&run.energy>.6)lane((aim+310)%W,96);
     }else spawnFlight(count,aim,grid);
-    return Math.max(1.34,3.12-1.49*run.energy-.40*difficulty);
+    return Math.max(1.06,3.12-1.49*run.energy-.63*difficulty);
   }
   const start=b.y+.076;
   const subdivision=(grid?.period||.5)/4;
@@ -200,7 +204,7 @@ function damage(){
   if(run.boss?.metal){
     run.boss.damageTicks+=run.boss.missiles?3:1;
     if(run.boss.damageTicks>=6){run.life--;run.boss.damageTicks=run.life?run.boss.damageTicks-6:0}
-    run.invuln=.82;run.burn=.14;
+    run.invuln=.82-.14*run.danger;run.burn=.14;
   }else{
     run.life--;run.invuln=1.2;run.burn=.28;
   }
@@ -329,7 +333,7 @@ function stepCombat(dt){
   const rate=speed()*weapons[state.weapon].rate;
   const grid=soundtrack.clock(rate);
   run.energy=grid?clamp(grid.energy*.79+grid.strength*.21,0,1):.5;
-  run.danger=Math.min(1,(state.sector-1)*.13);
+  run.danger=practice?0:campaign.difficulty(state.sector);
   run.motion+=dt*(.66+run.energy*.68+.20*soundtrack.pulse);
   const b=run.boss;
   if(b)bossStage.step(b,dt,grid);
@@ -430,11 +434,18 @@ function paintShots(sx,sy,t){
       halo(ctx,0,14,38,'#ff7816c0');
       ctx.fillStyle='#ff5a29';ctx.fillRect(-6,7,12,21);
       ctx.fillStyle='#fff77a';ctx.fillRect(-3,8,6,24);
+      if(fleet.drops.naturalWidth){
+        ctx.drawImage(fleet.drops,0,192,96,96,-19,-23,38,38);
+        ctx.globalAlpha=.55+.45*soundtrack.pulse;
+        ctx.drawImage(fleet.drops,96,192,96,96,-19,-23,38,38);
+        ctx.restore();continue;
+      }
       ctx.fillStyle='#ff3f3a';ctx.fillRect(-11,2,22,11);ctx.fillRect(-4,-17,8,9);
       ctx.fillStyle='#ffc7a9';ctx.fillRect(-6,-9,12,18);
       ctx.fillStyle='#ffffff';ctx.fillRect(-4,-6,5,13);
     }else{
       halo(ctx,0,0,53,'#cc28ff');
+      if(fleet.drops.naturalWidth)ctx.drawImage(fleet.drops,192,192,96,96,-32,-23,64,79);
       for(const [r,c] of [[18,'#f474ff'],[13,'#ffb4ff'],[9,'#ffffff']]){
         ctx.fillStyle=c;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();
       }
@@ -472,6 +483,10 @@ function drawHazards(t){
     ctx.save();ctx.translate(x,y);
     ctx.rotate(-Math.atan2(p.vx,p.vy*H));
     halo(ctx,0,0,36,'#ff2e4df0');
+    if(fleet.drops.naturalWidth){
+      ctx.save();ctx.rotate(Math.PI);
+      ctx.drawImage(fleet.drops,288,192,96,96,-30,-23,60,69);ctx.restore();
+    }
     ctx.fillStyle='#ff313b9e';ctx.fillRect(-6,-30,12,28);
     ctx.fillStyle='#ffbc59';ctx.fillRect(-3,-24,6,18);
     for(const [r,c] of [[16,'#420c31'],[13,'#ff1d46'],[9,'#ff8032'],[6,'#ffface']]){

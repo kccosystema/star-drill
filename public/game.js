@@ -24,6 +24,7 @@ try {
   if(saved?.front?.length===N && saved.parts?.length===upgrades.length) Object.assign(state,saved);
 } catch {storage=false}
 if(dockDemo)state.coins=2500;
+if(state.sector>campaign.total){state.sector=campaign.total;state.completed=true}
 const maxLife=()=>4+state.mods[0];
 const weaponBonus=i=>1+.15*state.mods[i+3];
 if(!sectorSongs.includes(state.draw)){
@@ -236,7 +237,7 @@ function modal(help){
   if((pause&&!$('dialog').open)||run.phase==='loss'||run.phase==='win')return;
   soundtrack.stop();
   fullLabel();
-  $('repairTrack').hidden=!run.boss?.metal||!!run.boss.scene;
+  $('repairTrack').hidden=run.boss?.track!==firstBossTrack||!!run.boss.scene;
   $('visitDock').hidden=true;
   $('serviceDock').hidden=run.phase!=='ready'||(state.sector<2&&!dockDemo);
   text('runInfo',tiers[state.hull]+' · Level '+state.level+' · '+fmt(Math.floor(state.mined/4))+' m');
@@ -396,7 +397,7 @@ function particles(x,y,color,count){
   for(let k=0;k<count&&sparks.length<320;k++){
     const t=Math.random()*.52+.24;
     sparks.push({x,y,vx:(Math.random()-.5)*245,vy:Math.random()*205-65,
-      size:Math.random()*6+3,life:t,max:t,color:k%3?color:'#fffee1'});
+      fragment:k%7===1?Math.floor(Math.random()*5):null,size:Math.random()*6+3,life:t,max:t,color:k%3?color:'#fffee1'});
   }
 }
 function mine(cols,burst=false){
@@ -415,7 +416,7 @@ function mine(cols,burst=false){
     rare||=isGem;
     total+=amount;
     rhythm.stats.points+=amount;state.mined++;state.xp+=isGem?3:1;
-    particles(x,y,palette[rock(i,row)][1],main?19:4);
+    particles(x,y,worlds.info(state.sector).colors[3],main?19:4);
     if(main)rings.push({x,y,life:.24});
     front[i]++;
   }
@@ -434,7 +435,7 @@ function mine(cols,burst=false){
       const j=side>0?k:N-1-k;
       const limit=front[j-side]-(1+Math.round(hash(j,front[j])));
       if(front[j]<limit){
-        particles((j+.5)*cell,edge(j)-cell*.5,palette[rock(j,front[j])][1],4);
+        particles((j+.5)*cell,edge(j)-cell*.5,worlds.info(state.sector).colors[2],4);
         front[j]=limit;
       }
     }
@@ -533,7 +534,7 @@ function wall(t){
     let y=Math.round(edge(i));
     for(let j=state.front[i];y>0;j++,y-=cell){
       const id=rock(i,j);
-      ctx.drawImage(tiles[id],x,y-cell);
+      ctx.drawImage(worlds.tile(id,i+j),x,y-cell);
       if(gem(i,j)){
         ctx.drawImage(jewel,x,y-cell);
         const shine=Math.sin(t*3+j*36+i*12);
@@ -573,7 +574,8 @@ function effects(){
   }
   for(const p of sparks){
     ctx.fillStyle=p.color;ctx.globalAlpha=Math.min(1,p.life*4);
-    ctx.fillRect(p.x,p.y,p.size*Math.sqrt(p.life/p.max),p.size*Math.sqrt(p.life/p.max));
+    if(p.fragment!==null)fleet.debris(p);
+    else ctx.fillRect(p.x,p.y,p.size*Math.sqrt(p.life/p.max),p.size*Math.sqrt(p.life/p.max));
   }
   ctx.textAlign='center';ctx.lineJoin='round';
   for(const p of gains){
@@ -668,8 +670,8 @@ function render(){
     hyperspeed();return;
   }
   const t=reduceMotion?0:elapsed;
-  sky(t);
   const b=run.boss;
+  worlds.draw(b?.sector||state.sector,t);
   if(b?.scene){reboot.draw(b);return}
   const showcase=practice&&(!b||(run.phase==='boss'&&run.time===0));
   if(showcase){

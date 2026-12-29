@@ -4,15 +4,15 @@ const finale=(()=>{
   const tau=2*Math.PI;
   let noise;
   function start(b){
-    const from=soundtrack.readTime(),loop=soundtrack.loopLength||firstBossTrack.energy.length/20;
+    const from=soundtrack.readTime(),loop=soundtrack.loopLength||b.track.energy.length/20;
     const hits=[];
     function add(ms,power,kind){
       const at=(ms/1000-from+loop)%loop;
       if(at<6.4)hits.push({at,power,kind});
     }
-    firstBossTrack.events.forEach(([ms,strength])=>add(ms,strength,'beat'));
-    firstBossTrack.drums[0].forEach(ms=>add(ms,70,'kick'));
-    firstBossTrack.drums[1].forEach(ms=>add(ms,88,'snare'));
+    b.track.events.forEach(([ms,strength])=>add(ms,strength,'beat'));
+    b.track.drums[0].forEach(ms=>add(ms,70,'kick'));
+    b.track.drums[1].forEach(ms=>add(ms,88,'snare'));
     hits.sort((a,b)=>a.at-b.at);
     // Prefer a heavy beat doubled by a drum onset. Leave room for the shockwave.
     const score=h=>h.power+(h.kind==='beat'?12:0)+
@@ -33,7 +33,7 @@ const finale=(()=>{
     cues.push({at:peak,dx:0,dy:0,r:252,core:true});
     cues.sort((a,b)=>a.at-b.at);
     const hull=document.createElement('canvas');hull.width=hull.height=288;
-    drawBoss(hull.getContext('2d'),144,144,280,0,0,true);
+    fleet.commander(b,hull.getContext('2d'),144,144,280,0,true);
     b.end={peak,cues,hull,last:from,loop,t:0,next:0,stall:0};
     run.invuln=run.burn=0;gains=[];rings=[];sparks=[];
   }
@@ -89,6 +89,8 @@ const finale=(()=>{
     ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*a;
     halo(ctx,0,0,radius*1.38,'#fffaa2ff');
     if(!reduceMotion){
+      const fog=r*(.45+u*3);
+      if(fleet.smoke.naturalWidth)ctx.drawImage(fleet.smoke,-fog,-fog,2*fog,2*fog);
       ctx.strokeStyle='#ffb74d';ctx.lineWidth=c.core?7:2;
       ctx.beginPath();ctx.arc(0,0,r*(.22+u*2.85),0,tau);ctx.stroke();
       if(c.core){
@@ -115,7 +117,7 @@ const finale=(()=>{
     if(age<0){
       const charge=clamp(1+age/.68,0,1);
       if(!reduceMotion)ctx.rotate(Math.sin(t*17)*.048);
-      drawBoss(ctx,0,0,280,0,reduceMotion?0:t,true,charge);
+      fleet.commander(b,ctx,0,0,280,reduceMotion?0:t,true,charge);
       halo(ctx,0,0,38+charge*155,'#fff18fe6');
       if(!reduceMotion&&charge){
         ctx.strokeStyle='#fffcba';ctx.lineWidth=4;

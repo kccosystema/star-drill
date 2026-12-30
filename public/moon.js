@@ -6,15 +6,15 @@ const moon=(()=>{
     run.moon={incoming:[],elapsed:0,cooldown:1.1,charge:1,lastDrum:-2,kick:0,snare:0,
       pickup:null,nextDrop:5,dropIndex:0,wave:null,serial:0,hits:0,chain:0,blink:0,beam:null};
     rhythm.clear();
-    announce(run.boss?'Intercept to counterattack':'Tap bombs & missiles!',1650);
+    if(!run.boss)announce('Tap bombs & missiles!',1650);
   }
   function ship(i,m){
     const wave=reduceMotion?0:Math.sin(m.elapsed*1.8+i)*23;
     return {x:W*(.235+i*.286)+wave,y:.188+.017*Math.cos(i*3+(reduceMotion?0:m.elapsed*2))};
   }
   function send(m,missile,offset){
-    const b=run.boss,i=m.serial++,side=i%3;
-    const from=b?{x:b.x+offset*36,y:b.y}:ship(side,m);
+    const i=m.serial++,side=i%3;
+    const from=ship(side,m);
     const end=90+((i*3+state.sector)%5)*117;
     const duration=(missile?2.65:3.45)-.78*run.danger-.35*run.energy;
     m.incoming.push({missile,x:from.x,y:from.y+.045,x0:from.x,y0:from.y+.045,
@@ -29,7 +29,8 @@ const moon=(()=>{
     if(kick||snare)m.lastDrum=m.elapsed;
     const fallback=grid?grid.down&&m.elapsed-m.lastDrum>1.15:
       Math.floor(m.elapsed*2)!==Math.floor((m.elapsed-dt)*2);
-    const rate=.72+1.12*run.danger+.77*run.energy+(b ? .28 : 0)+(b&&b.hp<b.max/2 ? .2 : 0);
+    if(b)return barrage(m,b,dt,grid,kick||snare||fallback);
+    const rate=.72+1.12*run.danger+.77*run.energy;
     m.charge=Math.min(2.4,m.charge+dt*rate);
     const limit=5+Math.round(3*run.danger);
     if(m.cooldown>0||m.charge<1||m.incoming.length>=limit||!(kick||snare||fallback))return;
@@ -40,6 +41,67 @@ const moon=(()=>{
     m.charge-=pair?2:1;
     m.cooldown=.29-.1*run.danger-.045*run.energy;
     tone(missile?540:260,114,.07,.014,'triangle');
+  }
+
+  // Each pair is a launch port and a destination, in lanes relative to center.
+  const patterns=[
+    ['FAN', [[-1,-2],[1,2]], [[-1,-1],[1,1]], [[0,0]]],
+    ['CROSSFIRE', [[-1,2],[1,-2]], [[-1,1],[1,-1]], [[-1,-2],[1,2]]],
+    ['SWEEP', [[-1,-2],[0,-1]], [[0,0]], [[0,1],[1,2]]],
+    ['PINCH', [[-1,-2],[1,2]], [[-1,0],[1,0]], [[-1,2],[1,-2]]]
+  ];
+  function beginBoss(){
+    const m=run.moon,b=run.boss;
+    m.incoming=[];m.beam=null;m.cooldown=1.1;
+    m.nextDrop=Math.min(m.nextDrop,m.elapsed+3);
+    m.fight={round:0,volley:0,total:3,open:0,taps:0,pattern:Math.floor(b.sector/6)%patterns.length};
+    b.y=.296;b.width=Math.min(H*.18,218);
+    rhythm.clear();announce('Tap boss when shield drops',1450);
+  }
+  function barrage(m,b,dt,grid,cue){
+    const f=m.fight;
+    const enraged=b.hp<=b.max/2;
+    if(f.open>0){
+      f.open=Math.max(0,f.open-dt);
+      if(!f.open){
+        f.round++;f.pattern=(f.pattern+1)%patterns.length;
+        f.volley=0;m.cooldown=.58;
+        tone(270,90,.25,.06,'triangle');
+      }
+      return;
+    }
+    if(f.volley===f.total){
+      if(m.incoming.length)return;
+      // Keep a useful tap window even on very fast or very slow songs.
+      f.open=f.window=clamp((grid?.period||.5)*5,2.2,3.2);
+      f.taps=0;m.cooldown=0;
+      particles(b.x,b.y*H,'#63ffdc',32);
+      tone(395,1160,.31,.08,'triangle');
+      return;
+    }
+    if(!reduceMotion)b.x=W/2+Math.sin(run.time*1.65)*62;
+    if(m.cooldown>0||!cue)return;
+    if(!f.volley)f.total=3+Number(enraged||run.danger>.65);
+    const pattern=patterns[f.pattern],mirror=f.round%2?-1:1;
+    const ports=pattern[f.volley+1]||[[-1,-2],[0,0],[1,2]];
+    const duration=3.05-.66*run.danger-.22*run.energy-(enraged ? .2:0);
+    for(const [port,lane] of ports){
+      const x=b.x+port*mirror*b.width*.42,y=b.y+b.width*.32/H;
+      m.incoming.push({missile:true,x,y,x0:x,y0:y,age:0,duration,
+        bend:port*mirror*54,target:W/2+lane*mirror*117});
+      particles(x,y*H,'#ff9845',8);
+    }
+    f.volley++;
+    m.cooldown=.68-.23*run.danger-(enraged ? .1:0);
+    tone(grid?.snare?480:240,55,.2,.06,'sawtooth');
+  }
+  function strike(m,b){
+    const f=m.fight;
+    if(!f.open||m.cooldown>0||f.taps>=6)return;
+    f.taps++;m.cooldown=.115;
+    m.beam={x:b.x,y:b.y*H,life:.13};
+    hurtBoss(Math.ceil(b.max/(10+Math.round(10*run.danger))),b.x,true);
+    if(f.taps===6)f.open=Math.min(f.open,.22);
   }
 
   function supplies(m,dt,grid){
@@ -91,7 +153,6 @@ const moon=(()=>{
     }
     state.coins+=reward;state.xp+=3*targets.length;rhythm.stats.points+=reward;
     levelUp();updateUI();
-    if(run.boss)hurtBoss(targets.length*Math.ceil(run.boss.max/(9+Math.round(run.danger*9))),run.boss.x,true);
   }
 
   function step(dt,grid){
@@ -99,8 +160,7 @@ const moon=(()=>{
     m.elapsed+=dt;m.cooldown-=dt;m.blink=Math.max(0,m.blink-dt);
     if(m.beam&&(m.beam.life-=dt)<=0)m.beam=null;
     if(b){
-      b.x=W/2+(reduceMotion?0:Math.sin(m.elapsed*2)*154);
-      b.y=.218;b.width=Math.min(H*.148,166);b.hit=Math.max(0,b.hit-dt);
+      b.width=Math.min(H*.18,218);b.hit=Math.max(0,b.hit-dt);
     }
     attack(m,b,dt,grid);
     supplies(m,dt,grid);
@@ -132,6 +192,8 @@ const moon=(()=>{
       if(dist<range){range=dist;nearest=i}
     });
     if(pickDist<range)return collect(m);
+    const b=run.boss;
+    if(b&&m.fight.open&&Math.hypot(x-b.x,y-b.y*H)<Math.max(range,b.width*.64))return strike(m,b);
     if(nearest<0)return;
     const p=m.incoming.splice(nearest,1)[0],py=p.y*H;
     m.beam={x:p.x,y:py,life:.15};
@@ -173,7 +235,23 @@ const moon=(()=>{
       ctx.ellipse(324,y,352,Math.min(115,H*.13),0,Math.PI,2*Math.PI);ctx.stroke();
     }
     ctx.textAlign='center';ctx.fillStyle='#eef6ff';ctx.font='23px Russo';
+    if(m.fight&&H<1200&&!m.fight.open&&active())return;
     ctx.fillText('MOON BASE   /   '+m.hits+' STOPPED'+(run.shield?'   +'+run.shield+' SHIELD':''),324,H*.948);
+  }
+  function exhaust(p){
+    // Sample the same curve as the missile so crossing paths remain readable.
+    ctx.save();ctx.lineCap='round';ctx.strokeStyle=p.bend>0?'#ff7843':'#ffcd62';
+    let x=p.x,y=p.y*H;
+    for(let i=1;i<=9;i++){
+      const u=Math.max(0,p.age/p.duration-i*.025);
+      ctx.beginPath();ctx.moveTo(x,y);
+      x=p.x0+(p.target-p.x0)*u+Math.sin(Math.PI*u)*p.bend;
+      y=H*(p.y0+(ground-p.y0)*u*(.64+.36*u));
+      ctx.globalAlpha=(10-i)*.068;ctx.lineWidth=11-i;
+      ctx.lineTo(x,y);ctx.stroke();
+      if(!u)break;
+    }
+    ctx.restore();
   }
   function paint(p){
     const y=H*p.y,c=p.missile?'#ff8d3b':'#ff437c';
@@ -219,6 +297,43 @@ const moon=(()=>{
     ctx.fillText(repair?'REPAIR':'BLAST',0,73);
     ctx.restore();
   }
+  function drawCommander(m,b,t){
+    const f=m.fight,open=f.open>0,r=b.width*.59;
+    const c=open?'#69ffda':'#ff596d';
+    ctx.save();ctx.translate(b.x,b.y*H);
+    halo(ctx,0,0,r*1.75,c+'66');
+    fleet.commander(b,ctx,0,0,b.width,reduceMotion?0:t,false,b.hit/.15);
+    if(active()){
+      const arc=(radius,start,length,color,width)=>{
+        ctx.beginPath();ctx.arc(0,0,radius,start,start+length);
+        ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
+      };
+      const turn=Math.PI*2;
+      if(open){
+        arc(r,-Math.PI/2,turn,'#153345',9);
+        arc(r,-Math.PI/2,turn*f.open/f.window,c,7);
+        for(let i=0;i<6;i++)rect(i<f.taps?'#fff':c+'55',i*24-70,r+15,20,7);
+      }else{
+        oval('#ff40651c',0,0,r,r);
+        arc(r,0,turn,c+'77',3);
+        for(let i=0;i<10;i++)arc(r+5,i*turn/10+(reduceMotion?0:run.time*.7),.46,c,5);
+      }
+      for(let i=0;i<4;i++){
+        const d=r+(open?12:2)+soundtrack.pulse*6;
+        rect(c,-12,-d,24,4);rect(c,-2,-d,4,13);ctx.rotate(Math.PI/2);
+      }
+    }
+    ctx.restore();
+    if(!active())return;
+    ctx.save();ctx.translate(open?b.x:W/2,open?b.y*H+r+52:H<1200?H*.94:b.y*H-r-38);
+    const label=open?'TAP BOSS':f.volley===f.total?'CLEAR MISSILES':
+      'WAVE '+(f.round+1)+'  /  '+patterns[f.pattern][0];
+    ctx.font='24px Russo';ctx.textAlign='center';ctx.textBaseline='middle';
+    const w=ctx.measureText(label).width/2+22;
+    rect('#070e24ef',-w,-21,w*2,42);
+    for(const side of [-1,1])rect(c,side*w-2,-21,4,42);
+    ctx.fillStyle=c;ctx.fillText(label,0,1);ctx.restore();
+  }
   function draw(t){
     const m=run.moon,b=run.boss;
     sky(t);ctx.save();
@@ -230,8 +345,8 @@ const moon=(()=>{
       if(m.snare)halo(ctx,W/2,H*.22,230*m.snare,'#ff962c69');
     }
     colony(m);
-    if(b)fleet.commander(b,ctx,b.x,b.y*H,b.width,t,false,b.hit/.15);
-    else for(let i=0;i<3;i++){
+    if(b&&b.hp>0)drawCommander(m,b,t);
+    else if(!b)for(let i=0;i<3;i++){
       const pos=ship(i,m);
       fleet.hull(ctx,pos.x,pos.y*H,Math.min(H*.12,112),i,state.sector,soundtrack.pulse);
     }
@@ -240,10 +355,11 @@ const moon=(()=>{
       ctx.globalAlpha=Math.min(1,a.life*9);
       for(const [width,c] of [[12,'#4bffff66'],[4,'#dbffff']]){
         ctx.strokeStyle=c;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(324,H*ground-30);
-        ctx.lineTo(a.x,a.y);if(b)ctx.lineTo(b.x,b.y*H);ctx.stroke();
+        ctx.lineTo(a.x,a.y);ctx.stroke();
       }
       ctx.globalAlpha=1;
     }
+    if(b&&!reduceMotion)for(const p of m.incoming)exhaust(p);
     for(const p of m.incoming)paint(p);
     if(m.wave&&!reduceMotion){
       ctx.save();
@@ -256,5 +372,5 @@ const moon=(()=>{
     if(m.blink)rect('#ff3355'+Math.round(m.blink*100).toString(16).padStart(2,'0'),0,H*.78,W,H*.22);
     ctx.restore();
   }
-  return {start,step,tap,draw};
+  return {start,step,tap,draw,beginBoss};
 })();

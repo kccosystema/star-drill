@@ -53,10 +53,7 @@ function enterBoss(){
   hits=0;flash=0;
   if(!practice&&campaign.moon(sector)){
     if(!run.moon)moon.start();
-    run.moon.incoming=[];run.moon.cooldown=.85;
-    run.moon.nextDrop=Math.min(run.moon.nextDrop,run.moon.elapsed+3);
-    run.boss.y=.218;run.boss.width=Math.min(H*.148,166);
-    rhythm.clear();announce('Intercept to counterattack!',1600);
+    moon.beginBoss();
   }else if(!practice){
     tone(340,70,.72,.12,'triangle');
     announce((surge?'Overdrive boss · ':major?'Boss · ':'Mini-boss · ')+name,1400);

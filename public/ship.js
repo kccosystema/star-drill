@@ -151,6 +151,7 @@ globalThis.drawShip = (() => {
     return image;
   }
   return function drawShip(ctx, x, y, width, tier, time = 0, thrust = true, plating = 0) {
+    if(tier>=3&&shipyard.draw(ctx,x,y,width,tier,time,thrust))return;
     const model = models[tier] || models[0];
     if (!model.image) model.image = prepare(model);
     const size = model.rows.length;

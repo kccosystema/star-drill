@@ -17,7 +17,7 @@ const armory=(()=>{
   function paint(){
     const scroll=catalog.scrollTop;
     text('bank',fmt(state.coins));text('collection',order.filter(i=>state.library[i]).length+' / '+order.length+' owned');
-    $('fleet').innerHTML=tiers.map((name,i)=>'<button data-ship="'+i+'" aria-pressed="'+(state.hull===i)+'"><canvas width="90" height="90"></canvas>'+name+'</button>').join('');
+    $('fleet').innerHTML=tiers.slice(0,3).map((name,i)=>'<button data-ship="'+i+'" aria-pressed="'+(state.hull===i)+'"><canvas width="90" height="90"></canvas>'+name+'</button>').join('');
     $('fleet').querySelectorAll('canvas').forEach((el,i)=>drawShip(el.getContext('2d'),45,45,76,i,0,false,state.mods[0]));
     const drawn=tracks[state.draw];
     text('sectorPick',drawn.name);
@@ -65,8 +65,8 @@ const armory=(()=>{
     };
     $('fleet').onclick=e=>{
       const btn=e.target.closest('button');if(!btn)return;
-      state.hull=Number(btn.dataset.ship);save();paint();updateUI();render();
-      text('storeStatus',tiers[state.hull]+' selected · Same flight stats');
+      state.hull=Number(btn.dataset.ship);run.life=maxLife();save();paint();updateUI();render();
+      text('storeStatus',tiers[state.hull]+' selected · More ships in the Hangar');
     };
     $('usePick').onclick=()=>{
       preview=-1;soundtrack.equip(state.draw);paint();updateUI();

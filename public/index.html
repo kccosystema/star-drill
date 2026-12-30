@@ -36,7 +36,7 @@
     </div>
     <div class="titleStatus"><div><span id="launchSector"></span><span id="launchTrack"></span></div></div>
     <button id="startGame"><svg viewBox="0 0 20 24" aria-hidden="true"><path fill="currentColor" d="M1 0h4v2h3v2h3v2h3v2h3v2h3v4h-3v2h-3v2h-3v2H8v2H5v2H1z"/></svg>START GAME</button>
-    <button id="titleMusic"><svg viewBox="0 0 22 22" aria-hidden="true"><path fill="currentColor" d="M7 4L21 1V15a4 4 0 1 1-3-4V6l-8 2v9a4 4 0 1 1-3-4z"/></svg>The Dead Beat</button>
+    <div class="titleLinks"><button id="titleDock">Hangar</button><button id="titleMusic"><svg viewBox="0 0 22 22" aria-hidden="true"><path fill="currentColor" d="M7 4L21 1V15a4 4 0 1 1-3-4V6l-8 2v9a4 4 0 1 1-3-4z"/></svg>The Dead Beat</button></div>
   </div>
 </section>
 <section id="starMap" hidden aria-label="Star map">
@@ -152,7 +152,7 @@
     <p><b>Armored blocks</b> occupy four squares. Aim at either half to break one shell segment per volley, then hit the exposed core.</p>
     <p><b style="color:#58f2ff">Shield</b> absorbs two hits, even during a boss fight. <b style="color:#ff87bb">Heart</b> restores one life or awards 50 coins at full health. <b style="color:#ffdf5c">Bomb</b> blasts through nearby rock and pays out its coins.</p>
     <p><b>Catch a falling weapon</b> to equip it for 11 seconds or longer with a capacitor. Another pickup replaces it immediately. Your laser returns when the timer runs out.</p>
-    <p><b>Survive 45 seconds</b> of mining, then defeat a mini-boss or, every sixth sector, a full boss. In normal mining sectors, the blocks explode and a new track starts after the threat warning. The fight has no time limit. Your ship switches to rapid fire. Bosses move and attack to the music. Full bosses reboot at 10% health and switch to missiles. Dodge the red homing missiles. In phase one, dodge the orange kick bursts and pink snare fans. Six hits cost one heart. Catch drops to replace your laser. The red bar shows boss health. Take out drones before they shoot. Track the boss’s glowing core for extra damage. Avoid striped attack lanes before they fire. Bosses become more aggressive at half health. In the Hangar after each victory, tap a part to buy a permanent upgrade. Hull plating increases your starting health from four hearts to six.</p>
+    <p><b>Survive 45 seconds</b> of mining, then defeat a mini-boss or, every sixth sector, a full boss. In normal mining sectors, the blocks explode and a new track starts after the threat warning. The fight has no time limit. Your ship switches to rapid fire. Bosses move and attack to the music. Full bosses reboot at 10% health and switch to missiles. Dodge the red homing missiles. In phase one, dodge the orange kick bursts and pink snare fans. Six hits cost one heart. Catch drops to replace your laser. The red bar shows boss health. Take out drones before they shoot. Track the boss’s glowing core for extra damage. Avoid striped attack lanes before they fire. Bosses become more aggressive at half health. In the Hangar after each victory, tap a part to buy a permanent upgrade. Hull plating adds up to two hearts. Ship abilities activate automatically in space. Moon Base uses its own defenses.</p>
     <p><b>Red brackets mark armed fighters.</b> Cyan rings mark harmless holograms. New lane patterns appear every 30 sectors. Every 60th boss and Nemesis have extra health and denser fire. Forks fire a split shot. Rails mark a narrow laser lane. Skaters sweep across the field and drop two shots.</p>
     <div id="weaponsHelp"></div>
     <p><b>Overdrive</b> boosts damage and firing speed for 8s. Use upgrades to power up every weapon. Evolve at levels 5 and 10.</p>
@@ -268,13 +268,28 @@
 
     <div><small>Hangar</small><b>Engineering</b><p id="meiLine" role="status"></p></div>
   </div>
-  <div class="bayTabs"><button id="shipTab">Ship</button><button id="gunTab">Weapons</button><button id="sysTab">Systems</button></div>
-  <div id="dockFleet"></div>
+  <div class="bayTabs"><button id="fleetTab">Fleet</button><button id="shipTab">Hull</button><button id="gunTab">Weapons</button><button id="sysTab">Systems</button></div>
+  <div id="showroom">
+    <div class="shipStage">
+      <button id="prevHull" aria-label="Previous ship">‹</button>
+      <canvas id="hullView" width="340" height="340"></canvas>
+      <button id="nextHull" aria-label="Next ship">›</button>
+      <span id="shipIndex"></span>
+    </div>
+    <div class="hullLine"><strong id="hullName"></strong><small id="hullRole"></small></div>
+    <div id="paintRack" aria-label="Paint color"></div>
+    <div id="hullStats"></div>
+    <div class="ability"><b id="abilityName"></b><span id="abilityInfo"></span></div>
+    <button id="chooseHull"></button>
+    <div id="purchaseStatus" role="status"></div>
+    <div id="dockFleet" aria-label="Browse ships"></div>
+  </div>
   <div id="scope"></div>
   <div id="modules"></div>
   <div id="dockExit"><button id="dockHome" class="backTitle" hidden>Title Screen</button><button id="undock"></button></div>
 </dialog>
 <script src="art.js"></script>
+<script src="fleet.js"></script>
 <script src="ship.js"></script>
 <script src="arsenal.js"></script>
 <script src="bosses.js"></script>

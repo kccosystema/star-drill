@@ -25,7 +25,7 @@ function returnToGuide(){
 const saveKey='stardrill-save-1';
 const startingState={
   mods:[0,0,0,0,0,0,0], coins:125, level:1, xp:0, mined:0, parts:upgrades.map(v=>v.initial),
-  front:initialFront.slice(), scroll:0, timer:0, sound:true, x:W/2, sector:1,fireMode:'auto',weapon:0,song:null,draw:null,library:{10:1},hull:0
+  front:initialFront.slice(), scroll:0, timer:0, sound:true, x:W/2, sector:1,fireMode:'auto',weapon:0,song:null,draw:null,library:{10:1},hull:0,ownedShips:[],paint:{}
 };
 let state=structuredClone(startingState), storage=true;
 try {
@@ -37,10 +37,14 @@ if(testSector){
   state.front=initialFront.slice();state.scroll=0;
   state.draw=state.song=null;
 }
-if(dockDemo)state.coins=250000;
+if(dockDemo)state.coins=2000000;
+if(!Array.isArray(state.ownedShips))state.ownedShips=[];
+if(!state.paint||typeof state.paint!=='object')state.paint={};
+if(!Number.isInteger(state.hull)||!shipyard.roster[state.hull]||!shipyard.owned(state.hull))state.hull=0;
 if(state.sector>campaign.total){state.sector=campaign.total;state.completed=true}
-const maxLife=()=>4+state.mods[0];
-const weaponBonus=i=>1+.15*state.mods[i+3];
+const maxLife=()=>(campaign.moon(run.boss?.sector||state.sector)&&!practice?4:shipyard.current().hp)+state.mods[0];
+const weaponBonus=i=>(1+.15*state.mods[i+3])*shipyard.current().power/100*
+  (i===1&&shipyard.current().name==='Challenger'?1.5:1);
 if(!sectorSongs.includes(state.draw)){
   soundtrack.drawSector();
   save();
@@ -57,7 +61,7 @@ function save(){
 let H, shipY, stratumHeight, desired=state.x, hits=0, elapsed=0, lastSave=0, nextAudio=0, flash=0;
 let pause=false, pointer=null, keys=new Set(), noticeTimer;
 let sparks=[], gains=[], rings=[], popupSide=1;
-const tiers=['Scout','Striker','Elite'];
+const tiers=shipyard.roster.map(h=>h.name);
 const tier=()=>state.level>=10 ? 2 : state.level>=5 ? 1 : 0;
 const boosted=()=>state.timer>35;
 const reach=()=>state.parts[2]+tier()+(boosted()?2:0);
@@ -485,7 +489,7 @@ function levelUp(){
   while(state.xp>=goal()){
     const prev=tier();
     state.xp-=goal();state.level++;
-    if(!(run.rewardNotice>elapsed))announce('Level '+state.level+(tier()>prev?'  •  '+tiers[tier()]+' rank!':'!'));
+    if(!(run.rewardNotice>elapsed))announce('Level '+state.level+(tier()>prev?'  •  '+['Scout','Striker','Elite'][tier()]+' rank!':'!'));
     chime(true);
   }
   updateUI();
@@ -499,8 +503,9 @@ function tick(dt){
     if(!state.timer||Math.floor(elapsed*10)!==Math.floor((elapsed-dt)*10))updateUI();
   }
   const dx=Number(keys.has('ArrowRight')||keys.has('KeyD'))-Number(keys.has('ArrowLeft')||keys.has('KeyA'));
-  if(dx)steer(desired+dx*dt*W*.88);
-  state.x+=clamp(desired-state.x,-dt*W*2.3,dt*W*2.3);
+  const travel=dt*W*shipyard.current().speed/100*(run.signature?.boost?1.5:1);
+  if(dx)steer(desired+dx*travel*.88);
+  state.x+=clamp(desired-state.x,-travel*2.3,travel*2.3);
   if(run.phase==='ready')formations.update(dt);
   stepCombat(dt);
   const distance=Math.max(...state.front)-Math.min(5,H*.18/cell);
@@ -732,6 +737,7 @@ function render(){
     }
     ctx.restore();
   }
+  shipyard.effects(sx,sy);
   if(run.life>0){
     if(run.invuln>0)ctx.globalAlpha=.65+.32*Math.sin(t*21);
     drawShip(ctx,sx,sy,shipSize,state.hull,t,true,state.mods[0]);

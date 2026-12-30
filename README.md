@@ -26,13 +26,15 @@ Every 30 sectors the first lane attack introduces a new pattern. Later attacks a
 
 ## Hangar
 
-Select **Hangar** after a win to buy permanent upgrades. The Systems tab shares the original upgrade levels. All three ships share equipment.
+Open **Hangar → Fleet** from the title screen or after a win. Browse with the arrows or swipe the ship list. The three original ships remain free. The original Striker is labeled Classic to distinguish it from the new Striker. Each of the 11 additional ships costs coins once and includes five paint options. Apply paint or equip a ship to save it on this device. All ships share upgrades.
 
-- Hull plating adds up to two hearts and visible wing plates. Launch shields absorb up to two hits per sector.
+Fleet stats show hull hearts with plating, movement speed and base damage relative to the original ships. Abilities trigger automatically in flight, with a two-beats-per-second fallback without music. Moon Base uses its own defenses and the shared Hull upgrades. The supplied ship models are rendered as sprites in hulls.webp. Bob has four additional paint variants derived from its orange material.
+
+- Hull plating adds up to two hearts and visible wing plates on original ships. Launch shields absorb up to two hits per sector.
 - Each capacitor level adds two seconds to weapon pickups, up to 19 seconds.
 - Laser, Rockets, Plasma and Arc each gain 15% of base damage per level against drones and bosses, up to five levels each.
 
-Open `?practice=hangar` to test purchases with 250,000 temporary coins and fight Scorch without touching the campaign save.
+Open `?practice=hangar` to test purchases with 2,000,000 temporary coins and fight Scorch without touching the campaign save.
 
 ## Mobile boss preview
 

@@ -104,7 +104,7 @@ const titleMenu=(()=>{
     if(reduceMotion)paint(0);
   }
   function begin(){
-    if(screen.hidden||$('arsenal').open)return;
+    if(screen.hidden||$('dock').open||$('arsenal').open)return;
     enableSound(true);
     cancelAnimationFrame(frame);window.removeEventListener('resize',resizeTitle);
     screen.hidden=true;main.inert=false;pause=false;
@@ -112,10 +112,13 @@ const titleMenu=(()=>{
     if(testSector)launch();else starMap.open();
   }
   $('startGame').onclick=begin;
+  $('titleDock').onclick=()=>dock.open();
+  $('dock').addEventListener('close',()=>{if(!screen.hidden)select()});
+  shipyard.art.addEventListener('load',()=>{if(!screen.hidden)paint(0)});
   $('titleMusic').onclick=()=>testSector?returnToGuide():armory.open();
   $('arsenal').addEventListener('close',()=>{if(!screen.hidden)select()});
   document.addEventListener('keydown',e=>{
-    if(screen.hidden||$('arsenal').open||e.target.closest('button'))return;
+    if(screen.hidden||$('dock').open||$('arsenal').open||e.target.closest('button'))return;
     if(e.code==='Enter'||e.code==='Space'){e.preventDefault();begin()}
   });
   function show(){

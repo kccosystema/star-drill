@@ -132,7 +132,7 @@ function enterBoss(){
   const surge=major&&!practice&&campaign.surge(sector);
   const hp=major?Math.round((2520+3800*rank/110)*(surge?1.2:1)):
     campaign.moon(sector)?540+Math.round(1280*difficulty):2550+Math.round(3500*difficulty);
-  run.phase='boss';run.time=0;run.motion=0;run.drones=[];run.attack=1.55;run.volley=0;
+  run.signature=null;run.phase='boss';run.time=0;run.motion=0;run.drones=[];run.attack=1.55;run.volley=0;
   run.lanes=[];run.projectiles=[];run.fire=[];
   gains=[];sparks=[];rings=[];
   run.boss={sector,surge,fleetModel:major?(rank===0?null:6+(rank-1)%4):model,name,short:name,kind,model,hp,max:hp,metal:major,track:soundtrack.bossSong(),damageTicks:0,phase:0,kick:0,snare:0,flash:0,waves:[],nextAttack:1,x:W/2,y:-.16,width:[240,252,276][kind],hit:0};
@@ -238,7 +238,7 @@ function healthHUD(){
   const ticks=b?.damageTicks||0;
   const hull=run.life*6-ticks;
   if($('hull').dataset.lives!==hull+'/'+maxLife()){
-    $('hull').innerHTML=arsenalArt.heart.repeat(run.life)+arsenalArt.empty.repeat(maxLife()-run.life);
+    $('hull').innerHTML=arsenalArt.heart.repeat(run.life)+arsenalArt.empty.repeat(Math.max(0,maxLife()-run.life));
     if(ticks)$('hull').children[run.life-1].style.clipPath='inset(0 '+ticks*100/6+'% 0 0)';
     $('hull').dataset.lives=hull+'/'+maxLife();
     $('hull').setAttribute('aria-label',b?.metal?hull+' of '+maxLife()*6+' hull points':run.life+' of '+maxLife()+' lives');
@@ -498,6 +498,8 @@ function stepCombat(dt){
   const due=grid?grid.down&&run.attack<=(grid.strength>.55 ? .28 : .06):run.attack<=0;
   if(!b&&due)run.attack=attackWave(grid)+Math.max(-.22,run.attack);
   if(!b)updateDrones(dt,grid);
+  shipyard.combatStep(dt,grid);
+  if(!active()||b?.scene)return;
   let volleys=grid?grid.shots:0;
   if(b){
     // Fixed player cadence, even while the boss is between musical cues.

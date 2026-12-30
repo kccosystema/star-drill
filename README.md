@@ -28,9 +28,9 @@ Every 30 sectors the first lane attack introduces a new pattern. Later attacks a
 
 Open **Hangar → Fleet** from the title screen or after a win. Browse with the arrows or swipe the ship list. The three original ships remain free. The original Striker is labeled Classic to distinguish it from the new Striker. Each of the 11 additional ships costs coins once and includes five paint options. Apply paint or equip a ship to save it on this device. All ships share upgrades.
 
-Fleet stats show hull hearts with plating, movement speed and base damage relative to the original ships. Abilities trigger automatically in flight, with a two-beats-per-second fallback without music. Moon Base uses its own defenses and the shared Hull upgrades. The supplied ship models are rendered as sprites in hulls.webp. Bob has four additional paint variants derived from its orange material.
+Fleet stats show hull hearts with plating, movement speed and base damage relative to the original ships. Abilities trigger automatically in flight, with a two-beats-per-second fallback without music. Moon Base uses its own defenses and the shared Hull upgrades. All 14 ships use the pixel renderer in ship.js. The 11 additional ships have individual silhouettes, thruster mounts and five paint ramps.
 
-- Hull plating adds up to two hearts and visible wing plates on original ships. Launch shields absorb up to two hits per sector.
+- Hull plating adds up to two hearts and visible wing plates. Launch shields absorb up to two hits per sector.
 - Each capacitor level adds two seconds to weapon pickups, up to 19 seconds.
 - Laser, Rockets, Plasma and Arc each gain 15% of base damage per level against drones and bosses, up to five levels each.
 

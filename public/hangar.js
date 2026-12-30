@@ -27,8 +27,7 @@ const dock=(()=>{
     const chosen=current&&(state.paint[selected]||0)===paintId;
     const g=$('hullView').getContext('2d');
     g.clearRect(0,0,340,340);
-    if(selected<3)drawShip(g,170,170,280,selected,0,false,state.mods[0]);
-    else shipyard.draw(g,170,170,310,selected,0,false,paintId);
+    drawShip(g,170,170,280,selected,0,false,state.mods[0],paintId);
     text('shipIndex',String(selected+1).padStart(2,'0')+' / '+roster.length);
     text('hullName',ship.name);
     text('hullRole',ship.role);
@@ -66,7 +65,6 @@ const dock=(()=>{
     save();updateUI();paint();fleet();chime(false);
     text('purchaseStatus',!storage?'Save unavailable · This session only':ship.name+' equipped'+(selected>=3?' · '+paints[paintId]:''));
   };
-  shipyard.art.addEventListener('load',()=>{if(panel.open)fleet()});
   function paint(){
     text('dockFunds',fmt(state.coins));
     $('shipTab').setAttribute('aria-pressed',!tab);$('gunTab').setAttribute('aria-pressed',tab===1);$('sysTab').setAttribute('aria-pressed',tab===2);

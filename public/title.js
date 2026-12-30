@@ -114,7 +114,6 @@ const titleMenu=(()=>{
   $('startGame').onclick=begin;
   $('titleDock').onclick=()=>dock.open();
   $('dock').addEventListener('close',()=>{if(!screen.hidden)select()});
-  shipyard.art.addEventListener('load',()=>{if(!screen.hidden)paint(0)});
   $('titleMusic').onclick=()=>testSector?returnToGuide():armory.open();
   $('arsenal').addEventListener('close',()=>{if(!screen.hidden)select()});
   document.addEventListener('keydown',e=>{

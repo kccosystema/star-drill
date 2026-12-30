@@ -19,25 +19,6 @@ const shipyard=(()=>{
   ].map(([name,role,price,hp,speed,power,skill,description])=>({name,role,price,hp,speed,power,skill,description}));
   const current=()=>roster[state.hull];
   const owned=i=>i<3||state.ownedShips.includes(i);
-  const art=new Image();
-  art.src='hulls.webp';
-  function draw(g,x,y,w,i,time,thrust,paint=state.paint[i]||0){
-    if(!art.naturalWidth)return false;
-    const color=colors[paint];
-    g.save();g.translate(x,y);
-    if(thrust){
-      const h=i===3 ? .24:.41;
-      const length=w*(.35+(reduceMotion?0:.05*Math.sin(time*29)+soundtrack.pulse*.12));
-      halo(g,0,w*h,w*.42,color+'ac');
-      for(const [scale,fill] of [[1,color],[.63,'#fffbe7']]){
-        g.fillStyle=fill;g.beginPath();g.moveTo(-w*.09*scale,w*h);
-        g.lineTo(0,w*h+length*scale);g.lineTo(w*.09*scale,w*h);g.fill();
-      }
-    }
-    g.imageSmoothingEnabled=true;
-    g.drawImage(art,paint*192,(i-3)*192,192,192,-w/2,-w/2,w,w);
-    g.restore();return true;
-  }
   function combatStep(dt,grid){
     if(state.hull<3)return;
     const b=run.boss,id=current().name;
@@ -124,5 +105,5 @@ const shipyard=(()=>{
     }
     ctx.restore();
   }
-  return {roster,paints,colors,current,owned,art,draw,combatStep,effects};
+  return {roster,paints,colors,current,owned,combatStep,effects};
 })();

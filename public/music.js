@@ -87,8 +87,16 @@ const soundtrack=(()=>{
     if(token===generation)monitor(token,c);
   }
   const normal=()=>custom||tracks[state.song];
-  const bossSong=()=>practice?firstBossTrack:campaign.major(state.sector)?
-    bossPlaylist[campaign.encounter(state.sector)%bossPlaylist.length]:normal();
+  // Stable across preloading, warning, pause and launch. Skip the mining song.
+  const miniPlaylist=[17,12,15,10,11,4,13].map(id=>tracks[id]);
+  function bossSong(){
+    if(practice)return firstBossTrack;
+    const n=state.sector;
+    if(campaign.major(n))return bossPlaylist[campaign.encounter(n)%bossPlaylist.length];
+    if(campaign.moon(n))return normal();
+    const i=(n-1)%miniPlaylist.length;
+    return miniPlaylist[i]===normal()?miniPlaylist[(i+1)%miniPlaylist.length]:miniPlaylist[i];
+  }
   function drawSector(){
     const pool=sectorSongs.filter(id=>id!==state.song&&id!==state.draw);
     state.draw=pool[Math.floor(Math.random()*pool.length)];
@@ -210,7 +218,7 @@ const soundtrack=(()=>{
     }
   }
   function begin(boss){
-    if(boss&&!run.boss.metal&&session&&session.song===normal()){
+    if(boss&&run.moon&&session&&session.song===normal()){
       session.boss=true;rhythm.boss();labels();return;
     }
     session=cue(boss);
@@ -221,7 +229,7 @@ const soundtrack=(()=>{
     labels();
   }
   function play(){
-    if(run.boss?.scene)return;
+    if(run.boss?.scene||run.threat)return;
     if(session&&(active()||run.carryMusic)&&!voice&&!waiting)start(session,false);
   }
   function labels(){
@@ -235,7 +243,7 @@ const soundtrack=(()=>{
     $('syncRow').hidden=!custom||active();
     $('clearSong').hidden=!custom||active();
     $('manual').hidden=!custom||active();
-    $('bossTrack').hidden=practice||!campaign.major(state.sector);
+    $('bossTrack').hidden=practice||campaign.moon(state.sector);
     $('bossTrack').disabled=!!run.boss;
     text('bossTrack',preview?.boss?'Preview sector song':'Preview '+bossSong().name);
     $('fileName').textContent=preview?.song.name||song.name;
@@ -244,7 +252,7 @@ const soundtrack=(()=>{
   function selectTrack(){
     preview=cue();
     labels();prime();healthHUD();
-    status((custom?'Local file':normal().name)+(campaign.major(state.sector)?' · Boss track: '+bossSong().name:' · Continues into the mini-boss'));
+    status((custom?'Local file':normal().name)+(campaign.moon(state.sector)?' · Continues into the mini-boss':' · Boss track: '+bossSong().name));
   }
   function setTempo(bpm,at){
     if(!custom)return;
@@ -331,7 +339,7 @@ const soundtrack=(()=>{
     dialog.onclose=()=>{
       ++decoding;
       stop();preview=null;
-      if(active()&&!run.boss){
+      if(active()&&!run.boss&&!run.threat){
         if(session.song!==normal()){
           const next=cue();
           run.secs=duration();

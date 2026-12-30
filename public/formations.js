@@ -102,7 +102,7 @@ const formations=(()=>{
       }
     }
   }
-  function draw(t){
+  function draw(t,ctx=field.getContext("2d")){
     if(mode==='rings'){
       ctx.save();ctx.beginPath();ctx.rect(0,centerY,W,H);ctx.clip();
       for(let i=0;i<5;i++){

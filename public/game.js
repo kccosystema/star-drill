@@ -547,7 +547,7 @@ function sky(t){
   }
   ctx.globalAlpha=1;
 }
-function wall(t){
+function wall(t,ctx=field.getContext("2d")){
   for(let i=0;i<N;i++){
     const x=i*cell;
     let y=Math.round(edge(i));
@@ -698,7 +698,8 @@ function render(){
   if(showcase){
     bossStage.stage({kind:0,hp:1,max:1,width:Math.min(292,H*.5),x:W/2,y:.315,
       phase:t*1.5,kick:0,snare:0,hit:0,flash:0,waves:[]});
-  }else if(!b){if(formations.moving)formations.draw(t);else wall(t)}
+  }else if(run.threat)threat.draw();
+  else if(!b){if(formations.moving)formations.draw(t);else wall(t)}
   else if(b.end)finale.draw(b);
   else if(run.phase==='win')bossStage.nova(b);
   else bossStage.stage(b);
@@ -719,7 +720,7 @@ function render(){
 
   if(!showcase)paintShots(sx,sy-shipSize*.42,t);
   effects();
-  if(!b&&!showcase){if(!formations.moving)specials.draw(t);specials.explosions()}
+  if(!b&&!showcase&&!run.threat){if(!formations.moving)specials.draw(t);specials.explosions()}
   halo(ctx,sx,sy-shipSize*.42,48,boosted()?'#ffad24b0':'#1ecfff98');
   if(run.phase==='ready'){
     ctx.save();

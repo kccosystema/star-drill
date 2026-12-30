@@ -36,7 +36,7 @@ const bossStage=(()=>{
     if(!accent&&!(beat&&run.time>=b.nextAttack+.16))return;
     attackWave(grid);
     b.flash=1;
-    b.nextAttack=run.time+Math.max(.86,1.45-.28*run.energy-.26*run.danger-(hard ? .21 : 0));
+    b.nextAttack=run.time+Math.max(.76,1.27-.27*run.energy-.23*run.danger-(hard ? .22 : 0));
   }
   function stage(b){
     const hard=b.hp<=b.max/2;

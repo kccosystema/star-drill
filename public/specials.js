@@ -126,7 +126,7 @@ const specials=(()=>{
       ctx.fillStyle=base;ctx.fillRect(1,9,5,3);
     }
   }
-  function draw(t){
+  function draw(t,ctx=field.getContext("2d")){
     for(const b of run.blocks){
       const [x,y]=center(b);
       if(y<-35)continue;

@@ -18,7 +18,7 @@ function launch(){
   if(run.phase!=='ready'||pause)return;
   if(practice||testBoss){
     run.danger=practice?0:campaign.difficulty(state.sector);
-    enterBoss();return;
+    finishMining();return;
   }
   run.phase='mine';run.danger=practice?0:campaign.difficulty(state.sector);
   soundtrack.begin(false);
@@ -27,6 +27,99 @@ function launch(){
   else if($('syncTrack').checked)announce(state.fireMode==='grid'?'Each beat fires your weapon':'Drum hits add extra shots',2100);
   hits=.85;
   updateUI();
+}
+// Freeze the rendered rock layer, including rare blocks, without awarding mining loot.
+const threat=(()=>{
+  function begin(){
+    const image=document.createElement('canvas');
+    image.width=W;image.height=Math.ceil(H);
+    const layer=image.getContext('2d');
+    if(formations.moving)formations.draw(elapsed,layer);
+    else{wall(elapsed,layer);specials.draw(elapsed,layer)}
+    run.threat={image,time:0};
+    run.phase='mine';run.time=run.secs;
+    run.projectiles=[];run.lanes=[];run.fire=[];run.drones=[];run.blast=0;
+    run.burn=0;run.invuln=0;
+    gains=[];rings=[];sparks=[];
+    $('notice').style.opacity=0;
+    pickups.boss();rhythm.clear();soundtrack.stop();updateUI();
+    tone(135,25,.78,.22,'sawtooth');
+  }
+  function step(dt){
+    const a=run.threat,prev=a.time;
+    a.time+=dt;
+    for(const at of [.15,.32,.49]){
+      if(prev<at&&a.time>=at)tone(115,28,.35,.11,'triangle');
+    }
+    for(const at of [.8,1.35,1.9]){
+      if(prev<at&&a.time>=at)tone(410,730,.36,.055,'square');
+    }
+    if(a.time>=2.55){run.threat=null;enterBoss()}
+  }
+  function shatter(image,t){
+    if(reduceMotion){
+      ctx.globalAlpha=Math.max(0,1-t*2);
+      ctx.drawImage(image,0,0,W,H);return;
+    }
+    ctx.scale(1,H/image.height);
+    const cy=image.height*.32;
+    for(let y=0;y<image.height;y+=cell){
+      for(let x=0;x<W;x+=cell){
+        const dx=x+cell/2-W/2,dy=y+cell/2-cy;
+        const seed=hash(x,y+1),age=t-Math.hypot(dx,dy)*.0006-seed*.085;
+        if(age>=.62)continue;
+        const u=Math.max(0,age/.62),size=cell*(1-u*u);
+        ctx.globalAlpha=1-u*u;
+        ctx.drawImage(image,x,y,cell,cell,x+(dx*.7+140*(seed-.5))*u,
+          y+(dy*.6+170*(hash(y,x)-.5))*u+160*u*u,size,size);
+      }
+    }
+    ctx.globalAlpha=1;
+    if(t<.67){
+      const radius=12+t*1550;
+      const glow=ctx.createRadialGradient(W/2,cy,radius*.45,W/2,cy,radius);
+      glow.addColorStop(0,'#ff591100');glow.addColorStop(.75,'#ff591199');
+      glow.addColorStop(.92,'#fff9c7ed');glow.addColorStop(1,'#ff8d2400');
+      ctx.fillStyle=glow;ctx.fillRect(0,0,W,image.height);
+    }
+    for(let i=0;i<115;i++){
+      const angle=i*2.4,s=t*(160+hash(i,45)*915);
+      ctx.fillStyle=i%3?'#ff9744':'#fff2aa';ctx.globalAlpha=Math.max(0,1-t*.94);
+      ctx.fillRect(W/2+s*Math.cos(angle),cy+s*Math.sin(angle),4,8);
+    }
+  }
+  function draw(){
+    const {image,time:t}=run.threat;
+    ctx.save();
+    if(t<1.4){ctx.save();shatter(image,t);ctx.restore()}
+    if(t>=.75){
+      const opacity=Math.min(1,(t-.75)*7,(2.55-t)*6);
+      ctx.globalAlpha=opacity;ctx.translate(W/2,H*.42);
+      const pulse=reduceMotion?0:.5+.5*Math.cos((t-.8)*Math.PI*2/.55);
+      halo(ctx,0,0,340,'#ff254c65');
+      ctx.fillStyle='#190b20f5';ctx.fillRect(-324,-82,648,164);
+      for(const sign of [-1,1]){
+        ctx.fillStyle='#ff475d';ctx.fillRect(-324,sign*82-2,648,4);
+        ctx.fillStyle='#fa5844';
+        for(let i=-10;i<=10;i++){
+          ctx.save();ctx.translate(i*34+(reduceMotion?0:sign*(t*105%34)),sign*71);
+          ctx.transform(1,0,-.65,1,0,0);ctx.fillRect(-9,-5,18,10);ctx.restore();
+        }
+      }
+      ctx.textAlign='center';ctx.font='48px Russo';ctx.fillStyle='#fff4dc';
+      ctx.shadowColor='#ff312d';ctx.shadowBlur=8+12*pulse;
+      ctx.fillText('INCOMING THREAT',0,2);
+      ctx.shadowBlur=0;ctx.fillStyle='#ff9671';ctx.font='22px Russo';
+      ctx.fillText('♪  '+soundtrack.bossSong().name.toUpperCase(),0,43);
+    }
+    ctx.restore();
+  }
+  return {begin,step,draw};
+})();
+
+function finishMining(){
+  if(!practice&&!campaign.major(state.sector)&&!campaign.moon(state.sector))threat.begin();
+  else enterBoss();
 }
 function enterBoss(){
   const sector=state.sector,major=practice||campaign.major(sector);
@@ -37,7 +130,8 @@ function enterBoss(){
   const name=major?leader:['Wasp','Manta','Hornet','Fork','Rail','Skater'][model];
   const difficulty=practice?0:campaign.difficulty(sector);
   const surge=major&&!practice&&campaign.surge(sector);
-  const hp=major?Math.round((2520+3800*rank/110)*(surge?1.2:1)):540+Math.round(1280*difficulty);
+  const hp=major?Math.round((2520+3800*rank/110)*(surge?1.2:1)):
+    campaign.moon(sector)?540+Math.round(1280*difficulty):2550+Math.round(3500*difficulty);
   run.phase='boss';run.time=0;run.motion=0;run.drones=[];run.attack=1.55;run.volley=0;
   run.lanes=[];run.projectiles=[];run.fire=[];
   gains=[];sparks=[];rings=[];
@@ -372,6 +466,7 @@ function hurtBoss(points,x,core,i=state.weapon){
 }
 function stepCombat(dt){
   if(run.phase==='ready'||soundtrack.waiting)return;
+  if(run.threat){threat.step(dt);return}
   run.time+=dt;
   if(!active()){
     if(run.boss?.end)finale.step(run.boss.end,dt);
@@ -380,7 +475,7 @@ function stepCombat(dt){
   }
   if(!run.boss){
     run.time=soundtrack.sectionTime()??run.time;
-    if(run.time>=run.secs){enterBoss();return}
+    if(run.time>=run.secs){finishMining();return}
   }
   const rate=speed()*weapons[state.weapon].rate;
   const grid=soundtrack.clock(rate);

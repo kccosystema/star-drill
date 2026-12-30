@@ -101,6 +101,7 @@
       </div>
     </div>
     <div id="equipment" aria-label="Current weapon" role="status">
+      <div id="mega" hidden>MEGA <span></span></div>
       <i id="weaponIcon"></i>
       <div class="weaponDetails">
         <div class="weaponHead"><strong id="weaponName"></strong><span id="weaponTime"></span></div>
@@ -151,10 +152,11 @@
     <p><b>Moving sectors</b> mix sliding rows, rotating half-rings, rolling waves and shifting V patterns. Aim below a moving target as it crosses your beam. Gaps expose deeper blocks.</p>
     <p><b>Armored blocks</b> occupy four squares. Aim at either half to break one shell segment per volley, then hit the exposed core.</p>
     <p><b style="color:#58f2ff">Shield</b> absorbs two hits, even during a boss fight. <b style="color:#ff87bb">Heart</b> restores one life or awards 50 coins at full health. <b style="color:#ffdf5c">Bomb</b> blasts through nearby rock and pays out its coins.</p>
-    <p><b>Catch a falling weapon</b> to equip it for 11 seconds or longer with a capacitor. Another pickup replaces it immediately. Your laser returns when the timer runs out.</p>
-    <p><b>Survive 45 seconds</b> of mining. Red-bracketed fighters stay until destroyed. When reinforcements stop, your weapons lock onto the survivors. Then defeat a mini-boss or, every sixth sector, a full boss. In normal mining sectors, the blocks explode and a new track starts after the threat warning. The fight has no time limit. Your ship switches to rapid fire. Bosses move and attack to the music. Full bosses reboot at 10% health and switch to missiles. Dodge the red homing missiles. In phase one, dodge the orange kick bursts and pink snare fans. Six hits cost one heart. Catch drops to replace your laser. The red bar shows boss health. Take out drones before they shoot. Track the boss’s glowing core for extra damage. Avoid striped attack lanes before they fire. Bosses become more aggressive at half health. In the Hangar after each victory, tap a part to buy a permanent upgrade. Hull plating adds up to two hearts. Ship abilities activate automatically in space. Moon Base uses its own defenses.</p>
+    <p><b>Catch a falling weapon</b> to equip it for 11 seconds or longer with a capacitor. Another pickup replaces it immediately. Your ship’s primary weapon returns when the timer runs out.</p>
+    <p><b>Survive 45 seconds</b> of mining. Red-bracketed fighters stay until destroyed. When reinforcements stop, your weapons lock onto the survivors. Then defeat a mini-boss or, every sixth sector, a full boss. In normal mining sectors, the blocks explode and a new track starts after the threat warning. The fight has no time limit. Your ship switches to rapid fire. Bosses move and attack to the music. Full bosses reboot at 10% health and switch to missiles. Dodge the red homing missiles. In phase one, dodge the orange kick bursts and pink snare fans. Six hits cost one heart. Catch drops to switch weapons. The red bar shows boss health. Take out drones before they shoot. Track the boss’s glowing core for extra damage. Avoid striped attack lanes before they fire. Bosses become more aggressive at half health. In the Hangar after each victory, tap a part to buy a permanent upgrade. Hull plating adds up to two hearts. Ship abilities activate automatically in space. Moon Base uses its own defenses.</p>
     <p><b>Red brackets mark armed fighters.</b> Cyan rings mark harmless holograms. New lane patterns appear every 30 sectors. Every 60th boss and Nemesis have extra health and denser fire. Forks fire a split shot. Rails mark a narrow laser lane. Skaters sweep across the field and drop two shots.</p>
     <div id="weaponsHelp"></div>
+    <p><b>Mega Weapon</b> charges with beats and fighter kills. Swipe up in the playfield or press ↑ when full to destroy all fighters, blast blocks and clear incoming fire. Save it for a boss to hit for 16% of maximum health. Charge resets each sector. Moon Base uses its own defenses.</p>
     <p><b>Overdrive</b> boosts damage and firing speed for 8s. Use upgrades to power up every weapon. Evolve at levels 5 and 10.</p>
     <p><b>Music</b> &nbsp; Stronger drum hits bring faster, denser attacks. Each sector draws a free song. Buy tracks at The Dead Beat to select them on demand. A choice lasts through retries. Mini-bosses continue your song. Full bosses have their own soundtrack.</p>
     <p><b>Keys</b> &nbsp; ← → or A/D to fly, Space for Overdrive, P to pause.</p>
@@ -279,6 +281,7 @@
     <div class="hullLine"><strong id="hullName"></strong><small id="hullRole"></small></div>
     <div id="paintRack" aria-label="Paint color"></div>
     <div id="hullStats"></div>
+    <div id="loadout"></div>
     <div class="ability"><b id="abilityName"></b><span id="abilityInfo"></span></div>
     <button id="chooseHull"></button>
     <div id="purchaseStatus" role="status"></div>
@@ -307,6 +310,7 @@
 <script src="reboot.js"></script>
 <script src="barrage.js"></script>
 <script src="boss-stage.js"></script>
+<script src="mega.js"></script>
 <script src="combat.js"></script>
 <script src="loot-art.js"></script>
 <script src="pickups.js"></script>

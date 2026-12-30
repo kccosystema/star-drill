@@ -1,6 +1,6 @@
 'use strict';
 // A pickup's lifetime belongs to the flight. Pausing stops its fall and
-// countdown. The regular laser is always available when the charge ends.
+// countdown. The ship’s primary returns when a drop expires.
 const pickups=(()=>{
   const duration=()=>11+state.mods[2]*2;
   let drop=null,delay=0,index=0,remaining=0,visible=-1;
@@ -8,7 +8,7 @@ const pickups=(()=>{
   function reset(){
     drop=null;remaining=0;delay=1.82;visible=-1;
     index=(state.sector-1)%3;
-    state.weapon=0;
+    state.weapon=shipyard.current().primary;
     display();
   }
   function display(){
@@ -17,19 +17,20 @@ const pickups=(()=>{
       visible=i;
       $('weaponIcon').innerHTML=arsenalArt[w.type];
       $('equipment').style.setProperty('--ink',w.color);
-      $('equipment').classList.toggle('charged',i!==0);
+      $('equipment').classList.toggle('charged',remaining>0);
       text('weaponName',run.boss&&!i?'Rapid fire':w.name);
       text('weaponEffect',[run.boss?'Auto laser':'Beat laser','Homing missiles','Explosive rounds','Chain lightning'][i]);
     }
-    text('weaponTime',i?Math.ceil(remaining)+'s':'');
-    gauge.style.transform='scaleX('+(i?remaining/duration():1)+')';
+    text('weaponTime',remaining?Math.ceil(remaining)+'s':'');
+    gauge.style.transform='scaleX('+(remaining?remaining/duration():1)+')';
   }
   function boss(){
-    // Start each showdown with a clean laser, then offer fresh drops.
-    drop=null;delay=1.65;remaining=0;state.weapon=0;visible=-1;display();
+    // Start each showdown with the ship’s primary, then offer fresh drops.
+    drop=null;delay=1.65;remaining=0;state.weapon=shipyard.current().primary;visible=-1;display();
   }
   function spawn(x,y){
     if(!active()||run.sweep||drop||delay>0)return;
+    if(index%3+1===shipyard.current().primary)index++;
     const type=index%3+1;
     index++;
     const start=clamp(y/H,.19,shipY/H-.15);
@@ -57,7 +58,7 @@ const pickups=(()=>{
   function step(dt,grid){
     if(remaining>0){
       remaining=Math.max(0,remaining-dt);
-      if(!remaining)state.weapon=0;
+      if(!remaining)state.weapon=shipyard.current().primary;
       display();
     }
     delay-=dt;

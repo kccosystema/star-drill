@@ -65,7 +65,7 @@ const armory=(()=>{
     };
     $('fleet').onclick=e=>{
       const btn=e.target.closest('button');if(!btn)return;
-      state.hull=Number(btn.dataset.ship);run.life=maxLife();save();paint();updateUI();render();
+      state.hull=Number(btn.dataset.ship);pickups.reset();run.life=maxLife();save();paint();updateUI();render();
       text('storeStatus',tiers[state.hull]+' selected · More ships in the Hangar');
     };
     $('usePick').onclick=()=>{

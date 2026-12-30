@@ -9,7 +9,7 @@ const weapons=[
   {name:'Arc',color:'#70ffad',type:'arc',rate:1.14,info:'Chain lightning deflects nearby orbs. Dodge beam attacks.'}
 ];
 function sortie(){
-  return {phase:'ready',time:0,secs:miningSeconds,life:4,invuln:0,burn:0,attack:1.4,volley:0,arc:0,
+  return {phase:'ready',charge:0,wave:0,intercept:0,lastKills:0,time:0,secs:miningSeconds,life:4,invuln:0,burn:0,attack:1.4,volley:0,arc:0,
     projectiles:[],lanes:[],fire:[],boss:null,drones:[],drop:0,blast:0,motion:0,energy:.35,danger:0};
 }
 let run=sortie();
@@ -118,7 +118,7 @@ const threat=(()=>{
 })();
 
 function finishMining(){
-  run.sweep=0;
+  run.sweep=0;run.wave=0;
   if(!practice&&!campaign.major(state.sector)&&!campaign.moon(state.sector))threat.begin();
   else enterBoss();
 }
@@ -509,6 +509,7 @@ function stepCombat(dt){
   const due=grid?grid.down&&run.attack<=(grid.strength>.55 ? .28 : .06):run.attack<=0;
   if(!b&&!run.sweep&&due)run.attack=attackWave(grid)+Math.max(-.22,run.attack);
   if(!b)updateDrones(dt,grid);
+  mega.step(dt,grid);
   shipyard.combatStep(dt,grid);
   if(!active()||b?.scene)return;
   let volleys=grid?grid.shots:0;

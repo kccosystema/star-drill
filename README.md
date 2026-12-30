@@ -44,7 +44,7 @@ Open `?practice=scorch` and tap **Play with music** for a three-second countdown
 
 Music → Weapon sync selects which detected drum attacks add shots between beats. By weapon maps lasers and rockets to kick, plasma to snare and Arc to hi-hat. Beat only restores the grid. Drum detection estimates onsets from a mixed recording. Other instruments can trigger hits. Mining enemies, wall drops, and the ammo display stay on the original beat grid.
 
-Boss fights start with a rapid laser and fresh drops. The boss moves in beat time, attacks on drum accents or beats and signals lane attacks in advance. Tempo upgrades give an 8% damage bonus per upgrade during these fights.
+Boss fights start with rapid fire from the equipped ship’s primary and fresh drops. The boss moves in beat time, attacks on drum accents or beats and signals lane attacks in advance. Tempo upgrades give an 8% damage bonus per upgrade during these fights.
 Scorch in sector 6 and every later full boss stops at 10% and reboots once to 75%. Blue missiles are decoys. Red missiles track your ship until the targeting ring turns pale, then fly toward that spot. Dodge sideways to avoid losing half a heart. Practice with `?practice=scorch` or jump to the last hit before the reboot with `?practice=scorch&phase=2`. Start at one HP with `?practice=scorch&phase=finale` to see the destruction sequence. No practice mode writes to the campaign save.
 
 
@@ -65,3 +65,9 @@ The audio files in `public/tracks/` match the beat maps in `public/charts.js`. U
 ## Campaign reference
 
 [Interactive sector guide](https://star-drill.vercel.app/guide.html) · [Difficulty chart](public/Star-Drill-difficulty.png) · [All 666 sectors (CSV)](public/Star-Drill-sectors.csv)
+
+### Flight loadouts and Mega Weapon
+
+The Hangar lists each hull’s primary, passive defense if fitted, stats and signature ability. Drops temporarily replace the primary. The Interceptor shoots down one close projectile every 3.8 seconds. Flak clears up to four every six seconds. Both ignore decoys and cannot stop lane beams.
+
+In space, swipe up on the field or press ↑ at full charge. The Mega Weapon wipes out fighters, blasts the rock face and clears incoming fire. In boss fights it deals 16% of maximum health, respecting the reboot threshold. Each beat adds 1.65%, each fighter kill adds 3% and time adds 1% per second (3% without a beat grid). A charge carries into the boss and resets on a new flight. Moon Base keeps its tap controls.

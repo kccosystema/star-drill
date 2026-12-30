@@ -4,7 +4,9 @@ const shipyard=(()=>{
   const paints=['Orange','Blue','Green','Purple','Red'];
   const colors=['#ffab48','#56baff','#57ef93','#c88aff','#ff5873'];
   const roster=[
-    ...['Scout','Classic','Elite'].map(name=>[name,'Original',0,4,100,100,'Standard drive','Flies with your shared Hangar upgrades.']),
+    ['Scout','Light fighter',0,4,108,100,'Precision','Track the core with your laser.'],
+    ['Classic','Artillery',0,4,91,104,'Splash','Plasma blasts hit groups of nearby fighters.'],
+    ['Elite','Disruptor',0,4,100,96,'Discharge','Arc lightning intercepts nearby shots.'],
     ['Bob','Scout',12000,4,132,96,'Afterburner','Every 4 beats, accelerate for 1 second.'],
     ['Challenger','Heavy assault',25000,6,83,104,'Siege rockets','Homing rockets deal 50% more damage.'],
     ['Dispatcher','Interceptor',36000,4,120,98,'Rapid burst','Every 3 beats, fire an extra weapon volley.'],
@@ -17,6 +19,15 @@ const shipyard=(()=>{
     ['Striker','Interceptor',230000,4,125,108,'Split lance','Every 3 beats, fire two piercing lasers.'],
     ['Zenith','Heavy sniper',300000,5,86,118,'Star breaker','Charge for 8 beats, then fire a heavy piercing beam.']
   ].map(([name,role,price,hp,speed,power,skill,description])=>({name,role,price,hp,speed,power,skill,description}));
+  // Primary weapon index and automatic defense. Hull IDs are stable across saves.
+  const loadouts=[
+    [0], [2], [3], [0,'Interceptor'], [1], [0,'Interceptor'], [2],
+    [3,'Flak'], [2,'Flak'], [0], [3,'Interceptor'], [1], [0,'Interceptor'], [2,'Flak']
+  ];
+  roster.forEach((ship,i)=>{
+    const [primary,guard]=loadouts[i];
+    Object.assign(ship,{primary,guard});
+  });
   const current=()=>roster[state.hull];
   const owned=i=>i<3||state.ownedShips.includes(i);
   function combatStep(dt,grid){

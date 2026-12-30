@@ -100,7 +100,7 @@ p b{color:var(--cyan)}
 #actions{display:flex;gap:.72em;grid-column:2;grid-row:2}
 #upgrades{display:none}
 #boost{flex:1}
-#equipment{--ink:var(--cyan);grid-column:1;grid-row:2;display:flex;align-items:center;gap:.9em;padding:0 1.1em;background:linear-gradient(120deg,#21264d,#14142f);border:2px solid #505488;border-radius:1em;box-shadow:0 0 0 2px #06071f,inset 0 2px #fff1,0 .26em 0 #0b0828;pointer-events:none}
+#equipment{position:relative;--ink:var(--cyan);grid-column:1;grid-row:2;display:flex;align-items:center;gap:.9em;padding:0 1.1em;background:linear-gradient(120deg,#21264d,#14142f);border:2px solid #505488;border-radius:1em;box-shadow:0 0 0 2px #06071f,inset 0 2px #fff1,0 .26em 0 #0b0828;pointer-events:none}
 #weaponIcon{display:flex;width:2.85em;filter:drop-shadow(0 2px #090620) drop-shadow(0 0 .33em color-mix(in srgb,var(--ink) 40%,transparent))}
 #equipment.charged{border-color:var(--ink)}
 .weaponDetails{flex:1;display:grid;align-items:center;grid-template-columns:1fr auto;gap:.32em .55em}
@@ -646,3 +646,13 @@ main.defense #space{cursor:crosshair;touch-action:none}
 #dock.browsing #undock{background:#222349;color:#e8eeff;box-shadow:none;border:1px solid #606999;padding:.72em .25em}
 #hull:has(svg:nth-child(7)) svg{width:min(3.7vw,17px)}
 @media(max-width:355px){#hullStats{gap:.55em;font-size:.9em}#paintRack{gap:0}#paintRack button,#dock #paintRack [aria-pressed=true]{width:36px}}
+#loadout{color:#71ffea;font:700 .89em/1.35 Oxanium;margin:.6em 0}
+#mega{position:absolute;left:0;bottom:calc(100% + 6px);width:100%;max-width:174px;
+  display:flex;justify-content:space-between;align-items:center;padding:6px 8px 8px;
+  border-radius:9px;border:1px solid #9078f8;background:#0d1033ef;color:#e4d8ff;
+  font:11px Russo;letter-spacing:.4px;overflow:hidden;box-shadow:0 2px 5px #020322}
+#mega[hidden]{display:none}
+#mega span{color:#74faff}
+#mega:after{content:"";position:absolute;bottom:0;left:0;width:var(--level);height:4px;background:linear-gradient(90deg,#aa71ff,#5cffff)}
+#mega.full{color:#fff;border-color:#72fff3;background:#332572;box-shadow:0 0 12px #5aeaff78}
+@media(max-width:350px){#mega{font-size:10px;padding-inline:5px}}

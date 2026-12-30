@@ -31,6 +31,8 @@ const dock=(()=>{
     text('shipIndex',String(selected+1).padStart(2,'0')+' / '+roster.length);
     text('hullName',ship.name);
     text('hullRole',ship.role);
+    const guard=ship.guard==='Flak'?'Flak · Clears up to 4 close shots every 6s':ship.guard?'Interceptor · Stops one close shot every 3.8s':'';
+    text('loadout',weapons[ship.primary].name+' primary'+(guard?'  /  '+guard:''));
     text('abilityName',ship.skill);
     text('abilityInfo',ship.description);
     $('paintRack').hidden=selected<3;
@@ -60,7 +62,7 @@ const dock=(()=>{
       if(state.coins<ship.price)return;
       state.coins-=ship.price;state.ownedShips.push(selected);
     }
-    state.hull=selected;state.paint[selected]=paintId;
+    state.hull=selected;pickups.reset();state.paint[selected]=paintId;
     run.life=post?Math.min(run.life,maxLife()):maxLife();
     save();updateUI();paint();fleet();chime(false);
     text('purchaseStatus',!storage?'Save unavailable · This session only':ship.name+' equipped'+(selected>=3?' · '+paints[paintId]:''));

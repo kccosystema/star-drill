@@ -20,7 +20,7 @@ Sectors 5, 11, 17 and every sixth sector thereafter through 665 defend a lunar c
 
 ## Enemy progression
 
-Wasp, Manta, Hornet, Fork, Rail and Skater unlock at sectors 1, 3, 7, 13, 19 and 25 respectively. Red brackets mark armed ships. Each has one cyan hologram drawn outside the collision, targeting and reward systems. At peak energy from sector 30 onward, some flights contain five armed ships and five holograms.
+Wasp, Manta, Hornet, Fork, Rail and Skater unlock at sectors 1, 3, 7, 13, 19 and 25 respectively. Red brackets mark armed ships. They stay on screen until destroyed and retain damage between attacks. Each wave fills vacant slots and gives remaining shots to survivors. After 45 seconds the ship automatically targets the last fighters while mining and reinforcements stop. The boss transition waits for the last kill. Each has one cyan hologram drawn outside the collision, targeting and reward systems. At peak energy from sector 30 onward, some flights contain five armed ships and five holograms.
 
 Every 30 sectors the first lane attack introduces a new pattern. Later attacks alternate that pattern with earlier ones. Every 60th sector and the final fight feature an Overdrive boss with 20% extra health, two more flares per burst and a shorter interval between homing missiles.
 

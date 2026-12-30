@@ -1,19 +1,37 @@
 'use strict';
 function spawnFlight(count,aim,grid){
   const unlocked=campaign.roster(state.sector);
+  // One slot per armed fighter and its echo. A wave can only fill vacant
+  // slots or recharge survivors, never replace a ship or reset its health.
+  const capacity=state.sector<4?3:state.sector<30?4:5;
+  const width=(W-44)/capacity;
+  const slots=Array.from({length:capacity},(_,i)=>22+(i+.5)*width);
+  const free=slots.filter(x=>!run.drones.some(d=>d.slot===x));
+  const ready=run.drones.filter(d=>d.hp>0&&d.shot&&!d.follow)
+    .sort((a,b)=>(b.age-b.fired)-(a.age-a.fired));
   const warmup=.98-.49*run.energy;
   const charge=grid?grid.untilBeat(warmup,.34):warmup;
   for(let i=0;i<count;i++){
     const spacing=W/count;
-    const slot=clamp((aim+i*spacing)%W,53,W-53);
-    const echoX=clamp((aim+(i+.5)*spacing)%W,48,W-48);
+    if(!free.length){
+      const d=ready.shift();
+      if(!d)break;
+      d.shot=false;d.windup=d.age;
+      d.charge=d.age+charge+(d.kind===4 ? .56:0);
+      continue;
+    }
+    const target=(aim+i*spacing)%W;
+    free.sort((a,b)=>Math.abs(a-target)-Math.abs(b-target));
+    const slot=free.shift();
+    const echoX=slots[(slots.indexOf(slot)+Math.floor(capacity/2))%capacity];
     // Introduce one specialist at a time and keep the rest of the wave readable.
     const special=unlocked>3&&i===0&&run.volley%2===0;
     const kind=special?3+((Math.floor(run.volley/2)-1+state.sector-1)%(unlocked-3)):(run.volley+i+state.sector)%Math.min(3,unlocked);
     const sign=(i+run.volley)%2?1:-1;
-    const start=clamp(slot+sign*96,42,W-42);
+    const start=clamp(slot+sign*width*.32,52,W-42);
+    const hp=12+Math.round(23*run.danger)+[0,2,4,2,4,0][kind];
     run.drones.push({x:start,y:.39,slot,echoX,kind,start,sign,age:0,hit:0,charge:kind===4?charge+.56:charge,
-      hp:12+Math.round(23*run.danger)+[0,2,4,2,4,0][kind],phase:i*1.7,shot:false});
+      hp,max:hp,windup:0,phase:i*1.7+slot*.01,shot:false});
   }
 }
 function updateDrones(dt,grid){
@@ -29,9 +47,9 @@ function updateDrones(dt,grid){
       d.x=d.start+(d.slot-d.start)*approach;
       d.y=.415;
     }else if(d.kind===5){
-      const sweep=clamp((d.age-.16)/1.75,0,1);
+      const sweep=(1-Math.cos(Math.max(0,d.age-.16)*Math.PI/1.75))/2;
       d.x=40+(W-80)*(d.sign>0?sweep:1-sweep);
-      d.y=.37+.155*Math.sin(sweep*Math.PI);
+      d.y=.56+.055*Math.sin(sweep*Math.PI);
     }
     if(!d.shot&&d.age>=d.charge-(grid?.down ? .06 : 0)){
       const target=clamp(d.slot*.78+state.x*.22,34,W-34);
@@ -50,19 +68,15 @@ function updateDrones(dt,grid){
       releaseOrb(d.x,d.y,d.x,1.08-.26*power);
       d.follow=0;
     }
-    if(d.shot){
-      const exit=Math.max(0,d.age-d.fired-.72);
-      d.y-=exit*exit*(.43+.4*power);
-    }
   }
-  run.drones=run.drones.filter(d=>d.y>-.06&&d.hp>0&&d.age<4);
+  run.drones=run.drones.filter(d=>d.hp>0);
 }
 // Pair each live fighter with a hologram. Its trail and shot are painted only,
 // so it cannot damage the pilot, block a shot, attract rockets or pay coins.
 function drawEcho(d,t){
   const w=Math.min(59,H*.105),side=d.sign;
   const x=d.echoX+16*Math.sin(t*3+d.slot);
-  const y=(d.y-.105)*H+w*.16*Math.cos(t*4+d.slot);
+  const y=(.312+.021*Math.cos(d.phase))*H+w*.16*Math.cos(t*4+d.slot);
   ctx.save();ctx.translate(x,y);
   ctx.fillStyle='#041331d9';ctx.beginPath();ctx.arc(0,0,w*.58,0,Math.PI*2);ctx.fill();
   ctx.globalAlpha=.92;
@@ -98,11 +112,15 @@ function drawFlight(t){
       ctx.beginPath();ctx.moveTo(d.x+side*w*.36,y-w*.41);
       ctx.lineTo(d.x+side*w*.56,y-w*.22);ctx.lineTo(d.x+side*w*.56,y+w*.18);ctx.stroke();
     }
+    if(d.hp<d.max){
+      ctx.fillStyle='#0b1128';ctx.fillRect(d.x-w*.36,y-w*.63,w*.72,6);
+      ctx.fillStyle='#ff6778';ctx.fillRect(d.x-w*.36,y-w*.63,w*.72*d.hp/d.max,5);
+    }
     if(!d.shot){
       ctx.fillStyle='#ff2152';
       const a=w*.23;
       ctx.fillRect(d.x-a,y+w*.51,2*a,4);
-      ctx.fillStyle='#fffbce';ctx.fillRect(d.x-a,y+w*.51,2*a*Math.min(1,d.age/d.charge),4);
+      ctx.fillStyle='#fffbce';ctx.fillRect(d.x-a,y+w*.51,2*a*Math.min(1,(d.age-d.windup)/(d.charge-d.windup)),4);
     }
     ctx.restore();
   }

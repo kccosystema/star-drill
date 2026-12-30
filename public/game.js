@@ -424,6 +424,7 @@ function particles(x,y,color,count){
   }
 }
 function mine(cols,burst=false){
+  if(run.sweep)return;
   if(formations.moving)return formations.mine(cols,burst);
   const front=state.front;
   let total=0, rare=false;

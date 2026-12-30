@@ -29,7 +29,7 @@ const pickups=(()=>{
     drop=null;delay=1.65;remaining=0;state.weapon=0;visible=-1;display();
   }
   function spawn(x,y){
-    if(!active()||drop||delay>0)return;
+    if(!active()||run.sweep||drop||delay>0)return;
     const type=index%3+1;
     index++;
     const start=clamp(y/H,.19,shipY/H-.15);

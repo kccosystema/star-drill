@@ -118,6 +118,7 @@ const threat=(()=>{
 })();
 
 function finishMining(){
+  run.sweep=0;
   if(!practice&&!campaign.major(state.sector)&&!campaign.moon(state.sector))threat.begin();
   else enterBoss();
 }
@@ -225,16 +226,16 @@ function leaveFlight(destination){
 }
 function healthHUD(){
   const b=run.boss;
-  const remaining=b?Math.ceil(100*b.hp/b.max):Math.ceil(run.secs-run.time);
+  const remaining=b?Math.ceil(100*b.hp/b.max):run.sweep?run.drones.filter(d=>d.hp>0).length:Math.ceil(run.secs-run.time);
   const track=$('distance').parentElement;
   track.setAttribute('role','progressbar');
-  track.setAttribute('aria-label',b?b.name+' health':run.moon?'Defense time remaining':'Mining time remaining');
-  track.setAttribute('aria-valuemax',b?b.max:run.secs);
+  track.setAttribute('aria-label',b?b.name+' health':run.sweep?'Fighters remaining':run.moon?'Defense time remaining':'Mining time remaining');
+  track.setAttribute('aria-valuemax',b?b.max:run.sweep||run.secs);
   track.setAttribute('aria-valuenow',b?Math.ceil(b.hp):Math.max(0,remaining));
-  text('sector',b?b.short:'Sector '+String(state.sector).padStart(2,'0'));
-  text('remaining',Math.max(0,remaining)+(b?'%':'s'));
+  text('sector',b?b.short:run.sweep?'Fighters':'Sector '+String(state.sector).padStart(2,'0'));
+  text('remaining',Math.max(0,remaining)+(b?'%':run.sweep?'':'s'));
   $('sectorHUD').classList.toggle('inBattle',!!b);
-  $('distance').style.setProperty('--remaining',clamp(b?b.hp/b.max:1-run.time/run.secs,0,1));
+  $('distance').style.setProperty('--remaining',clamp(b?b.hp/b.max:run.sweep?remaining/run.sweep:1-run.time/run.secs,0,1));
   const ticks=b?.damageTicks||0;
   const hull=run.life*6-ticks;
   if($('hull').dataset.lives!==hull+'/'+maxLife()){
@@ -402,7 +403,7 @@ function fireWeapon(){
   }
   const cols=targetCols();
   const p={kind:i,x:sx,tx:state.x,y:b?b.y:edge(cols[0])/H,cols,life:[0,.39,.30,0][i]};
-  if(i===1&&!b){
+  if(i===1&&!b&&!run.sweep){
     const protectedTarget=formations.moving?formations.face(cols[0])?.kind!==undefined:specials.at(cols[0]);
     const near=protectedTarget?cols[0]:Array.from({length:N},(_,n)=>n).filter(n=>Math.abs(n-cols[0])<=6&&(formations.moving?formations.face(n)?.gem:gem(n,state.front[n])))
       .sort((a,b)=>Math.abs(a-cols[0])-Math.abs(b-cols[0]))[0]??cols[0];
@@ -410,7 +411,7 @@ function fireWeapon(){
     p.cols=[near,near===N-1?near-1:near+1,...cols.slice(1)];
   }
   if(!b){
-    p.target=lockDrone(p.tx,i===1?W:i===2?82:i===3?98:43);
+    p.target=lockDrone(p.tx,run.sweep||i===1?W:i===2?82:i===3?98:43);
     if(p.target){p.tx=p.target.x;p.y=p.target.y}
   }
   p.span=p.life;
@@ -431,6 +432,7 @@ function impact(p){
         if(d!==target&&Math.abs(d.x-target.x)<(i===3?230:120))hitDrone(d,8*scale,weapons[i].color);
       }
     }
+    if(run.sweep)return;
     let cols=p.cols;
     const x=cols[0];
     if(i===2)cols=[...new Set([x,clamp(x-1,0,N-1),clamp(x+1,0,N-1),...cols.slice(1)])];
@@ -474,8 +476,17 @@ function stepCombat(dt){
     return;
   }
   if(!run.boss){
-    run.time=soundtrack.sectionTime()??run.time;
-    if(run.time>=run.secs){finishMining();return}
+    if(!run.sweep)run.time=soundtrack.sectionTime()??run.time;
+    if(run.time>=run.secs){
+      const alive=run.drones.filter(d=>d.hp>0).length;
+      if(!alive){finishMining();return}
+      if(!run.sweep){
+        run.sweep=alive;
+        run.lastVolley=run.time;
+        rhythm.clear();
+        announce('Last fighters · Auto-lock',1200);
+      }
+    }
   }
   const rate=speed()*weapons[state.weapon].rate;
   const grid=soundtrack.clock(rate);
@@ -486,7 +497,7 @@ function stepCombat(dt){
   if(run.moon){moon.step(dt,grid);return}
   if(b)bossStage.step(b,dt,grid);
   run.drop=Math.max(0,run.drop-dt*2.3);run.blast=Math.max(0,run.blast-dt);
-  rhythm.step(grid);
+  if(!run.sweep)rhythm.step(grid);
   formations.update(dt);
   if(!active())return;
   pickups.step(dt,grid);
@@ -496,7 +507,7 @@ function stepCombat(dt){
   run.attack-=dt;
   // Favor drum accents, keeping the real warning window on every volley.
   const due=grid?grid.down&&run.attack<=(grid.strength>.55 ? .28 : .06):run.attack<=0;
-  if(!b&&due)run.attack=attackWave(grid)+Math.max(-.22,run.attack);
+  if(!b&&!run.sweep&&due)run.attack=attackWave(grid)+Math.max(-.22,run.attack);
   if(!b)updateDrones(dt,grid);
   shipyard.combatStep(dt,grid);
   if(!active()||b?.scene)return;
@@ -512,6 +523,11 @@ function stepCombat(dt){
   }else if(!grid){
     hits+=dt*rate;
     if(hits>=1){hits--;volleys=1}
+  }
+  // Keep the song cadence. A silent tail must not stall the last target.
+  if(run.sweep){
+    if(run.time-run.lastVolley>.8)volleys=Math.max(1,volleys);
+    if(volleys)run.lastVolley=run.time;
   }
   while(volleys-->0&&active()&&!b?.scene){
     rhythm.volley(!!b||grid?.accent);fireWeapon();
@@ -558,13 +574,13 @@ function paintShots(sx,sy,t){
       }else arcBolt(sx,sy,state.x,ty,t);
     }else{
       const cols=targetCols();
-      const d=lockDrone(state.x,i===0?43:98);
+      const d=lockDrone(state.x,run.sweep?W:i===0?43:98);
       if(d){
         if(i===0)beam(sx,sy,d.x,d.y*H,t,true);
         else arcBolt(sx,sy,d.x,d.y*H,t);
       }
-      if(i===0)for(const [j,c] of cols.entries())beam(sx,sy,(c+.5)*cell,edge(c)-8,t,!j);
-      else{
+      if(!run.sweep&&i===0)for(const [j,c] of cols.entries())beam(sx,sy,(c+.5)*cell,edge(c)-8,t,!j);
+      else if(!run.sweep){
         cols.push(clamp(cols[0]+(cols[0]>=13?-2:2),0,N-1));
         for(const c of cols){
           const tx=(c+.5)*cell,ty=edge(c)-8;
